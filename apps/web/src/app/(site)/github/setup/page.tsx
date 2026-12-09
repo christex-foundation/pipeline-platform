@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
+import { buttonVariants } from '@/components/ui/button';
 import { GitHubSetup } from './setup';
 import { PRIVATE } from '@/lib/seo';
 
@@ -25,6 +27,16 @@ export default async function SetupPage({
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
       {sp.installation_id && sp.code && sp.state ? (
         <GitHubSetup installationId={sp.installation_id} code={sp.code} state={sp.state} />
+      ) : sp.setup_action === 'request' ? (
+        // Not an owner of that GitHub organization: GitHub sent the owners a request instead of installing.
+        <>
+          <p role="status" className="text-sm">
+            {t('requested')}
+          </p>
+          <Link href="/workspace" className={buttonVariants({ variant: 'outline' })}>
+            {t('backToWorkspace')}
+          </Link>
+        </>
       ) : (
         <p role="alert" className="text-sm">
           {t('missing')}
