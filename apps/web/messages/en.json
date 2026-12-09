@@ -989,6 +989,8 @@
   "GitHubSetup": {
     "title": "Connect GitHub",
     "missing": "This page is opened by GitHub after installing the Pipeline app. Start from your project’s Repositories section.",
+    "requested": "Your request was sent to the owners of that GitHub organization. Nothing is connected yet. Once an owner approves it, go back to your project and connect GitHub again to choose the repositories.",
+    "backToWorkspace": "Back to workspace",
     "checking": "Checking your access…",
     "pick": "Choose the repositories to link to your project.",
     "private": "private",
