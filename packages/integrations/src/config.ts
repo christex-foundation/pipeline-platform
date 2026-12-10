@@ -3,12 +3,14 @@ import type { AiConfig } from './ai/models';
 
 /** Parses adapter configuration from the environment. Only the composition roots call this. */
 const Env = z.object({
-  EMAIL_PROVIDER: z.enum(['smtp', 'cloudflare']).default('smtp'),
+  EMAIL_PROVIDER: z.enum(['smtp', 'resend']).default('smtp'),
   EMAIL_FROM: z.string().default('Pipeline <no-reply@localhost>'),
   SMTP_URL: z.string().default('smtp://localhost:1025'),
-  CLOUDFLARE_ACCOUNT_ID: z.string().optional(),
-  CLOUDFLARE_EMAIL_API_TOKEN: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
 
+  STORAGE_PROVIDER: z.enum(['s3', 'cloudinary']).default('s3'),
+  /** Cloudinary's standard variable: cloudinary://<api_key>:<api_secret>@<cloud_name> */
+  CLOUDINARY_URL: z.string().optional(),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default('auto'),
   S3_BUCKET: z.string().default('pipeline'),
@@ -38,6 +40,18 @@ const Env = z.object({
   MOCK_AI_DELAY_MS: z.coerce.number().int().nonnegative().default(0),
 });
 
+function cloudinary(raw: string) {
+  const u = URL.parse(raw);
+  if (u?.protocol !== 'cloudinary:' || !u.username || !u.password || !u.hostname)
+    throw new Error('CLOUDINARY_URL must look like cloudinary://<api_key>:<api_secret>@<cloud_name>');
+  return {
+    provider: 'cloudinary' as const,
+    cloudName: u.hostname,
+    apiKey: decodeURIComponent(u.username),
+    apiSecret: decodeURIComponent(u.password),
+  };
+}
+
 export function loadIntegrationsConfig(env: Record<string, string | undefined>) {
   const e = Env.parse(env);
   const need = (v: string | undefined, name: string) => {
@@ -63,31 +77,34 @@ export function loadIntegrationsConfig(env: Record<string, string | undefined>) 
         : { provider: 'mock', response: e.MOCK_AI_RESPONSE ?? '{}', delayMs: e.MOCK_AI_DELAY_MS };
   return {
     email:
-      e.EMAIL_PROVIDER === 'cloudflare'
+      e.EMAIL_PROVIDER === 'resend'
         ? {
-            provider: 'cloudflare' as const,
-            accountId: need(e.CLOUDFLARE_ACCOUNT_ID, 'CLOUDFLARE_ACCOUNT_ID'),
-            apiToken: need(e.CLOUDFLARE_EMAIL_API_TOKEN, 'CLOUDFLARE_EMAIL_API_TOKEN'),
+            provider: 'resend' as const,
+            apiKey: need(e.RESEND_API_KEY, 'RESEND_API_KEY'),
             from: e.EMAIL_FROM,
           }
         : { provider: 'smtp' as const, url: e.SMTP_URL, from: e.EMAIL_FROM },
-    storage: {
-      endpoint: e.S3_ENDPOINT,
-      region: e.S3_REGION,
-      bucket: e.S3_BUCKET,
-      accessKeyId: e.S3_ACCESS_KEY_ID,
-      secretAccessKey: e.S3_SECRET_ACCESS_KEY,
-      forcePathStyle: e.S3_FORCE_PATH_STYLE,
-      maxUploadBytes: e.UPLOAD_MAX_BYTES,
-      allowedContentTypes: [
-        'application/pdf',
-        'image/png',
-        'image/jpeg',
-        'image/webp',
-        'text/plain',
-        'text/markdown',
-      ],
-    },
+    storage:
+      e.STORAGE_PROVIDER === 'cloudinary'
+        ? cloudinary(need(e.CLOUDINARY_URL, 'CLOUDINARY_URL'))
+        : {
+            provider: 's3' as const,
+            endpoint: e.S3_ENDPOINT,
+            region: e.S3_REGION,
+            bucket: e.S3_BUCKET,
+            accessKeyId: e.S3_ACCESS_KEY_ID,
+            secretAccessKey: e.S3_SECRET_ACCESS_KEY,
+            forcePathStyle: e.S3_FORCE_PATH_STYLE,
+            maxUploadBytes: e.UPLOAD_MAX_BYTES,
+            allowedContentTypes: [
+              'application/pdf',
+              'image/png',
+              'image/jpeg',
+              'image/webp',
+              'text/plain',
+              'text/markdown',
+            ],
+          },
     github:
       e.GITHUB_APP_ID && e.GITHUB_APP_PRIVATE_KEY
         ? {

@@ -128,3 +128,24 @@ export function createGitHubWebhookVerifier(secret: string): WebhookVerifier {
     },
   };
 }
+
+/**
+ * Resend webhooks are signed by Svix: HMAC-SHA256 of `<svix-id>.<svix-timestamp>.<body>` with the base64 key
+ * after `whsec_`, sent as space-separated `v1,<base64>` values. Old timestamps are refused to stop replays.
+ */
+export function verifyResendWebhook(
+  secret: string,
+  rawBody: string,
+  h: { id: string | null; timestamp: string | null; signature: string | null },
+  nowMs = Date.now(),
+): boolean {
+  if (!secret || !h.id || !h.timestamp || !h.signature) return false;
+  if (!(Math.abs(nowMs / 1000 - Number(h.timestamp)) <= 300)) return false;
+  const expected = createHmac('sha256', Buffer.from(secret.replace(/^whsec_/, ''), 'base64'))
+    .update(`${h.id}.${h.timestamp}.${rawBody}`)
+    .digest();
+  return h.signature.split(' ').some((s) => {
+    const given = Buffer.from(s.replace(/^v1,/, ''), 'base64');
+    return s.startsWith('v1,') && given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}

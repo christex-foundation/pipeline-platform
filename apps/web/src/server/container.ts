@@ -47,7 +47,7 @@ import { loadIntegrationsConfig } from '@pipeline/integrations/config';
 import { createEmailProvider } from '@pipeline/integrations/email';
 import { createGitHubAppClient } from '@pipeline/integrations/github';
 import { createSharpImageNormalizer } from '@pipeline/integrations/images';
-import { createS3ObjectStorage } from '@pipeline/integrations/storage';
+import { createObjectStorage } from '@pipeline/integrations/storage';
 import {
   createGitHubWebhookVerifier,
   createSecretBox,
@@ -65,7 +65,7 @@ function build() {
   const uow = createUnitOfWork(prisma);
   const clock = systemClock;
   const email = createEmailProvider(integrations.email);
-  const storage = createS3ObjectStorage(integrations.storage);
+  const storage = createObjectStorage(integrations.storage);
   const appUrl = process.env.APP_URL ?? process.env.AUTH_URL ?? 'http://localhost:3000';
   // Lazy, so a missing ENCRYPTION_KEY only breaks TOTP, not every request.
   let box: SecretBox | undefined;

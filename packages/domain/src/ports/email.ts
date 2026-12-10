@@ -7,7 +7,7 @@ export type EmailMessage = {
   headers?: Record<string, string>;
 };
 
-/** Implementations: Cloudflare Email Service (hosted), SMTP (self-hosting, Mailpit locally). */
+/** Implementations: Resend (hosted), SMTP (self-hosting, Mailpit locally). */
 export interface EmailProvider {
   readonly name: string;
   send(msg: EmailMessage): Promise<{ messageId: string }>;
