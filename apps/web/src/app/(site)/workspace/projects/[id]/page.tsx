@@ -30,12 +30,13 @@ export default async function ProjectPage({
     if (e instanceof DomainError && e.code === 'project.not_found') notFound();
     throw e;
   }
-  const [history, sdgs, repos, activity, funding] = await Promise.all([
+  const [history, sdgs, repos, activity, funding, requested] = await Promise.all([
     s.admission.history(actor, id),
     s.sdgs.list(ANONYMOUS),
     s.github.listRepositories(actor, id).catch(() => []),
     s.activity.projectFeed(actor, id).catch(() => null),
     s.funding.listForProject(actor, id).catch(() => []),
+    s.github.installRequested(actor, id).catch(() => false),
   ]);
   const me = actor.kind === 'user' ? project.members.find((m) => m.userId === actor.userId)?.role : undefined;
   const editable = project.state === 'DRAFT' || project.state === 'CHANGES_REQUESTED';
@@ -86,6 +87,7 @@ export default async function ProjectPage({
               projectId={project.id}
               repos={repos}
               canManage={me === 'OWNER' || me === 'MAINTAINER'}
+              requested={requested}
             />
           }
         />

@@ -17,11 +17,12 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
   // The layout already 404s for non-members, so this cannot fail on access.
   const project = await s.projects.getForOwner(actor, id);
   const live = project.state === 'APPROVED' || project.state === 'SUSPENDED';
-  const [team, history, repos, runs] = await Promise.all([
+  const [team, history, repos, runs, requested] = await Promise.all([
     s.projects.listMembers(actor, id),
     s.admission.history(actor, id),
     s.github.listRepositories(actor, id).catch(() => []),
     live ? s.assessment.dashboard(actor, id).then((d) => d.runs) : Promise.resolve([]),
+    s.github.installRequested(actor, id).catch(() => false),
   ]);
   const me = actor.kind === 'user' ? project.members.find((m) => m.userId === actor.userId)?.role : undefined;
   const canEdit = me === 'OWNER' || me === 'MAINTAINER';
@@ -40,6 +41,7 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
             projectId={project.id}
             repos={repos}
             canManage={canEdit}
+            requested={requested}
             locked={['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state)}
           />
         )}

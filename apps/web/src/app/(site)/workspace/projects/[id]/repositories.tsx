@@ -23,12 +23,15 @@ export function Repositories({
   repos,
   canManage,
   locked = false,
+  requested = false,
 }: {
   projectId: string;
   repos: Repo[];
   canManage: boolean;
   /** In review: the reviewer is judging these repositories, so they stay linked until the decision. */
   locked?: boolean;
+  /** An install request is waiting for an owner of the GitHub organization. */
+  requested?: boolean;
 }) {
   const t = useTranslations('Project');
   const { run, busy, error } = useAction();
@@ -49,7 +52,9 @@ export function Repositories({
   return (
     <div className="space-y-3">
       {repos.length === 0 ? (
-        <p className="max-w-[70ch] text-sm text-muted-foreground">{t('noRepos')}</p>
+        <p className="max-w-[70ch] text-sm text-muted-foreground">
+          {requested ? t('installRequested') : t('noRepos')}
+        </p>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border text-sm">
           {repos.map((r) => (
