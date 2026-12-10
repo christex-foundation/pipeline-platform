@@ -3,6 +3,10 @@ import { loadIntegrationsConfig } from '../src/config';
 
 /** Creates the S3 bucket if it doesn't exist (local RustFS or a fresh self-hosted server). Safe to re-run. */
 const { storage: s } = loadIntegrationsConfig(process.env);
+if (s.provider !== 's3') {
+  console.log(`storage provider is "${s.provider}": no bucket to create`);
+  process.exit(0);
+}
 const s3 = new S3Client({
   // A custom endpoint (RustFS, MinIO) rejects the location constraint the SDK adds for non-default regions.
   region: s.endpoint ? 'us-east-1' : s.region,

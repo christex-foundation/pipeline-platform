@@ -5,7 +5,7 @@ export type PresignedUpload = {
   expiresAt: Date;
 };
 
-/** S3 API (Cloudflare R2 hosted, any S3-compatible server locally). Buckets are private; access is only via short-lived URLs. */
+/** Cloudinary (hosted) or any S3-compatible server (self-hosting, local). Objects are private; access is only via signed URLs. */
 export interface ObjectStorage {
   /** Signs exact Content-Type and Content-Length, so the client cannot upload another type or size. */
   presignUpload(input: {

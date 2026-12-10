@@ -1,8 +1,10 @@
 export { loadIntegrationsConfig, type IntegrationsConfig } from './config';
 export { createEmailProvider } from './email';
 export { createSmtpEmailProvider } from './email/smtp';
-export { createCloudflareEmailProvider, CloudflareEmailError } from './email/cloudflare';
+export { createResendEmailProvider, ResendEmailError } from './email/resend';
+export { createObjectStorage } from './storage';
 export { createS3ObjectStorage, type S3StorageConfig } from './storage/s3';
+export { createCloudinaryObjectStorage, type CloudinaryStorageConfig } from './storage/cloudinary';
 export { createGitHubAppClient } from './github/app-client';
 export { createModels, type AiConfig, type Models, type ModelInstance } from './ai/models';
 export { sampleFromSchema } from './ai/mock-object';

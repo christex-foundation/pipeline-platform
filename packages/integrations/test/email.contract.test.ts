@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http';
 import type { EmailProvider } from '@pipeline/domain';
 import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainers';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CloudflareEmailError, createCloudflareEmailProvider } from '../src/email/cloudflare';
+import { ResendEmailError, createResendEmailProvider } from '../src/email/resend';
 import { createSmtpEmailProvider } from '../src/email/smtp';
 
 type Received = { to: string[]; subject: string; text: string; replyTo?: string };
@@ -67,55 +67,36 @@ emailContract('smtp (Mailpit)', () => ({
   },
 }));
 
-// ---- Cloudflare against a fake of the documented REST API ----
+// ---- Resend against a fake of the documented REST API ----
 let server: Server;
-let cfBase = '';
-const cfRequests: Array<{ url: string; auth?: string; body: Record<string, unknown> }> = [];
-let cfFail: { status: number; code: number; message: string } | null = null;
+let resendBase = '';
+const requests: Array<{ url: string; auth?: string; body: Record<string, unknown> }> = [];
+let fail: { status: number; message: string } | null = null;
 beforeAll(async () => {
   server = createServer((req, res) => {
     let raw = '';
     req.on('data', (c) => (raw += c));
     req.on('end', () => {
-      cfRequests.push({ url: req.url!, auth: req.headers.authorization, body: JSON.parse(raw) });
+      requests.push({ url: req.url!, auth: req.headers.authorization, body: JSON.parse(raw) });
       res.setHeader('content-type', 'application/json');
-      if (cfFail) {
-        res.statusCode = cfFail.status;
-        return res.end(
-          JSON.stringify({
-            success: false,
-            errors: [{ code: cfFail.code, message: cfFail.message }],
-            messages: [],
-            result: null,
-          }),
-        );
+      if (fail) {
+        res.statusCode = fail.status;
+        return res.end(JSON.stringify({ statusCode: fail.status, name: 'error', message: fail.message }));
       }
-      res.end(
-        JSON.stringify({
-          success: true,
-          errors: [],
-          messages: [],
-          result: { message_id: 'cf-msg-1', delivered: [], queued: [], permanent_bounces: [] },
-        }),
-      );
+      res.end(JSON.stringify({ id: 'resend-msg-1' }));
     });
   });
   await new Promise<void>((r) => server.listen(0, r));
-  cfBase = `http://127.0.0.1:${(server.address() as { port: number }).port}/client/v4`;
+  resendBase = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 });
 afterAll(() => new Promise((r) => server.close(r)));
 
-const cf = () =>
-  createCloudflareEmailProvider({
-    accountId: 'acc123',
-    apiToken: 'tok',
-    from: 'no-reply@pipeline.test',
-    baseUrl: cfBase,
-  });
-emailContract('cloudflare (REST fake)', () => ({
-  provider: cf(),
+const resend = () =>
+  createResendEmailProvider({ apiKey: 'tok', from: 'no-reply@pipeline.test', baseUrl: resendBase });
+emailContract('resend (REST fake)', () => ({
+  provider: resend(),
   lastReceived: async () => {
-    const b = cfRequests.at(-1)!.body as {
+    const b = requests.at(-1)!.body as {
       to: string | string[];
       subject: string;
       text: string;
@@ -125,25 +106,26 @@ emailContract('cloudflare (REST fake)', () => ({
   },
 }));
 
-describe('cloudflare specifics', () => {
-  it('calls the documented endpoint with a bearer token', async () => {
-    cfFail = null;
-    await cf().send({ to: 'a@example.org', subject: 's', text: 't' });
-    expect(cfRequests.at(-1)!.url).toBe('/client/v4/accounts/acc123/email/sending/send');
-    expect(cfRequests.at(-1)!.auth).toBe('Bearer tok');
+describe('resend specifics', () => {
+  it('calls the documented endpoint with a bearer token and returns the email id', async () => {
+    fail = null;
+    const { messageId } = await resend().send({ to: 'a@example.org', subject: 's', text: 't' });
+    expect(messageId).toBe('resend-msg-1');
+    expect(requests.at(-1)!.url).toBe('/emails');
+    expect(requests.at(-1)!.auth).toBe('Bearer tok');
   });
-  it('surfaces API errors and marks throttling as retryable', async () => {
-    cfFail = { status: 429, code: 10004, message: 'email.sending.error.throttled' };
-    const err = await cf()
+  it('surfaces API errors and marks rate limiting as retryable', async () => {
+    fail = { status: 429, message: 'Too many requests' };
+    const err = await resend()
       .send({ to: 'a@example.org', subject: 's', text: 't' })
       .catch((e) => e);
-    expect(err).toBeInstanceOf(CloudflareEmailError);
+    expect(err).toBeInstanceOf(ResendEmailError);
     expect(err.retryable).toBe(true);
-    cfFail = { status: 403, code: 10204, message: 'email.sending.error.sender_not_configured' };
-    const perm = await cf()
+    fail = { status: 403, message: 'The domain is not verified' };
+    const perm = await resend()
       .send({ to: 'a@example.org', subject: 's', text: 't' })
       .catch((e) => e);
     expect(perm.retryable).toBe(false);
-    cfFail = null;
+    fail = null;
   });
 });

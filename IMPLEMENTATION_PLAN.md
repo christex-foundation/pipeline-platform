@@ -51,9 +51,9 @@ The PRD fixed some decisions; those are not reopened here. For the PRD's open de
 |---|---|---|---|
 | Software license | **MIT**, same as the legacy repo (copyright: Christex Foundation) | Continuity with the current DPG submission and the same owner. An approved OSI license (indicator 2) | Apache-2.0 if an explicit patent grant is wanted |
 | Legal owner | Christex Foundation (confirm) | Already stated in the legacy repo | — |
-| Email provider | **Cloudflare Email Service (sending)** behind an `EmailProvider` adapter; **SMTP adapter** as the portable fallback (Mailpit locally) | User preference. SMTP keeps self-hosting vendor-neutral (indicator 4) | Resend, AWS SES, Postmark |
+| Email provider | **Resend** behind an `EmailProvider` adapter; **SMTP adapter** as the portable fallback (Mailpit locally) | User preference (changed from Cloudflare Email, 2026-12-10). SMTP keeps self-hosting vendor-neutral (indicator 4) | Cloudflare Email, AWS SES, Postmark |
 | AI provider | Mastra model router with **Anthropic** as the default (`claude-sonnet-5-5` for assessment and drafting, `claude-haiku-5-5` for classification and routing) plus an **OpenAI-compatible adapter** (Ollama, vLLM, LiteLLM) for self-hosters | Strong structured output. The compatible endpoint removes any mandatory commercial model dependency | Any provider Mastra supports |
-| Object storage | **S3-compatible adapter**: Cloudflare R2 in hosted deployments, MinIO in Docker Compose | Pairs with Cloudflare, and the S3 API is portable | AWS S3 |
+| Object storage | **Cloudinary** in hosted deployments behind the `ObjectStorage` adapter; **S3-compatible adapter** (RustFS in Docker Compose) for self-hosting | User preference (changed from Cloudflare R2, 2026-12-10). The S3 API keeps self-hosting portable | Cloudflare R2, AWS S3 |
 | Redis host | Upstash fixed-price plan over TLS (`rediss://`) for staging and prod; plain Redis in Compose | The PRD candidate. A fixed plan avoids per-command costs from BullMQ polling | Self-hosted Redis on EC2 |
 | Postgres host | Supabase Postgres (hosting only), using the pooler for web and a direct connection for migrations | The PRD candidate | RDS, Neon, self-hosted |
 | Auth fallback (indicator 4) | GitHub + Google OAuth. **Email magic link** (via the email adapter) as the provider-independent path. Document a generic OIDC provider option (e.g. Keycloak) for self-hosters | Avoids a hard dependency on GitHub or Google | — |
@@ -65,7 +65,7 @@ The PRD fixed some decisions; those are not reopened here. For the PRD's open de
 | Contributor activity window | 90 days (PRD proposal) | — | Configurable per deployment |
 | Retention periods | Proposed in `P4.3` (data inventory), not before | Needs legal input | — |
 
-> **Cloudflare email caveat (validate in `P0.7`):** Confirm that Cloudflare's sending API can be called from the EC2 Node worker over REST, without running inside a Cloudflare Worker. Also confirm domain verification (SPF/DKIM/DMARC), sending limits and bounce/complaint webhooks. If only Worker bindings are supported, add a small authenticated Cloudflare Worker relay, documented as optional. SMTP stays the default for self-hosters.
+> **Resend setup (validate with live credentials):** verify the sending domain (SPF/DKIM/DMARC), check sending limits, and point a Resend webhook for `email.bounced` and `email.complained` at `/api/webhooks/email`. SMTP stays the default for self-hosters.
 
 ---
 
@@ -225,7 +225,7 @@ pipeline/
     db/                      # Prisma schema, migrations, seed, repositories, unit of work
     agents/                  # Mastra agents, tools (call services only), workflows, prompts, evals
     dpg-standard/            # versioned indicators, rules, application questions (+ CC-BY-SA attribution)
-    integrations/            # adapters: github, email (cloudflare, smtp), ai, storage (s3), observability
+    integrations/            # adapters: github, email (resend, smtp), ai, storage (cloudinary, s3), observability
     ui/                      # shared components only if web needs them across route groups (optional)
     config/                  # shared tsconfig, eslint, prettier, vitest presets
   docs/
@@ -257,7 +257,7 @@ This applies to every task. It restates PRD §15 and adds the layering rules.
 
 ## Phase 0 — Foundation and validation
 
-**Goal:** A working skeleton that proves every risky integration. These are Auth.js + Prisma, Vercel → Redis → EC2 worker, Mastra structured workflows, the Cloudflare email adapter, and the GitHub App. The phase also sets up the conventions, CI, the DPG rule catalog and the compliance scaffolding.
+**Goal:** A working skeleton that proves every risky integration. These are Auth.js + Prisma, Vercel → Redis → EC2 worker, Mastra structured workflows, the Resend email adapter, and the GitHub App. The phase also sets up the conventions, CI, the DPG rule catalog and the compliance scaffolding.
 
 ### P0.1 Legacy audit (time-boxed)
 - [ ] Clone the legacy repo read-only. Produce `docs/legacy/AUDIT.md` covering: the feature inventory (from `docs/PRODUCT_STATUS.md`, routes and services), the database schema and table row counts (ask the maintainers, never copy PII), integrations, license and ownership, and known security gaps (webhook without HMAC, float money, banking and wallet fields).
@@ -305,10 +305,10 @@ This applies to every task. It restates PRD §15 and adds the layering rules.
 
 ### P0.7 Provider adapters (skeletons + contract tests)
 - [ ] Declare the ports in `packages/domain/ports`: `EmailProvider`, `AiProvider`, `ObjectStorage`, `GitHubClient`, `Clock`.
-- [ ] `integrations/email/cloudflare.ts` + `integrations/email/smtp.ts`. Spike the Cloudflare REST sending path from EC2 (see the caveat in §1.2), domain authentication (SPF/DKIM/DMARC), and bounce/complaint webhook handling. Mailpit in dev.
-- [ ] `integrations/storage/s3.ts` (R2 or MinIO): private bucket, presigned upload with a size and content-type allowlist, and a virus-scan hook placeholder (ClamAV container option documented).
+- [ ] `integrations/email/resend.ts` + `integrations/email/smtp.ts`. Confirm the Resend REST sending path (see the note in §1.2), domain authentication (SPF/DKIM/DMARC), and bounce/complaint webhook handling. Mailpit in dev.
+- [ ] `integrations/storage/cloudinary.ts` (hosted) + `integrations/storage/s3.ts` (self-hosting): private bucket, presigned upload with a size and content-type allowlist, and a virus-scan hook placeholder (ClamAV container option documented).
 - [ ] `integrations/github/`: a GitHub App client (Octokit) using installation tokens, rate-limit aware with retries on secondary limits.
-- [ ] A shared contract test suite for each port, run against each implementation (e.g. Cloudflare against a recorded or sandbox setup, SMTP against Mailpit).
+- [ ] A shared contract test suite for each port, run against each implementation (e.g. Resend against a recorded or sandbox setup, SMTP against Mailpit).
 
 ### P0.8 CI/CD, environments and secrets
 - [ ] GitHub Actions: install → lint → typecheck → unit tests → integration tests (Postgres and Redis services) → build web and worker → Prisma migration drift check → Playwright smoke test (on PRs that touch the web app).
@@ -338,7 +338,7 @@ This applies to every task. It restates PRD §15 and adds the layering rules.
 - [ ] Sign-in with GitHub works locally and on a Vercel preview. Sessions can be revoked server-side.
 - [ ] A web request writes an outbox row. The EC2 (or Compose) worker consumes it, runs a Mastra structured workflow, persists the result, and the UI sees it via job polling.
 - [ ] The worker survives a mid-job restart with no duplicate side effects.
-- [ ] An email is sent through both Cloudflare (staging) and SMTP (Compose).
+- [ ] An email is sent through both Resend (staging) and SMTP (Compose).
 - [ ] `docker compose up` brings up the reference slice with no Vercel or AWS credentials.
 - [ ] CI is green with boundary lint, security scans and SBOM. The DPG standard version is imported.
 - [ ] License, owner, model/data policy and auth fallback are decided.
@@ -509,7 +509,7 @@ This applies to every task. It restates PRD §15 and adds the layering rules.
 ### P2.7 Notifications (FR-11)
 - [ ] Models: `Notification` (recipient, type, payload refs, `dedupeKey` unique, read at), `NotificationPreference` (per type × channel, digest frequency), `EmailDelivery` (provider message ID, status, attempts, last error, bounce/complaint).
 - [ ] `notificationService.notify(event)` resolves recipients via domain rules, applies preferences, dedupes, creates in-app rows and enqueues email.
-- [ ] Email processor via the `EmailProvider` port (Cloudflare primary, SMTP fallback by config). Templates (React Email or MJML) contain **no private evidence or credentials**, only a link back into the app. Unsubscribe link and `List-Unsubscribe` header for non-essential mail.
+- [ ] Email processor via the `EmailProvider` port (Resend primary, SMTP fallback by config). Templates (React Email or MJML) contain **no private evidence or credentials**, only a link back into the app. Unsubscribe link and `List-Unsubscribe` header for non-essential mail.
 - [ ] Events covered: admission decisions, assessment completion, significant readiness change (threshold configurable), task assigned, review requested, contribution verified, funding events (Phase 3), application updates (Phase 3), security events (new sign-in, session revoked, role changed).
 - [ ] Inbox UI: unread count, mark read/all, preferences page. Daily or weekly digest job.
 - [ ] Bounce and complaint webhook → suppress the address and surface it in the user's settings.
@@ -536,7 +536,7 @@ This closes the indicator-9 gap found in the legacy self-assessment.
 **Phase 2 exit gate**
 - [ ] Repository changes trigger targeted, debounced updates to the affected checks and tasks.
 - [ ] Accepted contributions produce exactly one verifiable record; duplicate events never inflate results.
-- [ ] Notifications are delivered in-app and by email (Cloudflare in staging), with preferences and dedup.
+- [ ] Notifications are delivered in-app and by email (Resend in staging), with preferences and dedup.
 - [ ] The assistant answers with sources, respects authorization, and long operations become jobs.
 - [ ] Abuse reporting and moderation are live on all public surfaces.
 
@@ -619,7 +619,7 @@ This closes the indicator-9 gap found in the legacy self-assessment.
 - [x] Check copy for the mandatory labels: AI-generated, internal readiness vs official recognition, commitment vs payment.
 
 ### P4.3 Privacy operations (PRD §12.1)
-- [x] Data inventory and processing register (`docs/compliance/privacy/`): purposes, lawful bases, recipients (AI provider, Cloudflare, Supabase, Upstash, AWS, Vercel), transfers and safeguards, and **proposed retention periods** for legal review.
+- [x] Data inventory and processing register (`docs/compliance/privacy/`): purposes, lawful bases, recipients (AI provider, Resend, Cloudinary, Supabase, Upstash, AWS, Vercel), transfers and safeguards, and **proposed retention periods** for legal review.
 - [x] DSAR workflows: `DataRequest` (access/export, correction, deletion, objection) with identity verification, an admin handling queue and SLA tracking. A personal-data export as a JSON bundle. Deletion anonymizes the user in audit or contribution records according to policy and documents what is kept and why.
 - [x] Retention jobs: purge expired sessions, assistant messages past retention, orphaned uploads and old webhook payloads.
 - [x] DPIA and harm assessment documents. Incident response and breach-notification procedure. Privacy contact.
@@ -716,7 +716,7 @@ Not started until the MVP is validated. Listed only to keep MVP choices compatib
 | Risk | Mitigation in this plan |
 |---|---|
 | Auth.js release compatibility with the current Next.js | P0.5 pins and tests a release before any feature work. If blocked, record an ADR before deviating from the PRD |
-| Cloudflare email callable only from Workers | P0.7 spike; fallback is a tiny relay Worker or the SMTP adapter |
+| Resend or Cloudinary unavailable or over quota | SMTP and S3 adapters are a config switch away (`EMAIL_PROVIDER`, `STORAGE_PROVIDER`) |
 | BullMQ polling cost on Upstash | P0.6 measures it; fixed plan or self-hosted Redis |
 | Layering erodes under deadline pressure | Lint boundaries in CI (P0.3) + reference slice + DoD checklist |
 | AI overstates readiness | Evidence-required outputs, deterministic aggregation, no AI applicability exclusion at indicator level (P1.9) |

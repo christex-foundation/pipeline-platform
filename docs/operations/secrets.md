@@ -13,8 +13,9 @@ Secrets never go in the repository, in queue payloads (jobs carry only ids), in 
 | `AUTH_SECRET` | ✓ | | |
 | `ENCRYPTION_KEY` (TOTP secrets at rest) | ✓ | | |
 | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET`, `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | ✓ | | |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN` | ✓ (magic links) | ✓ | |
-| `S3_*` (R2 access key, scoped to one bucket) | ✓ | ✓ | |
+| `RESEND_API_KEY` (sending access only) | ✓ (magic links) | ✓ | |
+| `RESEND_WEBHOOK_SECRET` | ✓ | | |
+| `CLOUDINARY_URL` (contains the API secret) | ✓ | | |
 | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` | | ✓ | |
 | `ANTHROPIC_API_KEY` | | ✓ | |
 
@@ -32,7 +33,7 @@ access leaves or a leak is suspected. gitleaks runs on every PR and weekly over 
 | `REDIS_URL` | Upstash/ElastiCache support two passwords or token rotation: add the new one, update stores, redeploy, remove the old one. |
 | `AUTH_SECRET` | Put the new value in `AUTH_SECRET_1` (Auth.js signs with it and still accepts the old `AUTH_SECRET`), redeploy, wait a day (pending magic links last 15 minutes), then move the new value into `AUTH_SECRET` and delete `AUTH_SECRET_1`. Database sessions do not depend on the secret, so nobody is signed out. |
 | OAuth client secrets | Generate a second secret in the GitHub/Google console, update Vercel, redeploy, delete the old secret. |
-| Cloudflare email token, R2 keys, Anthropic key | Create the new token, update stores, redeploy, revoke the old token. Check provider logs for use of the old token afterwards. |
+| Resend API key, Cloudinary API key, Anthropic key | Create the new token, update stores, redeploy, revoke the old token. Check provider logs for use of the old token afterwards. |
 | GitHub App private key | GitHub allows several active keys: generate a new one, update SSM, redeploy the worker, delete the old key. |
 
 After rotating: redeploy (`deploy-worker`, and a Vercel redeploy for web), check the worker health check and a

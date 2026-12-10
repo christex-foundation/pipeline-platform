@@ -36,7 +36,8 @@ Lawful bases and retention periods below are **proposals for legal review** (ðŸ‘
 | AWS | worker host, secrets | job data, secrets | DPA + SCCs |
 | Supabase (or other Postgres host) | database | everything stored | DPA + SCCs |
 | Upstash | Redis queue | job ids and payload references (no personal content by design) | DPA + SCCs |
-| Cloudflare | email delivery, object storage | email addresses, message content | DPA + SCCs |
+| Resend | email delivery | email addresses, message content | DPA + SCCs |
+| Cloudinary | object storage | uploaded profile and project images | DPA + SCCs |
 | GitHub, Google | identity providers, repositories | sign-in data, repository data | their terms; people choose to use them |
 | Anthropic (or the configured model provider) | AI processing | redacted task text | DPA + SCCs; zero retention / no training (see ai-data-policy.md) |
 

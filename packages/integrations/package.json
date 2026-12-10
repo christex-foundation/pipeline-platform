@@ -10,7 +10,7 @@
     "./security": "./src/security/index.ts",
     "./github": "./src/github/app-client.ts",
     "./images": "./src/images/index.ts",
-    "./storage": "./src/storage/s3.ts"
+    "./storage": "./src/storage/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p .",
