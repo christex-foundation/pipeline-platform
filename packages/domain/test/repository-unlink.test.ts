@@ -49,3 +49,24 @@ describe('disconnecting a repository', () => {
     expect(await h.prisma.repository.count({ where: { id: repo.id } })).toBe(0);
   });
 });
+
+describe('a GitHub install request waiting for an organization owner', () => {
+  it('is remembered for the project, only for the user the state was signed for', async () => {
+    const owner = await h.user('request-owner@example.org');
+    const other = await h.user('request-other@example.org');
+    const p = await createProjectService({ ...h, appUrl: 'http://app.test' }).createDraft(owner, {
+      name: 'Water Points',
+    });
+    const svc = createGitHubService({
+      uow: h.uow,
+      clock: h.clock,
+      github: {} as GitHubClient,
+      signer: { sign: () => '', verify: <T>() => ({ p: p.id, u: owner.userId }) as T },
+      verifier: { verify: () => true },
+    });
+    expect(await svc.installRequested(owner, p.id)).toBe(false);
+    await expect(svc.recordInstallRequest(other, 's')).rejects.toThrow('github.invalid_state');
+    expect(await svc.recordInstallRequest(owner, 's')).toEqual({ projectId: p.id });
+    expect(await svc.installRequested(owner, p.id)).toBe(true);
+  });
+});
