@@ -7,7 +7,7 @@ import { createCloudinaryObjectStorage } from '../src/storage/cloudinary';
 /** An in-memory stand-in for Cloudinary that checks signatures the way the real API documents them. */
 function fakeCloudinary(secret: string) {
   const objects = new Map<string, Blob>();
-  const sha1 = (s: string) => createHash('sha1').update(s + secret);
+  const digest = (s: string) => createHash('sha256').update(s + secret);
   const fetchFake = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
     if (url.host === 'api.test') {
@@ -17,7 +17,7 @@ function fakeCloudinary(secret: string) {
         .sort()
         .map((k) => `${k}=${form.get(k)}`)
         .join('&');
-      if (form.get('signature') !== sha1(toSign).digest('hex'))
+      if (form.get('signature') !== digest(toSign).digest('hex'))
         return Response.json({ error: { message: 'Invalid Signature' } }, { status: 401 });
       const id = String(form.get('public_id'));
       if (url.pathname.endsWith('/raw/upload')) objects.set(id, form.get('file') as Blob);
@@ -25,7 +25,7 @@ function fakeCloudinary(secret: string) {
       return Response.json({ result: 'ok' });
     }
     const [, sig, key] = /\/demo\/raw\/authenticated\/s--(.{8})--\/(.+)$/.exec(url.pathname)!;
-    if (sig !== sha1(key!).digest('base64url').slice(0, 8)) return new Response(null, { status: 401 });
+    if (sig !== digest(key!).digest('base64url').slice(0, 8)) return new Response(null, { status: 401 });
     const blob = objects.get(key!);
     if (!blob) return new Response(null, { status: 404 });
     return new Response(init?.method === 'HEAD' ? null : blob, {

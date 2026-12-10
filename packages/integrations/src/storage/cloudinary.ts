@@ -18,9 +18,10 @@ export function createCloudinaryObjectStorage(cfg: CloudinaryStorageConfig): Obj
   const api = `${cfg.apiBaseUrl ?? 'https://api.cloudinary.com'}/v1_1/${cfg.cloudName}/raw`;
   const delivery = `${cfg.deliveryBaseUrl ?? 'https://res.cloudinary.com'}/${cfg.cloudName}/raw/authenticated`;
   const doFetch = cfg.fetch ?? fetch;
-  const sha1 = (s: string) => createHash('sha1').update(s + cfg.apiSecret);
+  // SHA-256: Cloudinary validates SHA-1 and SHA-256 signatures alike, with no account setting needed.
+  const digest = (s: string) => createHash('sha256').update(s + cfg.apiSecret);
 
-  /** Upload API call, signed as documented: sha1 of the sorted `k=v&…` params plus the API secret. */
+  /** Upload API call, signed as documented: a hash of the sorted `k=v&…` params plus the API secret. */
   async function call(action: 'upload' | 'destroy', params: Record<string, string>, file?: Blob) {
     const signed: Record<string, string> = { ...params, timestamp: String(Math.floor(Date.now() / 1000)) };
     const toSign = Object.keys(signed)
@@ -30,7 +31,7 @@ export function createCloudinaryObjectStorage(cfg: CloudinaryStorageConfig): Obj
     const form = new FormData();
     for (const [k, v] of Object.entries(signed)) form.set(k, v);
     form.set('api_key', cfg.apiKey);
-    form.set('signature', sha1(toSign).digest('hex'));
+    form.set('signature', digest(toSign).digest('hex'));
     if (file) form.set('file', file);
     const res = await doFetch(`${api}/${action}`, { method: 'POST', body: form });
     if (!res.ok) {
@@ -41,8 +42,8 @@ export function createCloudinaryObjectStorage(cfg: CloudinaryStorageConfig): Obj
     }
   }
 
-  // Signed delivery URL: `s--<first 8 chars of base64url(sha1(path + secret))>--`.
-  const url = (key: string) => `${delivery}/s--${sha1(key).digest('base64url').slice(0, 8)}--/${key}`;
+  // Signed delivery URL: `s--<first 8 chars of base64url(sha256(path + secret))>--`.
+  const url = (key: string) => `${delivery}/s--${digest(key).digest('base64url').slice(0, 8)}--/${key}`;
 
   return {
     // shortcut: no browser-direct uploads (nothing uses them yet); add Cloudinary's signed form upload when one does.

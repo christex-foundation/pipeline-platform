@@ -41,15 +41,9 @@ const Env = z.object({
 });
 
 function cloudinary(raw: string) {
-  const u = URL.parse(raw);
-  if (u?.protocol !== 'cloudinary:' || !u.username || !u.password || !u.hostname)
-    throw new Error('CLOUDINARY_URL must look like cloudinary://<api_key>:<api_secret>@<cloud_name>');
-  return {
-    provider: 'cloudinary' as const,
-    cloudName: u.hostname,
-    apiKey: decodeURIComponent(u.username),
-    apiSecret: decodeURIComponent(u.password),
-  };
+  const m = /^cloudinary:\/\/([^:@/]+):([^:@/]+)@([^:@/]+)$/.exec(raw.trim());
+  if (!m) throw new Error('CLOUDINARY_URL must look like cloudinary://<api_key>:<api_secret>@<cloud_name>');
+  return { provider: 'cloudinary' as const, apiKey: m[1]!, apiSecret: m[2]!, cloudName: m[3]! };
 }
 
 export function loadIntegrationsConfig(env: Record<string, string | undefined>) {
