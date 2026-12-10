@@ -12,8 +12,8 @@ listing, task requests, application export) and the accessibility suite against 
 | --- | --- | --- |
 | `postgres` | PostgreSQL 18 | Supabase |
 | `redis` | Redis 8 (`noeviction`, AOF) | Upstash |
-| `s3` | RustFS (Apache-2.0, S3 API; MinIO or Garage work too) | Cloudflare R2 / AWS S3 |
-| `mailpit` | Mailpit (dev); use your SMTP server in production | Cloudflare Email |
+| `s3` | RustFS (Apache-2.0, S3 API; MinIO or Garage work too) | Cloudinary |
+| `mailpit` | Mailpit (dev); use your SMTP server in production | Resend |
 | `migrate` | worker image, runs migrations + reference data, then exits | the EC2 deploy script |
 | `web` | `apps/web/Dockerfile` (Next.js standalone) | Vercel |
 | `worker` | `apps/worker/Dockerfile` (BullMQ, health-checked) | EC2 |
@@ -73,8 +73,8 @@ Every adapter has a contract test that runs in CI (`pnpm test` in `ci.yml`, agai
 
 | Port | Adapters | Test |
 | --- | --- | --- |
-| Email | SMTP, Cloudflare REST, fake | `packages/integrations/test/email.contract.test.ts` |
-| Storage | any S3 API (RustFS in tests) | `packages/integrations/test/storage.contract.test.ts` |
+| Email | SMTP, Resend REST, fake | `packages/integrations/test/email.contract.test.ts` |
+| Storage | any S3 API (RustFS in tests), Cloudinary | `packages/integrations/test/storage.contract.test.ts`, `packages/integrations/test/cloudinary.test.ts` |
 | GitHub | REST/App, fake | `packages/integrations/test/github.contract.test.ts` |
 | AI | Anthropic, OpenAI-compatible, mock | `packages/integrations/test/ai.contract.test.ts` (real SDKs against a local fake API); `packages/agents/test/` red-team suite |
 | Queue | BullMQ on any Redis 6.2+ | `packages/integrations/test/queue.contract.test.ts` (dedupe, retry, eviction guard) |

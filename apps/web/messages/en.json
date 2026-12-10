@@ -1976,10 +1976,15 @@
           "r": "Job queue",
           "d": "Job ids and references only, no personal content"
         },
-        "cloudflare": {
-          "s": "Cloudflare",
-          "r": "Email delivery and file storage",
+        "resend": {
+          "s": "Resend",
+          "r": "Email delivery",
           "d": "Email addresses and message content"
+        },
+        "cloudinary": {
+          "s": "Cloudinary",
+          "r": "Image storage",
+          "d": "Profile pictures and project images you upload"
         },
         "identity": {
           "s": "GitHub, Google",

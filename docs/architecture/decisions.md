@@ -13,7 +13,7 @@ Status: **Proposed** (awaiting owner) · **Accepted** · **Replaced**.
 | D-03 | Auth fallback | GitHub + Google OAuth; email magic link as the provider-independent path (built); generic OIDC (Keycloak) documented for self-hosters | Proposed | — (magic link already works) |
 | D-04 | Privileged MFA | Pipeline-enforced TOTP step-up for platform admins | Proposed | P1 admin features |
 | D-05 | AI data-handling policy | see below | Proposed | Live AI provider use |
-| D-06 | Hosting | Vercel (web), EC2 (worker), Supabase Postgres, Upstash Redis fixed plan, Cloudflare email + R2, one region close to users | Proposed | staging setup, credentials |
+| D-06 | Hosting | Vercel (web), EC2 (worker), Supabase Postgres, Upstash Redis fixed plan, Resend email + Cloudinary storage, one region close to users | Proposed | staging setup, credentials |
 | D-07 | Public contacts | a shared mailbox for security, conduct and privacy (e.g. `security@`, `conduct@`, `privacy@` on the owner's domain) | Proposed | `GOVERNANCE.md` contacts, `CODE_OF_CONDUCT.md` reporting |
 | D-08 | Contributor activity window | 90 days, configurable per deployment | Proposed | P2 |
 | D-09 | Retention periods | proposed in P4.3 with legal input | Deferred | P4.3 |
@@ -41,7 +41,7 @@ Status: **Proposed** (awaiting owner) · **Accepted** · **Replaced**.
 | E-01 | TypeScript 6.0, not 7 | typescript-eslint and eslint-config-next support `<6.1`; revisit when they support 7 |
 | E-02 | Prisma 7 stable, not 8 | 8 is a release candidate |
 | E-03 | Auth.js v5 beta with database sessions | Server-side revocation and role changes take effect on the next request |
-| E-04 | Cloudflare Email over its REST API from the worker | Per Cloudflare's API docs the sending API works from any host with an API token, so no Worker relay is needed; adapter contract-tested against a fake, live send pending credentials |
+| E-04 | Resend (email) and Cloudinary (storage) as the hosted providers, replacing Cloudflare Email and R2 (2026-12-10) | Both are plain REST APIs callable from Vercel and the worker; adapters tested against fakes, live send and upload pending credentials. SMTP and S3 stay the self-hosting defaults |
 | E-05 | RustFS for local S3, not MinIO | MinIO stopped publishing public container images; RustFS is Apache-2.0 and S3-compatible (contract tests pass) |
 | E-06 | Transactional outbox → BullMQ, IDs only in payloads | No lost or duplicate jobs on crashes; no personal data or secrets in Redis |
 | E-07 | DPG Standard 1.1.7 pinned by commit (`11d578e`) | 1.1.7 is approved but untagged upstream |
