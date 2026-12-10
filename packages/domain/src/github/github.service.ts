@@ -141,6 +141,26 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
       return { projectId: st.p, linkToken, repositories: available };
     },
 
+    /**
+     * The user is not an owner of the GitHub organization, so GitHub asked its owners instead of installing.
+     * Remembered so the project shows it is waiting for approval rather than looking untouched.
+     */
+    async recordInstallRequest(actor: Actor, state: string) {
+      const st = signer.verify<{ p: string; u: string }>(state);
+      if (!st || actor.kind !== 'user' || st.u !== actor.userId)
+        throw new ForbiddenError('github.invalid_state');
+      await uow.run(async (r) => {
+        await requireManage(r, actor, st.p);
+        await r.github.setInstallRequested(st.p, clock.now());
+      });
+      return { projectId: st.p };
+    },
+
+    async installRequested(actor: Actor, projectId: string) {
+      await requireManage(uow.read, actor, projectId);
+      return Boolean((await uow.read.tasks.getSetting(projectId))?.githubInstallRequestedAt);
+    },
+
     /** Step 3: link the chosen repositories (at most one primary) and queue their first sync. */
     async linkRepositories(
       actor: Actor,
@@ -190,6 +210,7 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
           await queueSync(r, row.id, 'initial', meta?.correlationId);
           linked.push(row.id);
         }
+        await r.github.setInstallRequested(projectId, null);
         await record(r, actor, 'project.github.link', projectId, meta, {
           repositories: repos.map((x) => x.fullName),
         });

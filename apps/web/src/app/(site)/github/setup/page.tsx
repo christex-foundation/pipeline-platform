@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
+import { getContainer } from '@/server/container';
 import { buttonVariants } from '@/components/ui/button';
 import { GitHubSetup } from './setup';
 import { PRIVATE } from '@/lib/seo';
@@ -17,11 +18,19 @@ export default async function SetupPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
-  if ((await currentActor()).kind !== 'user')
+  const actor = await currentActor();
+  if (actor.kind !== 'user')
     redirect(
       `/signin?callbackUrl=${encodeURIComponent(`/github/setup?${new URLSearchParams(sp as Record<string, string>)}`)}`,
     );
   const t = await getTranslations('GitHubSetup');
+  // An expired or foreign state only loses the note on the project; the message below still holds.
+  const requested =
+    sp.setup_action === 'request' && sp.state
+      ? await getContainer()
+          .services.github.recordInstallRequest(actor, sp.state)
+          .catch(() => null)
+      : null;
   return (
     <main className="mx-auto max-w-xl space-y-4 px-6 py-10">
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
@@ -33,8 +42,11 @@ export default async function SetupPage({
           <p role="status" className="text-sm">
             {t('requested')}
           </p>
-          <Link href="/workspace" className={buttonVariants({ variant: 'outline' })}>
-            {t('backToWorkspace')}
+          <Link
+            href={requested ? `/workspace/projects/${requested.projectId}` : '/workspace'}
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            {t(requested ? 'backToProject' : 'backToWorkspace')}
           </Link>
         </>
       ) : (

@@ -929,6 +929,8 @@ model ProjectSetting {
   /// Owner opted in to publishing tasks as GitHub issues (needs the app's issues: write permission).
   issuePublishingAuthorizedAt   DateTime?
   issuePublishingAuthorizedById String?   @db.Uuid
+  /// The connecting user is not an owner of the GitHub organization, so GitHub sent its owners an install request. Cleared when a repository is linked.
+  githubInstallRequestedAt      DateTime?
   updatedAt                     DateTime  @updatedAt
   project                       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }

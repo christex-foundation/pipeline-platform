@@ -97,6 +97,12 @@ export function createGitHubRepository(db: DbClient) {
           select: repoSelect,
         })
       ).map(toRepo),
+    setInstallRequested: (projectId: string, at: Date | null) =>
+      db.projectSetting.upsert({
+        where: { projectId },
+        create: { projectId, githubInstallRequestedAt: at },
+        update: { githubInstallRequestedAt: at },
+      }),
     unlink: async (projectId: string, id: string) =>
       (await db.repository.deleteMany({ where: { id, projectId } })).count,
     /** Returns the rows that actually changed health, so callers notify once. */
