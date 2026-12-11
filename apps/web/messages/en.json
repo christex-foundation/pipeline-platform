@@ -1043,7 +1043,12 @@
   "Invitation": {
     "title": "Invitation",
     "help": "Accept to join. You must be signed in with the email address the invitation was sent to.",
-    "accept": "Accept invitation"
+    "accept": "Accept invitation",
+    "titleFor": "You’re invited to join {name}",
+    "noAccount": "There’s no Pipeline account for {email} yet. Accept and we’ll set one up with that address, then add you to {name} straight away.",
+    "hasAccount": "Accept and sign in as {email}. We’ll add you to {name} straight away.",
+    "acceptCreate": "Accept and create account",
+    "acceptSignIn": "Accept and sign in"
   },
   "Audit": {
     "title": "Audit log",
