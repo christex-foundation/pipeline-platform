@@ -17,7 +17,7 @@
     "@mastra/pg": "1.39.0",
     "@pipeline/contracts": "workspace:*",
     "@pipeline/domain": "workspace:*",
-    "ai": "7.1.0",
+    "ai": "7.1.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
