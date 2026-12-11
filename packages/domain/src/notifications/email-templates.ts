@@ -19,13 +19,19 @@ export const signInEmail = (url: string, identifier: string) =>
     new URL(url).origin,
   );
 
-export const projectInviteEmail = (appUrl: string, projectName: string, role: string, token: string) =>
+export const projectInviteEmail = (
+  appUrl: string,
+  projectName: string,
+  role: string,
+  token: string,
+  inviter?: string,
+) =>
   renderEmail(
     {
-      preheader: `Join as ${role.toLowerCase()}. The link expires in 7 days.`,
+      preheader: `Join as a ${role.toLowerCase()}. The link expires in 7 days.`,
       heading: `Join the ${projectName} team`,
       paragraphs: [
-        `You’ve been invited to join ${projectName} on Pipeline as ${role.toLowerCase()}. Accept and you’ll land on the project’s workspace.`,
+        `${inviter ?? 'Someone on the project'} invited you to join ${projectName} on Pipeline as a ${role.toLowerCase()}. If you don’t have a Pipeline account yet, accepting sets one up with this email address.`,
       ],
       action: { label: 'Accept the invitation', url: `${appUrl}/invitations/${token}` },
       showLink: true,

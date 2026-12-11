@@ -26,7 +26,7 @@ export function Members({
   const { run, busy, error } = useAction();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('COLLABORATOR');
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<{ email: string; emailSent: boolean } | null>(null);
   const owner = myRole === 'OWNER';
   return (
     <section aria-labelledby="members-h" className="space-y-3">
@@ -105,14 +105,13 @@ export function Members({
             className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap"
             onSubmit={async (e) => {
               e.preventDefault();
-              setSent(
-                !!(await run(() =>
-                  api(`/api/v1/projects/${projectId}/invitations`, {
-                    method: 'POST',
-                    body: { email, role },
-                  }).then(() => true),
-                )),
+              const r = await run(() =>
+                api<{ email: string; emailSent: boolean }>(`/api/v1/projects/${projectId}/invitations`, {
+                  method: 'POST',
+                  body: { email, role },
+                }),
               );
+              setSent(r ?? null);
               setEmail('');
             }}
           >
@@ -139,11 +138,11 @@ export function Members({
             <Button type="submit" disabled={busy} className="h-10 pointer-coarse:h-11">
               {t('invite')}
             </Button>
-            {sent && (
-              <span role="status" className="text-sm text-muted-foreground">
-                {t('inviteSent')}
-              </span>
-            )}
+            <span role="status" className="col-span-2 text-sm text-muted-foreground sm:basis-full">
+              {sent
+                ? t(sent.emailSent ? 'inviteSent' : 'inviteNotSent', { email: sent.email })
+                : t('roleHelp')}
+            </span>
           </form>
         </>
       )}

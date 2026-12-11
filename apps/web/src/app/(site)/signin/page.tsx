@@ -7,6 +7,7 @@ import { Wordmark } from '@/components/brand/wordmark';
 import { Button } from '@/components/ui/button';
 import { currentActor } from '@/server/actor';
 import { signIn } from '@/server/auth';
+import { getContainer } from '@/server/container';
 import { PRIVATE, staticMeta } from '@/lib/seo';
 
 // Sign-in has a name in the tab but stays out of search results.
@@ -26,6 +27,13 @@ export default async function SignIn({
   const redirectTo = safe(callbackUrl);
   if ((await currentActor()).kind === 'user') redirect(redirectTo);
   const t = await getTranslations('SignIn');
+  // Coming from an invitation: only the invited address can accept it, so say which one and fill it in.
+  const invited = /^\/invitations\/([^/?]+)/.exec(redirectTo)?.[1];
+  const inv = invited
+    ? await getContainer()
+        .services.invitations.preview(invited)
+        .catch(() => null)
+    : null;
   const providers = signInProviders(t);
   const Title = sent ? 'p' : 'h1';
   const link = (href: string) => (c: React.ReactNode) => (
@@ -70,6 +78,11 @@ export default async function SignIn({
           </div>
         ) : (
           <>
+            {inv && (
+              <p className="mb-5 rounded-xl border border-primary/25 bg-primary/[0.04] px-3.5 py-2.5 text-sm">
+                {t('invited', { name: inv.name, email: inv.email })}
+              </p>
+            )}
             <h1 className="text-2xl font-medium lg:hidden">{t('title')}</h1>
             <p className="mt-2 text-sm text-muted-foreground lg:mt-0">{t('newHere')}</p>
             {error && (
@@ -121,6 +134,7 @@ export default async function SignIn({
                 type="email"
                 required
                 autoComplete="email"
+                defaultValue={inv?.email}
                 placeholder="you@example.org"
                 className="field h-11 w-full"
               />

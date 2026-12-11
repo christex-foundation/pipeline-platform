@@ -24,9 +24,14 @@ export function createInvitationService(d: {
         ? d.uow.read.projects.findById(inv.targetId)
         : d.uow.read.organizations.findById(inv.targetId));
       if (!target) return null;
+      const inviter = await d.uow.read.users.findMe(inv.invitedById);
       return {
+        kind: inv.targetType === 'PROJECT' ? ('project' as const) : ('organization' as const),
         name: target.name,
         email: inv.email,
+        role: inv.role,
+        // A name only: the inviter's email address is never shown to the invitee.
+        invitedBy: inviter?.profile?.displayName ?? inviter?.name ?? null,
         hasAccount: !!(await d.uow.read.users.findByEmail(inv.email)),
       };
     },

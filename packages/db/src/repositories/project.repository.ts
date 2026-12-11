@@ -101,6 +101,7 @@ export function createProjectRepository(db: DbClient) {
           slug: true,
           name: true,
           state: true,
+          visibility: true,
           updatedAt: true,
           members: { where: { userId }, select: { role: true } },
         },
