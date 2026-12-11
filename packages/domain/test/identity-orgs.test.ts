@@ -32,6 +32,18 @@ describe('identity', () => {
     expect(await identity().actorForSessionToken(`st-${u.userId}`)).toEqual({ kind: 'anonymous' });
   });
 
+  it('ADMIN_STEP_UP=off: staff sessions count as elevated, everyone else is unchanged', async () => {
+    const admin = await h.user('nostep@example.org', ['ADMIN']);
+    const plain = await h.user('nostep-plain@example.org');
+    const off = createIdentityService({ ...h, stepUpRequired: false });
+    const a = await off.actorForSessionToken(`st-${admin.userId}`);
+    expect(a.kind === 'user' && a.elevatedUntil && a.elevatedUntil > h.clock.now()).toBe(true);
+    expect(await off.actorForSessionToken(`st-${plain.userId}`)).toMatchObject({ elevatedUntil: undefined });
+    expect(await identity().actorForSessionToken(`st-${admin.userId}`)).toMatchObject({
+      elevatedUntil: undefined,
+    });
+  });
+
   it('cannot revoke someone else’s session', async () => {
     const a = await h.user('a1@example.org');
     const b = await h.user('b1@example.org');

@@ -17,14 +17,21 @@ import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta'
 export const SESSION_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
 export const STEP_UP_MS = 10 * 60 * 1000;
 
-type Deps = { uow: UnitOfWork; clock: Clock; totp: Totp; secretBox: SecretBox };
+type Deps = {
+  uow: UnitOfWork;
+  clock: Clock;
+  totp: Totp;
+  secretBox: SecretBox;
+  /** False switches the admin authenticator step-up off (ADMIN_STEP_UP=off): staff sessions count as elevated. */
+  stepUpRequired?: boolean;
+};
 
 const requireUser = (actor: Actor) => {
   if (actor.kind !== 'user') throw new UnauthenticatedError();
   return actor;
 };
 
-export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
+export function createIdentityService({ uow, clock, totp, secretBox, stepUpRequired = true }: Deps) {
   const audit = (actor: Actor, action: string, targetId: string, meta?: RequestMeta, summary?: object) =>
     uow.read.audit.record({
       ...auditActor(actor),
@@ -48,7 +55,9 @@ export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
         userId: s.user.id,
         platformRoles: s.user.platformRoles,
         sessionId: s.id,
-        elevatedUntil: s.elevatedUntil ?? undefined,
+        // shortcut: with step-up off, a stolen staff session can do everything; turn it back on before real use.
+        elevatedUntil:
+          !stepUpRequired && s.user.platformRoles.length > 0 ? s.expires : (s.elevatedUntil ?? undefined),
       };
     },
 
