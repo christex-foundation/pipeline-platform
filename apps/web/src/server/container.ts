@@ -129,7 +129,7 @@ function build() {
       }),
       avatars: createAvatarService({ uow, storage, images: createSharpImageNormalizer() }),
       exports: createExportService({ uow, clock, appUrl }),
-      invitations: createInvitationService({ uow, tokens, organizations, projects }),
+      invitations: createInvitationService({ uow, clock, tokens, organizations, projects }),
       github,
       // No interpreter or sync here: runs execute in the worker.
       assessment: createAssessmentService({ uow, clock }),
