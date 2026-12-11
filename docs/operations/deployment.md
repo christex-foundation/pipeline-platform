@@ -51,6 +51,7 @@ in `osv-scanner.toml` with an expiry date. Dependabot groups related packages; `
 | `APP_URL` | `https://pipeline.example` | Public URL of the main site: links in emails, secure cookies on https |
 | `EXTRA_HOSTS` | `pipeline.example.org` | Optional, comma-separated. More hosts the main site answers on (another domain, a dev tunnel); email links use the host the request came in on |
 | `ADMIN_HOST` | `admin.pipeline.example` | Optional. The admin area and admin API answer only on this host, with their own sign-in |
+| `ADMIN_STEP_UP` | `off` | Optional. `off` stops asking admins for an authenticator code before sensitive actions. Leave unset in real use: with it off, a stolen admin session can do everything |
 
 - With `ADMIN_HOST`, `/admin/*` on the main site redirects to the admin host, `/api/v1/admin/*` on the main site
   returns 404, and the admin host serves only `/admin`, `/api` and `/account`. Its `/` opens the console overview and
