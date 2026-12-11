@@ -48,4 +48,16 @@ describe('renderEmail', () => {
     );
     expect(html).not.toContain('Unsubscribe');
   });
+
+  it('carries the Gmail dark-mode rules in the style block only, so a client that drops it gets none of them', () => {
+    const { html } = renderEmail(
+      { ...base, action: { label: 'Go', url: 'https://app.test/p' } },
+      'https://app.test',
+    );
+    const [head, body] = html.split('</head>');
+    expect(head).toContain('u + .body .gs{background:#000;mix-blend-mode:screen}');
+    expect(body).toContain('<body class="body"');
+    expect(body).not.toContain('linear-gradient');
+    expect(body).not.toContain('mix-blend-mode');
+  });
 });
