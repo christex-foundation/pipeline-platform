@@ -96,8 +96,11 @@ describe('organizations', () => {
       projects: undefined as never,
     });
     expect(await invitations.preview(token)).toEqual({
+      kind: 'organization',
       name: 'Open Health',
       email: 'invitee@example.org',
+      role: 'MEMBER',
+      invitedBy: null,
       hasAccount: true,
     });
     await orgs().acceptInvitation(invitee, token);

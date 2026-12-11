@@ -256,7 +256,7 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
       const to = inviteeEmail.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(to)) throw new ValidationError('invitation.email');
       const token = tokens.random();
-      const { project, invitation } = await uow.run(async (r) => {
+      const { project, invitation, inviter } = await uow.run(async (r) => {
         const { project, ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());
         authorize(actor, 'project.manageMembers', ctx, {
           hideAs: 'not_found',
@@ -272,14 +272,15 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
           expiresAt: new Date(clock.now().getTime() + INVITE_TTL_MS),
         });
         await record(r, actor, 'project.invite', projectId, meta, { role, invitationId: invitation.id });
-        return { project, invitation };
+        const me = await r.users.findMe(user.userId);
+        return { project, invitation, inviter: me?.profile?.displayName ?? me?.name ?? undefined };
       });
       let emailSent = true;
       try {
         await email.send({
           to,
           subject: `You're invited to ${project.name} on Pipeline`,
-          ...projectInviteEmail(appUrl, project.name, role, token),
+          ...projectInviteEmail(appUrl, project.name, role, token, inviter),
         });
       } catch {
         emailSent = false;
@@ -306,7 +307,7 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
           throw new NotFoundError('invitation.not_found');
         await r.projects.addMember(project.id, userId, inv.role as ProjectMemberRole);
         await record(r, actor, 'project.member.join', project.id, meta, { role: inv.role });
-        return { projectId: project.id };
+        return { projectId: project.id, role: inv.role as ProjectMemberRole };
       });
     },
 
