@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createAccessService, createIdentityService, createOrganizationService, type Actor } from '../src';
+import {
+  createAccessService,
+  createIdentityService,
+  createInvitationService,
+  createOrganizationService,
+  type Actor,
+} from '../src';
 import { startHarness, type Harness } from './harness';
 
 let h: Harness;
@@ -84,7 +90,18 @@ describe('organizations', () => {
     expect(inv.emailSent).toBe(true);
     const token = h.sent.at(-1)!.text.match(/invitations\/(\S+)/)![1]!;
     await expect(orgs().acceptInvitation(stranger, token)).rejects.toThrow('invitation.wrong_account');
+    const invitations = createInvitationService({
+      ...h,
+      organizations: orgs(),
+      projects: undefined as never,
+    });
+    expect(await invitations.preview(token)).toEqual({
+      name: 'Open Health',
+      email: 'invitee@example.org',
+      hasAccount: true,
+    });
     await orgs().acceptInvitation(invitee, token);
+    expect(await invitations.preview(token)).toBeNull(); // used invitations show nothing
     await expect(orgs().acceptInvitation(invitee, token)).rejects.toThrow('invitation.not_found');
     expect((await orgs().get(invitee, org.id)).memberships).toHaveLength(2);
     expect(await h.prisma.invitation.count({ where: { tokenHash: token } })).toBe(0); // only the hash is stored
