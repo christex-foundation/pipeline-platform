@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "build": "prisma generate",
     "typecheck": "tsc -p .",
     "test": "vitest run --passWithNoTests",
     "generate": "prisma generate",
