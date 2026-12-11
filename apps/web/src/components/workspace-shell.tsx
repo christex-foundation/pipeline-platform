@@ -15,6 +15,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { MenuDisclosure } from '@/components/menu-disclosure';
 import { SideNav, SideNavCurrent } from '@/components/side-nav';
+import { projectHref } from '@/lib/project-href';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
 
@@ -34,7 +35,11 @@ export async function WorkspaceShell({
   const t = await getTranslations('Workspace');
   const tn = await getTranslations('Nav');
   const s = getContainer().services;
-  const [projects, orgs] = await Promise.all([s.projects.listMine(actor), s.organizations.listMine(actor)]);
+  const [mine, orgs] = await Promise.all([s.projects.listMine(actor), s.organizations.listMine(actor)]);
+  const projects = mine.flatMap((p) => {
+    const href = projectHref(p);
+    return href ? [{ href, name: p.name }] : [];
+  });
   const groups = [
     {
       items: [
@@ -48,7 +53,7 @@ export async function WorkspaceShell({
           {
             title: t('projects'),
             items: projects.map((p) => ({
-              href: `/workspace/projects/${p.id}`,
+              href: p.href,
               label: p.name,
               icon: <FolderGit2 aria-hidden />,
             })),
