@@ -193,6 +193,32 @@ describe('GitHub issue publishing (P2.3)', () => {
     await h.prisma.repository.updateMany({ where: { projectId }, data: { connectionHealth: 'HEALTHY' } });
   });
 
+  it('adding a task to the roadmap publishes it once the owner opted in, and not before', async () => {
+    const svc = createTaskService({ uow: h.uow, clock: h.clock });
+    const queued = async (id: string) => ({
+      jobs: await h.prisma.outboxEvent.count({ where: { type: 'task.publish_issue', aggregateId: id } }),
+      requested: await h.prisma.taskEvent.count({ where: { taskId: id, kind: 'github.publish_requested' } }),
+    });
+    const proposal = async (title: string) =>
+      (
+        await h.prisma.task.create({
+          data: { projectId, title, state: 'PROPOSED', source: 'AI' },
+        })
+      ).id;
+
+    const created = (await svc.create(owner, projectId, { title: 'Write a code of conduct' })).id;
+    expect(await queued(created)).toEqual({ jobs: 1, requested: 1 });
+    const accepted = await proposal('Add a licence file');
+    await svc.transition(owner, accepted, 'OPEN');
+    expect(await queued(accepted)).toEqual({ jobs: 1, requested: 1 });
+
+    await svc.setIssuePublishing(owner, projectId, false);
+    const off = await proposal('Document the data model');
+    await svc.transition(owner, off, 'OPEN');
+    expect(await queued(off)).toEqual({ jobs: 0, requested: 0 });
+    await svc.setIssuePublishing(owner, projectId, true);
+  });
+
   it('a retried job does not create a second issue', async () => {
     expect(await github().publishTaskIssue(taskId)).toBe('published');
     expect(await github().publishTaskIssue(taskId)).toBe('already');
