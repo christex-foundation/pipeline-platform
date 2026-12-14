@@ -5,7 +5,15 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
-import { IssuePublishing, NewTask, PublishIssue, TaskActions } from './actions';
+import {
+  IssuePublishing,
+  LIVE_REGION_ID,
+  NewTask,
+  PublishIssue,
+  RefreshWhilePublishing,
+  TaskActions,
+  type PublishState,
+} from './actions';
 import { AcceptWork, Corrections, Requests } from './team';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/empty-state';
@@ -30,6 +38,16 @@ const COLUMNS = [
   'ACCEPTED',
   'CLOSED',
 ] as const;
+/** The stages an owner thinks in; each groups the task states the page lists below. */
+const STAGES = [
+  { key: 'decide', states: ['PROPOSED'] },
+  { key: 'roadmap', states: ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW', 'CHANGES_REQUESTED'] },
+  { key: 'finished', states: ['ACCEPTED', 'DEFERRED', 'CLOSED'] },
+] as const;
+const PUBLISHABLE = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW', 'CHANGES_REQUESTED'];
+// A request older than this without an issue or a block most likely failed in the worker: offer a retry.
+const STALLED_AFTER_MS = 10 * 60_000;
+
 type Guidance = {
   why?: string;
   requirementRef?: string;
@@ -77,6 +95,22 @@ export default async function RoadmapPage({
     const n = ruleId.match(/^I(\d)/)?.[1] ?? '';
     return CURRENT_STANDARD.indicators.find((i) => i.id === n)?.name ?? ruleId;
   };
+  const now = Date.now();
+  const publishState = (task: (typeof tasks)[number]): PublishState | null => {
+    if (!canManage || !publishing.enabled || !PUBLISHABLE.includes(task.state)) return null;
+    const last = task.events[0];
+    if (last?.kind === 'github.publish_requested')
+      return now - last.createdAt.getTime() < STALLED_AFTER_MS ? { kind: 'pending' } : { kind: 'stalled' };
+    if (last?.kind === 'github.publish_blocked')
+      return {
+        kind: 'blocked',
+        // Older events carry a sentence, not a code: those were all the permission.
+        reason: last.note === 'no_healthy_repository' ? 'no_healthy_repository' : 'issues_permission',
+      };
+    return { kind: 'idle' };
+  };
+  const anyPending = tasks.some((x) => !x.githubIssueNumber && publishState(x)?.kind === 'pending');
+  const count = (state: string) => tasks.filter((x) => x.state === state).length;
 
   return (
     <div className="space-y-8">
@@ -84,6 +118,36 @@ export default async function RoadmapPage({
         <h2 className="text-xl font-semibold">{t('title')}</h2>
         <p className="max-w-[70ch] text-sm text-muted-foreground">{t('help')}</p>
       </header>
+      <p id={LIVE_REGION_ID} role="status" className="sr-only" />
+      <RefreshWhilePublishing active={anyPending} />
+
+      {tasks.length > 0 && (
+        <nav aria-label={t('stagesLabel')}>
+          <ol className="grid gap-3 text-sm sm:grid-cols-3">
+            {STAGES.map((stage) => (
+              <li key={stage.key} className="rounded-lg border p-3">
+                <p className="font-medium">{t(`stages.${stage.key}`)}</p>
+                <p className="text-xs text-muted-foreground">{t(`stagesHelp.${stage.key}`)}</p>
+                <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                  {stage.states.map((st) =>
+                    count(st) ? (
+                      <li key={st}>
+                        <a href={`#col-${st}`} className="underline-offset-4 hover:underline">
+                          {t(`states.${st}`)} <span className="font-semibold tabular-nums">{count(st)}</span>
+                        </a>
+                      </li>
+                    ) : (
+                      <li key={st} className="text-muted-foreground">
+                        {t(`states.${st}`)} <span className="tabular-nums">0</span>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
 
       <form
         className="grid grid-cols-2 items-end gap-3 text-sm sm:flex sm:flex-wrap"
@@ -151,11 +215,14 @@ export default async function RoadmapPage({
         <EmptyState seed={17} title={t('emptyTitle')} body={t('empty')} />
       ) : (
         COLUMNS.filter((c) => tasks.some((x) => x.state === c)).map((col) => (
-          <section key={col} aria-labelledby={`col-${col}`} className="space-y-2">
-            <h3 id={`col-${col}`} className="font-semibold">
-              {t(`states.${col}`)}{' '}
-              <span className="text-muted-foreground">({tasks.filter((x) => x.state === col).length})</span>
-            </h3>
+          <section key={col} aria-labelledby={`col-${col}`} className="scroll-mt-24 space-y-2">
+            <div>
+              <h3 id={`col-${col}`} className="font-semibold">
+                {t(`states.${col}`)}{' '}
+                <span className="text-muted-foreground tabular-nums">({count(col)})</span>
+              </h3>
+              <p className="text-xs text-muted-foreground">{t(`stateHelp.${col}`)}</p>
+            </div>
             <ul className="space-y-2">
               {tasks
                 .filter((x) => x.state === col)
@@ -170,7 +237,9 @@ export default async function RoadmapPage({
                             {task.source === 'AI' && (
                               <Badge className="bg-muted font-medium">{t('aiSuggested')}</Badge>
                             )}
-                            <Badge variant="outline">{t(`priorities.${task.priority}`)}</Badge>
+                            <Badge variant="outline">
+                              {t('priorityBadge', { p: t(`priorities.${task.priority}`) })}
+                            </Badge>
                             {[...new Set(task.indicators.map((i) => indicatorName(i.ruleId)))].map((name) => (
                               <Badge key={name} variant="outline">
                                 {name}
@@ -186,38 +255,33 @@ export default async function RoadmapPage({
                             )}
                           </div>
                         </div>
-                        <div className="flex flex-col items-end gap-1">
+                        <div className="flex flex-col items-start gap-1 sm:items-end">
                           {canManage && task.state === 'IN_REVIEW' && <AcceptWork taskId={task.id} />}
                           {canManage && (
-                            <TaskActions taskId={task.id} taskTitle={task.title} state={task.state} />
+                            <TaskActions
+                              taskId={task.id}
+                              taskTitle={task.title}
+                              state={task.state}
+                              publishing={publishing.enabled}
+                            />
                           )}
                           {task.githubIssueNumber &&
                           task.githubIssueRepositoryId &&
                           repoById.get(task.githubIssueRepositoryId) ? (
                             <a
-                              className="text-xs underline"
+                              className="text-xs underline underline-offset-4"
                               href={`https://github.com/${repoById.get(task.githubIssueRepositoryId)}/issues/${task.githubIssueNumber}`}
                               target="_blank"
                               rel="noreferrer"
                             >
-                              {t('issue', { n: task.githubIssueNumber })}
+                              {t('issue', {
+                                n: task.githubIssueNumber,
+                                repo: repoById.get(task.githubIssueRepositoryId)!,
+                              })}
                             </a>
                           ) : (
-                            canManage &&
-                            publishing.enabled &&
-                            ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW', 'CHANGES_REQUESTED'].includes(
-                              task.state,
-                            ) && (
-                              <PublishIssue
-                                taskId={task.id}
-                                blocked={
-                                  task.events[0] &&
-                                  // Older events carry a sentence, not a code: those were all the permission.
-                                  (task.events[0].note === 'no_healthy_repository'
-                                    ? 'no_healthy_repository'
-                                    : 'issues_permission')
-                                }
-                              />
+                            publishState(task) && (
+                              <PublishIssue taskId={task.id} status={publishState(task)!} />
                             )
                           )}
                         </div>
@@ -285,7 +349,9 @@ export default async function RoadmapPage({
                                 </ul>
                               </div>
                             )}
-                            <p className="text-xs text-muted-foreground">{t('acceptNote')}</p>
+                            {['IN_REVIEW', 'CHANGES_REQUESTED'].includes(task.state) && (
+                              <p className="text-xs text-muted-foreground">{t('acceptNote')}</p>
+                            )}
                           </div>
                         </details>
                       )}

@@ -1,7 +1,9 @@
 'use client';
 
+import { CircleAlert, LoaderCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
@@ -30,34 +32,50 @@ const ACTIONS: Record<string, { to: string; key: string; variant?: 'outline' | '
   ACCEPTED: [],
 };
 
+/** The page's polite live region: a moved card unmounts with its button, so the result is announced here. */
+export const LIVE_REGION_ID = 'roadmap-live';
+const announce = (text: string) => {
+  const el = document.getElementById(LIVE_REGION_ID);
+  if (el) el.textContent = text;
+};
+
 export function TaskActions({
   taskId,
   taskTitle,
   state,
+  publishing = false,
 }: {
   taskId: string;
   taskTitle: string;
   state: string;
+  /** Owner opted in to GitHub issues: adding a proposal to the roadmap also publishes it. */
+  publishing?: boolean;
 }) {
-  const t = useTranslations('Roadmap.actions');
+  const t = useTranslations('Roadmap');
   const { run, busy, error } = useAction();
   return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex flex-wrap gap-1">
-        {(ACTIONS[state] ?? []).map((a) => (
-          <Button
-            key={a.to}
-            size="sm"
-            variant={a.variant ?? 'default'}
-            aria-label={`${t(a.key)}: ${taskTitle}`}
-            disabled={busy}
-            onClick={() =>
-              run(() => api(`/api/v1/tasks/${taskId}/transition`, { method: 'POST', body: { to: a.to } }))
-            }
-          >
-            {t(a.key)}
-          </Button>
-        ))}
+    <div className="flex flex-col items-start gap-1 sm:items-end">
+      <div className="flex flex-wrap gap-1 sm:justify-end">
+        {(ACTIONS[state] ?? []).map((a) => {
+          const key = a.key === 'accept' && publishing ? 'acceptPublish' : a.key;
+          return (
+            <Button
+              key={a.to}
+              size="sm"
+              variant={a.variant ?? 'default'}
+              aria-label={`${t(`actions.${key}`)}: ${taskTitle}`}
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await api(`/api/v1/tasks/${taskId}/transition`, { method: 'POST', body: { to: a.to } });
+                  announce(t('moved', { title: taskTitle, state: t(`states.${a.to}`) }));
+                })
+              }
+            >
+              {t(`actions.${key}`)}
+            </Button>
+          );
+        })}
       </div>
       <FormError code={error} />
     </div>
@@ -149,38 +167,73 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
   );
 }
 
-export function PublishIssue({
-  taskId,
-  blocked,
-}: {
-  taskId: string;
-  blocked?: 'no_healthy_repository' | 'issues_permission';
-}) {
+export type PublishState =
+  | { kind: 'pending' }
+  | { kind: 'blocked'; reason: 'no_healthy_repository' | 'issues_permission' }
+  | { kind: 'stalled' }
+  | { kind: 'idle' };
+
+/** Where a task stands on its way to GitHub, with the one action that moves it on. */
+export function PublishIssue({ taskId, status }: { taskId: string; status: PublishState }) {
   const t = useTranslations('Roadmap');
   const { run, busy, error } = useAction();
-  const [queued, setQueued] = useState(false);
-  if (queued) return <span className="text-xs text-muted-foreground">{t('publishing')}</span>;
+  if (status.kind === 'pending')
+    return (
+      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+        <LoaderCircle aria-hidden className="size-3.5 motion-safe:animate-spin" />
+        {t('publishing')}
+      </span>
+    );
+  const note =
+    status.kind === 'blocked'
+      ? t(`publishBlocked.${status.reason}`)
+      : status.kind === 'stalled'
+        ? t('publishStalled')
+        : null;
   return (
-    <span className="flex flex-col items-end">
+    <span className="flex max-w-64 flex-col items-start gap-1 sm:items-end sm:text-right">
+      {note && (
+        <span
+          className="inline-flex items-start gap-1 text-xs text-destructive"
+          id={`publish-note-${taskId}`}
+        >
+          <CircleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
+          {note}
+        </span>
+      )}
       <Button
         size="xs"
         variant="outline"
         disabled={busy}
+        aria-describedby={note ? `publish-note-${taskId}` : undefined}
         onClick={() =>
           run(async () => {
             await api(`/api/v1/tasks/${taskId}/publish-issue`, { method: 'POST' });
-            setQueued(true);
+            announce(t('publishing'));
           })
         }
       >
-        {t('publishIssue')}
+        {note ? t('publishRetry') : t('publishIssue')}
       </Button>
-      {blocked && (
-        <span className="max-w-56 text-right text-xs text-destructive">{t(`publishBlocked.${blocked}`)}</span>
-      )}
       <FormError code={error} />
     </span>
   );
+}
+
+/** While any issue is being created, refresh the page every few seconds so the link appears on its own. */
+export function RefreshWhilePublishing({ active }: { active: boolean }) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!active) return;
+    const started = Date.now();
+    const i = setInterval(() => {
+      // shortcut: gives up after two minutes; a slower worker shows "still not on GitHub" on the next visit.
+      if (Date.now() - started > 120_000) clearInterval(i);
+      else router.refresh();
+    }, 4000);
+    return () => clearInterval(i);
+  }, [active, router]);
+  return null;
 }
 
 /** Owner opt-in to publishing tasks as GitHub issues (the app must also have issues: write). */
