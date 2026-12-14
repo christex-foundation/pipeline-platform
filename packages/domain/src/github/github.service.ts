@@ -525,20 +525,16 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
         repos.find((x) => x.isPrimary && x.connectionHealth === 'HEALTHY') ??
         repos.find((x) => x.connectionHealth === 'HEALTHY');
       const client = gh();
-      if (!repo) throw new PreconditionFailedError('github.no_healthy_repository');
+      // The note is a code the roadmap shows next to the task, so a blocked publish is never silent.
+      const blocked = async (note: 'no_healthy_repository' | 'issues_permission') => {
+        await uow.run((r) => r.tasks.addEvent({ taskId, kind: 'github.publish_blocked', note }));
+        return 'not_permitted' as const;
+      };
+      if (!repo) return blocked('no_healthy_repository');
       const full = await uow.read.github.findRepository(repo.id);
       const instId = full!.installation.installationId;
       const inst = await client.getInstallation(instId);
-      if (inst?.permissions.issues !== 'write') {
-        await uow.run((r) =>
-          r.tasks.addEvent({
-            taskId,
-            kind: 'github.publish_blocked',
-            note: 'The GitHub App needs the issues: write permission',
-          }),
-        );
-        return 'not_permitted';
-      }
+      if (inst?.permissions.issues !== 'write') return blocked('issues_permission');
       const marker = taskMarker(task.id);
       let number = await client.findIssueByMarker(instId, repo.fullName, marker);
       if (!number) {

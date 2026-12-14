@@ -185,6 +185,14 @@ describe('GitHub issue publishing (P2.3)', () => {
     permissions = { issues: 'write' };
   });
 
+  it('records why when no repository is healthy, instead of failing silently', async () => {
+    await h.prisma.repository.updateMany({ where: { projectId }, data: { connectionHealth: 'UNHEALTHY' } });
+    expect(await github().publishTaskIssue(taskId)).toBe('not_permitted');
+    const [last] = (await h.uow.read.tasks.list(projectId)).find((x) => x.id === taskId)!.events;
+    expect(last?.note).toBe('no_healthy_repository');
+    await h.prisma.repository.updateMany({ where: { projectId }, data: { connectionHealth: 'HEALTHY' } });
+  });
+
   it('a retried job does not create a second issue', async () => {
     expect(await github().publishTaskIssue(taskId)).toBe('published');
     expect(await github().publishTaskIssue(taskId)).toBe('already');
