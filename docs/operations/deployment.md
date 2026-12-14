@@ -28,9 +28,13 @@ Postgres and Redis both answer.
 
 ## Migrations
 
-The worker image does not run migrations; its command only starts the worker. Run them before (or with) a deploy that
-needs them, with the migrator role: `MIGRATE_DATABASE_URL=… pnpm db:migrate`, or set that as the Railway service's
-pre-deploy command. Keep them expand/contract so the live web and worker keep working during the change.
+`railway.json` sets the worker's pre-deploy command to `pnpm db:deploy`: Prisma migrations, Mastra's storage tables
+and the reference-data seed (an upsert), all as the migrator role. Railway runs it in the new image before switching
+traffic; if it fails, the deploy stops and the previous worker keeps running. The Compose `migrate` service runs the
+same script.
+
+The Railway worker service needs `MIGRATE_DATABASE_URL` (the migrator role, direct connection) next to
+`DATABASE_URL`. Keep migrations expand/contract so the live web and worker keep working during the change.
 
 ## Supply chain
 
