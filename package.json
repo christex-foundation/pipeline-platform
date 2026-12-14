@@ -18,6 +18,7 @@
     "db:migrate": "pnpm --filter @pipeline/db migrate",
     "db:seed": "pnpm --filter @pipeline/db seed",
     "db:seed:admin": "pnpm --filter @pipeline/db seed:admin",
+    "db:deploy": "pnpm db:migrate && pnpm --filter @pipeline/agents mastra:migrate && pnpm db:seed",
     "test:e2e": "pnpm --filter @pipeline/web test:e2e",
     "emails:gallery": "pnpm --filter @pipeline/domain emails:gallery"
   },
