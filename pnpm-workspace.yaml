@@ -24,3 +24,6 @@ minimumReleaseAgeExclude:
 overrides:
   # GHSA-7589-6fvf-x4pw: pulled in by @prisma/config and hono-openapi; same major, drop once they bump.
   effect: ^3.22.1
+  # GHSA-c6wh-w8c3-cv3g, GHSA-3g3m-2fjr-6pw4 and the minimatch 9 ReDoS advisories: dev-only via testcontainers > archiver.
+  # archiver-utils only calls glob.sync, which glob 14 keeps. Drop once archiver-utils moves off glob 10.
+  'archiver-utils>glob': ^14.0.6
