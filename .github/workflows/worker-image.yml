@@ -45,6 +45,6 @@ jobs:
           sbom: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - uses: sigstore/cosign-installer@v4
+      - uses: sigstore/cosign-installer@v4.1.4
       # Sign the digest (not a tag) so the deploy can verify exactly what it runs.
       - run: cosign sign --yes "ghcr.io/${{ github.repository }}/worker@${{ steps.build.outputs.digest }}"
