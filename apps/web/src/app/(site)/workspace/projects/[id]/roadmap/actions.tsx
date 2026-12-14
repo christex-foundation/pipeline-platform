@@ -149,7 +149,13 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
   );
 }
 
-export function PublishIssue({ taskId }: { taskId: string }) {
+export function PublishIssue({
+  taskId,
+  blocked,
+}: {
+  taskId: string;
+  blocked?: 'no_healthy_repository' | 'issues_permission';
+}) {
   const t = useTranslations('Roadmap');
   const { run, busy, error } = useAction();
   const [queued, setQueued] = useState(false);
@@ -169,6 +175,9 @@ export function PublishIssue({ taskId }: { taskId: string }) {
       >
         {t('publishIssue')}
       </Button>
+      {blocked && (
+        <span className="max-w-56 text-right text-xs text-destructive">{t(`publishBlocked.${blocked}`)}</span>
+      )}
       <FormError code={error} />
     </span>
   );
