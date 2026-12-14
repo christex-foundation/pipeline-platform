@@ -6,9 +6,8 @@ when personal data may be involved.
 ## Worker or queue down
 - **Detect:** queue-stuck alert, unhealthy worker container, jobs not progressing.
 - **Contain:** nothing is lost; events wait in the outbox.
-- **Fix:** on the host `docker compose ps`, `docker compose logs worker --tail 200`; check Redis (`redis-cli ping`) and
-  Postgres. Restart the worker; if a deploy caused it, redeploy the previous digest (`deploy/ec2/deploy.sh` rolls back
-  automatically when the health check fails).
+- **Fix:** Railway → worker service → logs; check Redis (`redis-cli ping`) and Postgres. Restart the worker; if a
+  deploy caused it, redeploy the previous Railway deployment.
 - **Verify:** `outbox_oldest_age_seconds` returns to ~0; Admin → Jobs shows no new failures.
 
 ## Webhook failures
@@ -36,15 +35,15 @@ Admin → Jobs (step-up) lists jobs whose last attempt failed, with the error. F
 publishes them when it is back.
 
 ## Revoke a compromised GitHub App key
-GitHub → App settings → Private keys: generate a new key, put it in SSM (`GITHUB_APP_PRIVATE_KEY`), redeploy the worker,
+GitHub → App settings → Private keys: generate a new key, put it in the Railway worker variables (`GITHUB_APP_PRIVATE_KEY`), redeploy the worker,
 then **delete the compromised key** (this revokes it at once). If the webhook secret may be exposed too, rotate
-`GITHUB_WEBHOOK_SECRET` in the App and SSM together. Check the audit log and the App's advanced delivery log for misuse.
+`GITHUB_WEBHOOK_SECRET` in the App and the Railway worker variables together. Check the audit log and the App's advanced delivery log for misuse.
 
 ## Secret leak
 Follow `docs/operations/secrets.md` → "If a secret leaks", then the incident procedure.
 
 ## Deploy
-Web: merge to `main` (Vercel). Worker: the `deploy-worker` workflow (`docs/operations/deployment.md`).
+Merge to `main`: Vercel deploys web and Railway deploys the worker (`docs/operations/deployment.md`).
 
 ## Bad deploy (web)
 Vercel → Deployments → promote the previous production deployment. Migrations are expand/contract, so the previous web

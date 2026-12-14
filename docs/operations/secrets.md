@@ -5,7 +5,7 @@ Secrets never go in the repository, in queue payloads (jobs carry only ids), in 
 
 ## Where each secret lives
 
-| Secret | Web (Vercel encrypted env) | Worker (SSM `/pipeline/<env>/worker/`) | Migrations (SSM `/pipeline/<env>/migrate/`) |
+| Secret | Web (Vercel encrypted env) | Worker (Railway service variables) | Migrations (wherever they run) |
 | --- | --- | --- | --- |
 | `DATABASE_URL` (app role, DML only) | ✓ | ✓ | |
 | `MIGRATE_DATABASE_URL` (migrator role) | | | ✓ |
@@ -19,8 +19,7 @@ Secrets never go in the repository, in queue payloads (jobs carry only ids), in 
 | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` | | ✓ | |
 | `ANTHROPIC_API_KEY` | | ✓ | |
 
-Store SSM values as `SecureString` (KMS). GitHub Actions holds only `AWS_DEPLOY_ROLE_ARN` per environment; it uses
-OIDC, so there are no long-lived AWS keys in GitHub.
+GitHub Actions holds no deploy secrets: Vercel and Railway deploy through their own GitHub integrations.
 
 ## Rotation
 
@@ -29,14 +28,14 @@ access leaves or a leak is suspected. gitleaks runs on every PR and weekly over 
 
 | Secret | How to rotate without downtime |
 | --- | --- |
-| Database passwords | `ALTER ROLE pipeline_app PASSWORD '…'`, update Vercel + SSM, redeploy web and worker. Postgres keeps existing connections, so update both stores before changing the role if you want no gap; or create the new password via a second login role and switch. |
+| Database passwords | `ALTER ROLE pipeline_app PASSWORD '…'`, update Vercel + Railway, redeploy web and worker. Postgres keeps existing connections, so update both stores before changing the role if you want no gap; or create the new password via a second login role and switch. |
 | `REDIS_URL` | Upstash/ElastiCache support two passwords or token rotation: add the new one, update stores, redeploy, remove the old one. |
 | `AUTH_SECRET` | Put the new value in `AUTH_SECRET_1` (Auth.js signs with it and still accepts the old `AUTH_SECRET`), redeploy, wait a day (pending magic links last 15 minutes), then move the new value into `AUTH_SECRET` and delete `AUTH_SECRET_1`. Database sessions do not depend on the secret, so nobody is signed out. |
 | OAuth client secrets | Generate a second secret in the GitHub/Google console, update Vercel, redeploy, delete the old secret. |
 | Resend API key, Cloudinary API key, Anthropic key | Create the new token, update stores, redeploy, revoke the old token. Check provider logs for use of the old token afterwards. |
-| GitHub App private key | GitHub allows several active keys: generate a new one, update SSM, redeploy the worker, delete the old key. |
+| GitHub App private key | GitHub allows several active keys: generate a new one, update Railway, redeploy the worker, delete the old key. |
 
-After rotating: redeploy (`deploy-worker`, and a Vercel redeploy for web), check the worker health check and a
+After rotating: redeploy (Railway for the worker, Vercel for web), check the worker health check and a
 sign-in, and record the rotation (date, secret, who) in the operations log.
 
 ## If a secret leaks

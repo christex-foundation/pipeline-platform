@@ -11,7 +11,7 @@ Status: ✅ in place · 🟡 partial (residual risk stated) · 👤 needs a pers
 3. Worker ↔ third parties: GitHub API, email provider, AI model provider, object storage.
 4. GitHub and the email provider → webhook endpoints: unauthenticated network, authenticated by HMAC.
 5. Untrusted content → AI agents: repository files and paths, issue and PR titles, owner and funder text.
-6. CI/CD → registries and hosts: GitHub Actions, GHCR, AWS SSM.
+6. CI/CD → hosts: GitHub Actions, and the Vercel and Railway GitHub integrations.
 7. Funding records: two organizations act on one proposal; money never moves through Pipeline.
 
 ## Threats
@@ -32,7 +32,7 @@ Status: ✅ in place · 🟡 partial (residual risk stated) · 👤 needs a pers
 | T12 | **Funding fraud** | S, T, R | No payment code or SDK (asserted by a test); money as integer minor units with exact allocation; only verified funder orgs (admin-verified) can propose; both parties approve the same version hash before activation; milestone approval by the funder's approver only, with a stated reason; external payments are records the recipient confirms or disputes, capped by the allocation; reward budgets checked under a row lock; every step audited | ✅ |
 | T13 | Denial of service / cost abuse | D | Postgres-counted limits shared by all replicas: magic links per address and per IP, public search per IP, webhook deliveries per IP (checked before the body is read), assistant questions, reports, assignment requests; job timeouts and attempt caps; text length limits; AI kill switch and per-agent disable | 🟡 limits use fixed windows in Postgres, not a Redis sliding window (a burst can reach twice the limit across a window edge) |
 | T14 | Repudiation of sensitive actions | R | `AuditEvent` append-only (UPDATE/DELETE revoked from the app role) with actor, action, target, reason and correlation id; IPs stored only as keyed hashes | ✅ |
-| T15 | Secret exposure | I | Secrets only in deployment env / SSM; never in queue payloads, logs or prompts; session callback whitelists fields (tested); GitHub user tokens never stored | ✅ |
+| T15 | Secret exposure | I | Secrets only in the Vercel and Railway environment variables; never in queue payloads, logs or prompts; session callback whitelists fields (tested); GitHub user tokens never stored | ✅ |
 | T16 | Clickjacking and cross-origin leaks | T, I | `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`; HSTS on HTTPS | ✅ |
 | T17 | False claims of DPG recognition | S | "Officially recognized" only after an admin verifies a registry URL on the DPGA domain (audited); internal readiness is labelled as such; no client calls the DPGA (asserted by a test) | ✅ |
 
