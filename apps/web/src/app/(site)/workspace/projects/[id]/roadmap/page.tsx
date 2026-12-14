@@ -207,7 +207,18 @@ export default async function RoadmapPage({
                             publishing.enabled &&
                             ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW', 'CHANGES_REQUESTED'].includes(
                               task.state,
-                            ) && <PublishIssue taskId={task.id} />
+                            ) && (
+                              <PublishIssue
+                                taskId={task.id}
+                                blocked={
+                                  task.events[0] &&
+                                  // Older events carry a sentence, not a code: those were all the permission.
+                                  (task.events[0].note === 'no_healthy_repository'
+                                    ? 'no_healthy_repository'
+                                    : 'issues_permission')
+                                }
+                              />
+                            )
                           )}
                         </div>
                       </div>

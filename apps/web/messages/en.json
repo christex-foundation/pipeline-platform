@@ -1147,7 +1147,11 @@
     },
     "issue": "Issue #{n}",
     "publishIssue": "Publish to GitHub",
-    "publishing": "Publishing…",
+    "publishing": "Publishing… reload in a moment to see the issue link.",
+    "publishBlocked": {
+      "issues_permission": "Last try was blocked: the GitHub App needs “Issues: read and write”. Accept the permission request on GitHub, then publish again.",
+      "no_healthy_repository": "Last try was blocked: no connected repository is healthy. Reconnect GitHub, then publish again."
+    },
     "issuePublishing": "Publish tasks as GitHub issues",
     "issuePublishingHelp": "Owner only. Pipeline creates issues on your primary repository; the GitHub App also needs the “Issues: read and write” permission, which the installer must accept on GitHub. Closing an issue never marks a rule met.",
     "someone": "A contributor",
