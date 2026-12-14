@@ -65,7 +65,16 @@ export function createTaskRepository(db: DbClient) {
           skills: f.skill ? { has: f.skill } : undefined,
           indicators: f.indicator ? { some: { indicator: f.indicator } } : undefined,
         },
-        include: { indicators: { orderBy: { ruleId: 'asc' } } },
+        include: {
+          indicators: { orderBy: { ruleId: 'asc' } },
+          // Latest publish outcome, so the roadmap can say why an issue was not created.
+          events: {
+            where: { kind: 'github.publish_blocked' },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { note: true, createdAt: true },
+          },
+        },
         orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
         take: 500,
       }),
