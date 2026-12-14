@@ -102,6 +102,8 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
     },
     [TASK_PUBLISH_ISSUE]: {
       timeoutMs: 60_000,
+      // Two jobs for one task (double click, a retry while the first is still running) must not both create an issue.
+      concurrencyKey: (job) => `task-issue:${job.data.aggregateId}`,
       run: (job) => c.services.github.publishTaskIssue(job.data.aggregateId),
     },
     // Accepted work: reassess the linked rules. The run decides the status, never the acceptance itself.
