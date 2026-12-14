@@ -67,12 +67,12 @@ export function createTaskRepository(db: DbClient) {
         },
         include: {
           indicators: { orderBy: { ruleId: 'asc' } },
-          // Latest publish outcome, so the roadmap can say why an issue was not created.
+          // Latest publish request or block, so the roadmap shows "publishing" or why it was blocked.
           events: {
-            where: { kind: 'github.publish_blocked' },
+            where: { kind: { in: ['github.publish_requested', 'github.publish_blocked'] } },
             orderBy: { createdAt: 'desc' },
             take: 1,
-            select: { note: true, createdAt: true },
+            select: { kind: true, note: true, createdAt: true },
           },
         },
         orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],

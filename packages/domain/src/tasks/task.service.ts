@@ -57,6 +57,22 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
     authorize(actor, capability, ctx, { hideAs: 'not_found', notFoundCode: 'task.not_found' });
     return { task, ctx };
   }
+  /**
+   * Queue a GitHub issue for a task. The event lets the roadmap show "publishing" across reloads until the
+   * worker records the issue or a blocked reason.
+   */
+  async function queuePublish(r: Repositories, taskId: string, by: string | undefined, meta?: RequestMeta) {
+    await r.outbox.add({
+      type: TASK_PUBLISH_ISSUE,
+      aggregateId: taskId,
+      dedupeKey: `${TASK_PUBLISH_ISSUE}:${taskId}:${clock.now().getTime()}`,
+      correlationId: meta?.correlationId,
+    });
+    await r.tasks.addEvent({ taskId, actorUserId: by, kind: 'github.publish_requested' });
+  }
+  const publishingOn = async (r: Repositories, projectId: string) =>
+    !!(await r.tasks.getSetting(projectId))?.issuePublishingAuthorizedAt;
+
   const audit = (
     r: Repositories,
     actor: Actor,
@@ -111,6 +127,8 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
           rules: rulesFor(ruleIds),
         }))!;
         await r.tasks.addEvent({ taskId: task.id, actorUserId: by, kind: 'created', toState: 'OPEN' });
+        // Once the owner has opted in, a task on the roadmap goes to GitHub without a second click.
+        if (await publishingOn(r, projectId)) await queuePublish(r, task.id, by, meta);
         await audit(r, actor, 'task.create', task.id, meta, { projectId });
         return task;
       });
@@ -196,6 +214,8 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
             correlationId: meta?.correlationId,
             payload: { projectId: task.projectId, ruleIds: task.indicators.map((i) => i.ruleId) },
           });
+        if (to === 'OPEN' && !task.githubIssueNumber && (await publishingOn(r, task.projectId)))
+          await queuePublish(r, task.id, by, meta);
         await audit(r, actor, 'task.transition', taskId, meta, { from: task.state, to });
         return { state: to };
       });
@@ -239,20 +259,15 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
 
     /** Queue publishing a task as a GitHub issue. Forbidden until the owner opts in. Idempotent in the worker. */
     async publishIssue(actor: Actor, taskId: string, meta?: RequestMeta) {
-      userId(actor);
+      const by = userId(actor);
       return uow.run(async (r) => {
         const { task } = await load(r, actor, taskId, 'task.manage');
         if (task.githubIssueNumber)
           return { status: 'published' as const, issueNumber: task.githubIssueNumber };
-        if (!(await r.tasks.getSetting(task.projectId))?.issuePublishingAuthorizedAt)
+        if (!(await publishingOn(r, task.projectId)))
           throw new ForbiddenError('task.issue_publishing_not_authorized');
         if (!PUBLISHABLE.includes(task.state)) throw new PreconditionFailedError('task.not_publishable');
-        await r.outbox.add({
-          type: TASK_PUBLISH_ISSUE,
-          aggregateId: task.id,
-          dedupeKey: `${TASK_PUBLISH_ISSUE}:${task.id}:${clock.now().getTime()}`,
-          correlationId: meta?.correlationId,
-        });
+        await queuePublish(r, task.id, by, meta);
         await audit(r, actor, 'task.publish_issue', taskId, meta);
         return { status: 'queued' as const };
       });

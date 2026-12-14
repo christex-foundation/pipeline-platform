@@ -1093,7 +1093,7 @@
   "Roadmap": {
     "title": "Roadmap",
     "back": "Project",
-    "help": "Tasks that close readiness gaps. AI suggestions start as proposals; a maintainer decides which become open work. Finishing a task never marks a rule met by itself: a new assessment checks the evidence.",
+    "help": "Tasks that close the gaps found in your last assessment. AI suggestions arrive under Proposed; you decide which go on the roadmap. With publishing on, each roadmap task becomes a GitHub issue so contributors can find it. Finishing a task never marks a rule met by itself: the next assessment checks the evidence.",
     "filters": "Filter tasks",
     "indicator": "Indicator",
     "priority": "Priority",
@@ -1109,7 +1109,7 @@
     "create": "Create task",
     "cancel": "Cancel",
     "aiSuggested": "AI-suggested",
-    "complexity": "Size {n}/5",
+    "complexity": "Effort: {n} of 5",
     "guidance": "Guidance",
     "why": "Why it matters:",
     "requirement": "Read the requirement",
@@ -1135,25 +1135,26 @@
       "CLOSED": "Closed"
     },
     "actions": {
-      "accept": "Accept",
-      "defer": "Defer",
-      "reject": "Reject",
+      "accept": "Add to roadmap",
+      "defer": "Later",
+      "reject": "Dismiss",
       "start": "Start",
       "close": "Close",
       "review": "Ready for review",
-      "acceptWork": "Accept work",
+      "acceptWork": "Approve finished work",
       "requestChanges": "Request changes",
-      "reopen": "Reopen"
+      "reopen": "Reopen",
+      "acceptPublish": "Add and publish to GitHub"
     },
-    "issue": "Issue #{n}",
+    "issue": "On GitHub: issue #{n} in {repo}",
     "publishIssue": "Publish to GitHub",
-    "publishing": "Publishing… reload in a moment to see the issue link.",
+    "publishing": "Publishing to GitHub…",
     "publishBlocked": {
-      "issues_permission": "Last try was blocked: the GitHub App needs “Issues: read and write”. Accept the permission request on GitHub, then publish again.",
-      "no_healthy_repository": "Last try was blocked: no connected repository is healthy. Reconnect GitHub, then publish again."
+      "issues_permission": "Blocked: the GitHub App needs “Issues: read and write”. Accept the permission request on GitHub, then try again.",
+      "no_healthy_repository": "Blocked: no connected repository is working. Reconnect GitHub, then try again."
     },
     "issuePublishing": "Publish tasks as GitHub issues",
-    "issuePublishingHelp": "Owner only. Pipeline creates issues on your primary repository; the GitHub App also needs the “Issues: read and write” permission, which the installer must accept on GitHub. Closing an issue never marks a rule met.",
+    "issuePublishingHelp": "Owner only. Every task you add to the roadmap becomes an issue on your primary repository (or another connected one). The GitHub App needs the “Issues: read and write” permission; whoever installed it must accept that on GitHub. Closing an issue never marks a rule met.",
     "someone": "A contributor",
     "assignee": "is working on this",
     "wantsIt": "asked to work on this",
@@ -1183,7 +1184,33 @@
       "change_type": "change type"
     },
     "decisionNote": "Reason for your decision",
-    "emptyTitle": "No tasks yet"
+    "emptyTitle": "No tasks yet",
+    "priorityBadge": "Priority: {p}",
+    "moved": "“{title}” moved to {state}.",
+    "publishRetry": "Try again",
+    "publishStalled": "Still not on GitHub. Publishing may have failed.",
+    "stagesLabel": "Task stages",
+    "stages": {
+      "decide": "To decide",
+      "roadmap": "On the roadmap",
+      "finished": "Finished or set aside"
+    },
+    "stagesHelp": {
+      "decide": "Suggestions waiting for your decision. Contributors can’t see them.",
+      "roadmap": "Work you want done. Contributors can pick it up.",
+      "finished": "Approved work, and tasks you put off or dismissed."
+    },
+    "stateHelp": {
+      "PROPOSED": "Suggestions. Add the ones you want, put off or dismiss the rest.",
+      "OPEN": "On the roadmap and waiting for someone to pick it up.",
+      "ASSIGNED": "Someone has been approved to work on it.",
+      "IN_PROGRESS": "Someone is working on it.",
+      "IN_REVIEW": "Work is done. Review it, then approve or ask for changes.",
+      "CHANGES_REQUESTED": "Sent back with changes to make.",
+      "DEFERRED": "Put off for later. Reopen when you’re ready.",
+      "ACCEPTED": "Approved. The next assessment checks the evidence.",
+      "CLOSED": "Dismissed or closed. Reopen if it matters again."
+    }
   },
   "Tasks": {
     "title": "Open tasks",
