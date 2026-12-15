@@ -1,45 +1,65 @@
 import 'server-only';
 import type { ReactNode } from 'react';
-import type { PipMood } from '@/components/brand/pip';
+import type { DitMood } from '@/components/brand/dit';
 
 export const OG_SIZE = { width: 1200, height: 630 };
-export const LIME = '#bde25b';
-const MUTED = '#a3a3a3';
+// Link previews and icons are drawn off-page (next/og), where the CSS tokens don't reach: the N7 values, by hand.
+export const INDIGO = '#17204A';
+export const COTTON = '#F2ECE0';
+export const SIGNAL = '#FFA41B';
+export const RULE = '#3A456D';
+export const ogMuted = '#A3AABE';
 
-// Pip's two preview poses, pre-rendered from components/brand/pip.tsx (next/og pages can't use react-dom/server).
-// Re-generate if Pip's drawing changes.
-const PIP_SVG: Record<'happy' | 'idle', string> = {
-  happy:
-    '<svg viewBox="0 0 64 64"><path d="M24 21 V38 Q24 52 38 52 H50" fill="none" stroke="#bde25b" stroke-width="18"></path><path d="M15.5 38 Q15.5 60.5 38 60.5 H50" fill="none" stroke="#9fc642" stroke-width="2.5"></path><rect x="41" y="43" width="2" height="18" fill="#9fc642" opacity="0.55"></rect><path d="M18.5 24 V37" stroke="#e6f7b5" stroke-width="2.2" stroke-linecap="round" opacity="0.85"></path><rect x="49" y="40" width="7" height="24" rx="2.5" fill="#9fc642"></rect><rect x="11" y="15" width="26" height="7.5" rx="3" fill="#9fc642"></rect><ellipse cx="24" cy="15.8" rx="11" ry="3" fill="#0a0a0a"></ellipse><ellipse cx="24" cy="16.2" rx="6.5" ry="1.5" fill="#ad89fd" opacity="0.3"></ellipse><ellipse cx="16.5" cy="34" rx="2" ry="1.25" fill="#ad89fd" opacity="0.85"></ellipse><ellipse cx="31.5" cy="34" rx="2" ry="1.25" fill="#ad89fd" opacity="0.85"></ellipse><g data-pip-eyes="true"><g fill="none" stroke="#0a0a0a" stroke-width="1.9" stroke-linecap="round"><path d="M17.4 30 Q19.6 26.8 21.8 30"></path><path d="M26.2 30 Q28.4 26.8 30.6 30"></path></g></g><path d="M20.6 34 Q24 39.6 27.4 34 Z" fill="#0a0a0a"></path></svg>',
-  idle: '<svg viewBox="0 0 64 64"><path d="M24 21 V38 Q24 52 38 52 H50" fill="none" stroke="#bde25b" stroke-width="18"></path><path d="M15.5 38 Q15.5 60.5 38 60.5 H50" fill="none" stroke="#9fc642" stroke-width="2.5"></path><rect x="41" y="43" width="2" height="18" fill="#9fc642" opacity="0.55"></rect><path d="M18.5 24 V37" stroke="#e6f7b5" stroke-width="2.2" stroke-linecap="round" opacity="0.85"></path><rect x="49" y="40" width="7" height="24" rx="2.5" fill="#9fc642"></rect><rect x="11" y="15" width="26" height="7.5" rx="3" fill="#9fc642"></rect><ellipse cx="24" cy="15.8" rx="11" ry="3" fill="#0a0a0a"></ellipse><ellipse cx="24" cy="16.2" rx="6.5" ry="1.5" fill="#ad89fd" opacity="0.3"></ellipse><ellipse cx="16.5" cy="34" rx="2" ry="1.25" fill="#ad89fd" opacity="0.85"></ellipse><ellipse cx="31.5" cy="34" rx="2" ry="1.25" fill="#ad89fd" opacity="0.85"></ellipse><g data-pip-eyes="true"><g><g><circle cx="19.6" cy="29" r="2.3" fill="#0a0a0a"></circle><circle cx="28.4" cy="29" r="2.3" fill="#0a0a0a"></circle><circle cx="20.4" cy="28.2" r="0.75" fill="#fff"></circle><circle cx="29.2" cy="28.2" r="0.75" fill="#fff"></circle></g></g></g><path d="M21.2 34.6 Q24 37.4 26.8 34.6" fill="none" stroke="#0a0a0a" stroke-width="1.7" stroke-linecap="round"></path></svg>',
-};
-
-/** Pip as an image: the preview renderer draws <img> reliably, nested SVG components less so. */
-export function pipImage(mood: PipMood, size: number, face = false) {
-  const svg = (PIP_SVG[mood as 'happy' | 'idle'] ?? PIP_SVG.idle).replace(
-    '<svg viewBox="0 0 64 64"',
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${face ? '5 0 38 38' : '0 0 64 64'}"`,
+/** Dit as an SVG string, drawn the same way as components/brand/dit.tsx (next/og pages can't use react-dom/server). */
+function ditSvg(mood: DitMood, face: boolean, cap: string) {
+  const bar = (x: number, y: number, h: number) =>
+    `<rect x="${x - 3.2}" y="${y - h / 2}" width="6.4" height="${h}" rx="3.2" fill="${INDIGO}"/>`;
+  const eyes =
+    mood === 'happy'
+      ? `<g fill="none" stroke="${INDIGO}" stroke-width="5.1" stroke-linecap="round"><path d="M46 72 Q51 64 56 72"/><path d="M64 72 Q69 64 74 72"/></g>`
+      : bar(51, 70, 11) + bar(69, 70, 11);
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${face ? '26 38 68 68' : '0 0 120 120'}">` +
+    (face ? '' : `<rect x="38" y="20" width="44" height="13" rx="6.5" fill="${cap}"/>`) +
+    `<circle cx="60" cy="72" r="32" fill="${SIGNAL}"/>${eyes}</svg>`
   );
+}
+
+/** An SVG string as an image: the preview renderer draws <img> reliably, nested SVG components less so. */
+function svgImage(svg: string, width: number, height = width) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by next/og, not a page
     <img
       src={`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`}
-      width={size}
-      height={size}
+      width={width}
+      height={height}
       alt=""
     />
   );
 }
 
-/** The shared frame of every link preview: black, the lime wordmark, a hairline, content, and Pip. */
+export function ditImage(mood: DitMood, size: number, face = false) {
+  return svgImage(ditSvg(mood, face, COTTON), size);
+}
+
+/** The Signal mark: R in Morse, dot dash dot, the first dot lit. */
+export function markImage(width: number, ink = COTTON) {
+  return svgImage(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 100 40"><circle cx="14" cy="50" r="10" fill="${SIGNAL}"/><rect x="32" y="40" width="36" height="20" rx="10" fill="${ink}"/><circle cx="86" cy="50" r="10" fill="${ink}"/></svg>`,
+    width,
+    (width * 40) / 100,
+  );
+}
+
+/** The shared frame of every link preview: indigo, the Raydr lockup, content, and Dit. */
 export function OgFrame({
   children,
   mood = 'happy',
-  pipSize = 300,
+  ditSize = 280,
 }: {
   children: ReactNode;
-  mood?: PipMood;
-  pipSize?: number;
+  mood?: DitMood;
+  ditSize?: number;
 }) {
   return (
     <div
@@ -47,18 +67,15 @@ export function OgFrame({
         width: '100%',
         height: '100%',
         display: 'flex',
-        background: '#000',
-        color: '#fafafa',
+        background: INDIGO,
+        color: COTTON,
         padding: '64px 72px',
-        position: 'relative',
-        backgroundImage:
-          'linear-gradient(#141414 1px, transparent 1px), linear-gradient(90deg, #141414 1px, transparent 1px)',
-        backgroundSize: '60px 60px',
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, letterSpacing: 6, color: LIME }}>
-          PIPELINE
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          {markImage(64)}
+          <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, letterSpacing: 8 }}>RAYDR</div>
         </div>
         <div
           style={{
@@ -72,9 +89,7 @@ export function OgFrame({
           {children}
         </div>
       </div>
-      <div style={{ display: 'flex', alignItems: 'flex-end' }}>{pipImage(mood, pipSize)}</div>
+      <div style={{ display: 'flex', alignItems: 'flex-end' }}>{ditImage(mood, ditSize)}</div>
     </div>
   );
 }
-
-export const ogMuted = MUTED;

@@ -1,11 +1,11 @@
 import { ImageResponse } from 'next/og';
-import { pipImage } from '@/lib/og';
+import { INDIGO, ditImage } from '@/lib/og';
 
 export const runtime = 'nodejs';
 export const size = { width: 180, height: 180 };
 export const contentType = 'image/png';
 
-/** Home-screen icon: Pip's face on the dark olive used behind avatars. */
+/** Home-screen icon: Dit's face on indigo. */
 export default function AppleIcon() {
   return new ImageResponse(
     <div
@@ -15,10 +15,10 @@ export default function AppleIcon() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#1f2612',
+        background: INDIGO,
       }}
     >
-      {pipImage('idle', 150, true)}
+      {ditImage('idle', 132, true)}
     </div>,
     size,
   );
