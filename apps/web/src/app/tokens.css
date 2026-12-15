@@ -2,7 +2,11 @@
   --text-md: 1rem;
   --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
   --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(1.875rem, 1.6vw + 1.1rem, 2.875rem); /* Martian Mono is wide: a step under the shared scale */
+  --text-section: clamp(
+    1.875rem,
+    1.6vw + 1.1rem,
+    2.875rem
+  ); /* Martian Mono is wide: a step under the shared scale */
   --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
   --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -15,12 +19,12 @@
   --color-paper-3: oklch(87.5% 0.022 82);
   --color-ink: oklch(26.2% 0.079 271); /* indigo #17204A */
   --color-ink-2: oklch(38% 0.07 272);
-  --color-ink-3: oklch(48% 0.05 272);
+  --color-ink-3: oklch(42% 0.055 272); /* secondary text: 7.2:1 on paper, 6.6:1 on cards */
   --color-rule: oklch(82% 0.025 80);
   --color-field: oklch(58% 0.045 272); /* field edges, 3:1 on paper and paper-2 */
   --color-signal: oklch(79.1% 0.167 69); /* marigold #FFA41B: the action, never body text */
   --color-signal-ink: oklch(26.2% 0.079 271);
-  --color-signal-text: oklch(52% 0.15 60); /* marigold dark enough to be text on cotton */
+  --color-signal-text: oklch(48% 0.14 58); /* marigold dark enough to be text on cotton */
   --color-focus: oklch(55% 0.15 62);
   --color-scrim: oklch(16% 0.05 271); /* behind dialogs and over photos, in both modes */
   --color-error: oklch(50% 0.19 27);
@@ -73,7 +77,7 @@
     --color-paper-3: oklch(33.5% 0.082 272);
     --color-ink: oklch(94.4% 0.017 85);
     --color-ink-2: oklch(85% 0.02 84);
-    --color-ink-3: oklch(74% 0.03 270);
+    --color-ink-3: oklch(80% 0.028 270);
     --color-rule: oklch(40% 0.07 272);
     --color-field: oklch(58% 0.06 272);
     --color-signal-text: oklch(79.1% 0.167 69);
@@ -90,7 +94,7 @@
   --color-paper-3: oklch(33.5% 0.082 272);
   --color-ink: oklch(94.4% 0.017 85);
   --color-ink-2: oklch(85% 0.02 84);
-  --color-ink-3: oklch(74% 0.03 270);
+  --color-ink-3: oklch(80% 0.028 270);
   --color-rule: oklch(40% 0.07 272);
   --color-field: oklch(58% 0.06 272);
   --color-signal-text: oklch(79.1% 0.167 69);
@@ -100,5 +104,20 @@
   --color-success: oklch(76% 0.13 150);
   color-scheme: dark;
 }
-@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
-@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 80px;
+    --section-gap: 96px;
+    --section-gap-l: 120px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 96px;
+    --gap-columns: 16px;
+  }
+}

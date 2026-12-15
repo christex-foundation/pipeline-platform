@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Hanken_Grotesk, Martian_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { DitWatcher } from '@/components/brand/dit-watcher';
-import { SignalField } from '@/components/brand/signal-field';
 import { PointerFx } from '@/components/pointer-fx';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -40,7 +39,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={await getLocale()} className={cn('font-sans', martian.variable, hanken.variable)}>
       <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
-        <SignalField />
         <NextIntlClientProvider messages={pickClientMessages(await getMessages())}>
           <a
             href="#main"

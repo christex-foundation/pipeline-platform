@@ -18,6 +18,9 @@
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
+  /* The smallest text is 13px, not 12: dates, labels and chips stay readable. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
   --color-surface: var(--surface);
   --color-line: var(--line);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -312,8 +315,9 @@ body:has([data-assistant-fab]) footer {
 
 /* ---- Signal layer: the field behind the page, pointer effects, card micro-interactions, page transitions ---- */
 
-/* The field: faint Morse marks and cloth grain, fixed behind everything, seen only in open space. It drifts one
-   tile every minute (transform only); the marks near the pointer light in marigold. */
+/* The field: faint Morse marks and cloth grain in the page margins of the public site. A mask keeps it out of the
+   content column (80rem), so it never sits behind text; below that width it is gone. It drifts one tile a minute
+   (transform only), and the marks near the pointer light in marigold. */
 .signal-field {
   --morse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cg fill='black'%3E%3Ccircle cx='6' cy='8' r='2'/%3E%3Crect x='14' y='6' width='12' height='4' rx='2'/%3E%3Ccircle cx='34' cy='8' r='2'/%3E%3Crect x='58' y='6' width='12' height='4' rx='2'/%3E%3Ccircle cx='78' cy='8' r='2'/%3E%3Crect x='4' y='30' width='12' height='4' rx='2'/%3E%3Crect x='22' y='30' width='12' height='4' rx='2'/%3E%3Ccircle cx='44' cy='32' r='2'/%3E%3Ccircle cx='64' cy='32' r='2'/%3E%3Crect x='72' y='30' width='12' height='4' rx='2'/%3E%3C/g%3E%3C/svg%3E");
   position: fixed;
@@ -321,6 +325,14 @@ body:has([data-assistant-fab]) footer {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  mask-image: linear-gradient(
+    to right,
+    var(--color-ink) 0,
+    var(--color-ink) calc(50% - 42rem),
+    transparent calc(50% - 37rem),
+    transparent calc(50% + 37rem),
+    var(--color-ink) calc(50% + 42rem)
+  );
 }
 /* The layers start one tile up and left, and drift back by one tile: seamless, and always inside the screen box. */
 .signal-field > * {

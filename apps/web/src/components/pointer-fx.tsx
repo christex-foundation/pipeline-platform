@@ -14,8 +14,9 @@ export function PointerFx() {
   useEffect(() => {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    // The glow layer drifts with the field, so the pointer is measured against it, not the screen.
-    const field = document.querySelector<HTMLElement>('.signal-field-glow');
+    // The glow layer drifts with the field, so the pointer is measured against it, not the screen. The field only
+    // exists on public pages, so it is looked up again after a navigation.
+    let field: HTMLElement | null = null;
     let last: PointerEvent | null = null;
     let raf = 0;
     let magnet: HTMLElement | null = null;
@@ -26,6 +27,7 @@ export function PointerFx() {
       if (!last) return;
       const { clientX: x, clientY: y } = last;
       const target = last.target instanceof Element ? last.target : null;
+      if (!field?.isConnected) field = document.querySelector<HTMLElement>('.signal-field-glow');
       if (field) {
         const r = field.getBoundingClientRect();
         field.style.setProperty('--fx', `${x - r.left}px`);
