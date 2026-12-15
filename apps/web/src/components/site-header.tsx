@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { Wordmark } from './brand/wordmark';
+import { HeaderShell } from './header-shell';
 import { MenuDisclosure } from './menu-disclosure';
 import { NavLinks } from './nav-links';
 import { buttonVariants } from './ui/button';
@@ -22,7 +23,7 @@ export async function SiteHeader() {
   const count = unread > 99 ? '99+' : String(unread);
   const inboxLabel = unread > 0 ? `${t('inbox')}, ${count} ${t('unread')}` : t('inbox');
   const workspace = (
-    <Link href="/workspace" className={buttonVariants({ size: 'lg' })}>
+    <Link href="/workspace" data-magnetic className={buttonVariants({ size: 'lg' })}>
       {t('workspace')}
     </Link>
   );
@@ -58,19 +59,24 @@ export async function SiteHeader() {
       >
         {t('signIn')}
       </Link>
-      <Link href="/workspace/projects/new" prefetch={false} className={buttonVariants({ size: 'lg' })}>
+      <Link
+        href="/workspace/projects/new"
+        prefetch={false}
+        data-magnetic
+        className={buttonVariants({ size: 'lg' })}
+      >
         {t('register')}
       </Link>
     </>
   );
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
-      <nav aria-label={t('main')} className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 sm:px-8">
+    <HeaderShell>
+      <nav aria-label={t('main')} className="mx-auto flex h-full max-w-7xl items-center gap-8 px-5 sm:px-8">
         <Link
           href="/"
           className="shrink-0 text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75"
         >
-          <Wordmark className="h-4 w-auto" />
+          <Wordmark animated className="h-4 w-auto" />
         </Link>
         <div className="hidden md:block">
           <NavLinks items={main} />
@@ -128,6 +134,6 @@ export async function SiteHeader() {
           </div>
         </MenuDisclosure>
       </nav>
-    </header>
+    </HeaderShell>
   );
 }

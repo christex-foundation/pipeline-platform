@@ -17,6 +17,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/brand/wordmark';
+import { PageTransition } from '@/components/page-transition';
 import { ADMIN_NAMESPACES, pickClientMessages } from '@/i18n/client-namespaces';
 import { currentActor } from '@/server/actor';
 import { signOut } from '@/server/auth';
@@ -145,7 +146,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col border-r border-sidebar-border bg-surface lg:flex">
           <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-sidebar-border px-5">
-            <Wordmark className="h-3 w-auto text-foreground" />
+            <Wordmark animated className="h-3 w-auto text-foreground" />
             <span className="text-sm text-muted-foreground">{t('console')}</span>
           </div>
           <div className="flex-1 overflow-y-auto px-2 py-4">{nav}</div>
@@ -174,7 +175,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             </div>
           </header>
           <div id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            <div className="mx-auto max-w-[84rem]">{children}</div>
+            <div className="mx-auto max-w-[84rem]">
+              <PageTransition>{children}</PageTransition>
+            </div>
           </div>
         </div>
       </div>

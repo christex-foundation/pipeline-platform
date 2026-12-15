@@ -15,6 +15,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/brand/wordmark';
+import { PageTransition } from '@/components/page-transition';
 import { MenuDisclosure } from '@/components/menu-disclosure';
 import { SideNav, SideNavCurrent } from '@/components/side-nav';
 import { projectHref } from '@/lib/project-href';
@@ -119,7 +120,7 @@ export async function WorkspaceShell({
             href="/"
             className="text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75"
           >
-            <Wordmark className="h-4 w-auto" />
+            <Wordmark animated className="h-4 w-auto" />
           </Link>
         </div>
         <nav aria-label={t('nav')} className="flex-1 overflow-y-auto py-5">
@@ -133,7 +134,7 @@ export async function WorkspaceShell({
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b border-border bg-background/92 px-5 backdrop-blur-md sm:px-8">
           <Link href="/" className="shrink-0 text-foreground lg:hidden">
-            <Wordmark className="h-3.5 w-auto" />
+            <Wordmark animated className="h-3.5 w-auto" />
           </Link>
           <p className="hidden min-w-0 text-sm font-semibold lg:block">
             <SideNavCurrent groups={[...groups, ...account]} fallback={t('nav')} />
@@ -206,7 +207,7 @@ export async function WorkspaceShell({
           </MenuDisclosure>
         </header>
         <div id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </div>
       </div>
     </div>
