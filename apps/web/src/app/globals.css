@@ -453,14 +453,14 @@ body:has([data-assistant-fab]) footer {
   opacity: 1;
 }
 
-/* The hero's lamp: a warm pool of light that follows the pointer across the cloth. */
+/* The hero's lamp: a faint warm light that follows the pointer across the cloth. Kept low so it reads as light, not a spotlight. */
 .cursor-glow {
   pointer-events: none;
   mix-blend-mode: screen;
   background: radial-gradient(
-    460px circle at var(--sx, -999px) var(--sy, -999px),
-    color-mix(in oklch, var(--color-signal) 22%, transparent),
-    transparent 65%
+    320px circle at var(--sx, -999px) var(--sy, -999px),
+    color-mix(in oklch, var(--color-signal) 7%, transparent),
+    transparent 70%
   );
 }
 
