@@ -99,7 +99,7 @@ export function ShowcaseEditor({
                 setDragging(false);
                 void upload([...e.dataTransfer.files]);
               }}
-              className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors has-focus-visible:border-primary ${
+              className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-6 py-12 text-center transition-colors has-focus-visible:border-primary ${
                 dragging ? 'border-primary bg-primary/5' : 'border-field hover:border-ink-3'
               }`}
             >
@@ -125,7 +125,7 @@ export function ShowcaseEditor({
               />
             </label>
           ) : (
-            <p className="rounded-2xl border border-dashed border-field p-6 text-muted-foreground">
+            <p className="rounded-card border border-dashed border-field p-6 text-muted-foreground">
               {t('full', { max: limit })}
             </p>
           )}
@@ -178,7 +178,7 @@ function Item({
     });
   const phone = m.kind === 'MOBILE';
   return (
-    <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+    <li className="flex flex-col overflow-hidden rounded-card border border-border bg-card">
       <div className="flex h-56 items-center justify-center bg-paper p-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route, already sized */}
         <img
@@ -289,7 +289,7 @@ function DemoVideo({
   return (
     <section
       aria-labelledby="video-h"
-      className="max-w-2xl space-y-3 rounded-2xl border border-border bg-card p-5"
+      className="max-w-2xl space-y-3 rounded-card border border-border bg-card p-5"
     >
       <h3 id="video-h" className="text-lg font-medium">
         {t('videoTitle')}

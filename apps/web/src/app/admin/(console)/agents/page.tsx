@@ -112,7 +112,7 @@ export default async function AgentsPage({
         <h2 id="runs-h" className="text-lg font-medium">
           {t('runsTitle')}
         </h2>
-        <form className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto] xl:items-end">
+        <form className="grid gap-3 rounded-card border border-border bg-card p-5 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto] xl:items-end">
           <label className="flex flex-col gap-2 text-sm font-medium">
             {t('agentCol')}
             <select name="agent" defaultValue={filter.agentName ?? ''} className="field w-full font-normal">

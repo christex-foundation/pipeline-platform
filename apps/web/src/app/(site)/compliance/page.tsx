@@ -59,7 +59,7 @@ export default async function CompliancePage() {
                     <ul className="mt-2 space-y-2 text-sm">
                       {open.map((o) => (
                         <li key={o} className="flex gap-2">
-                          <CircleDashed aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-300" />
+                          <CircleDashed aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" />
                           {o}
                         </li>
                       ))}

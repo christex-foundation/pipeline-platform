@@ -13,7 +13,7 @@ export function NewProjectForm({ orgs }: { orgs: { id: string; name: string }[] 
   const { run, busy, error } = useAction();
   return (
     <form
-      className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className="space-y-5 rounded-card border border-border bg-card p-5 sm:p-6"
       onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);

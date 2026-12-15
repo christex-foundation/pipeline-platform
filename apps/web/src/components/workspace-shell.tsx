@@ -109,7 +109,7 @@ export async function WorkspaceShell({
             </>
           }
         >
-          <div className="absolute inset-x-0 z-30 mt-2 max-h-[70dvh] overflow-y-auto rounded-xl border border-border bg-popover p-2 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.6)]">
+          <div className="absolute inset-x-0 z-30 mt-2 max-h-[70dvh] overflow-y-auto rounded-card border border-border bg-popover p-2">
             <SideNav groups={groups} />
             {register}
             <div className="mt-6">

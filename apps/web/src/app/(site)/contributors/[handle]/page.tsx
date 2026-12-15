@@ -141,7 +141,7 @@ export default async function ContributorPage({ params }: { params: Promise<{ ha
           {p.contributions.length === 0 ? (
             <EmptyState size="sm" seed={19} title={t('none')} />
           ) : (
-            <ul className="divide-y divide-border rounded-2xl border border-border text-sm">
+            <ul className="divide-y divide-border rounded-card border border-border text-sm">
               {p.contributions.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-4">
                   <span>

@@ -50,7 +50,7 @@ export function DecisionForm({ projectId }: { projectId: string }) {
   const { run, error, busy, stepUp } = useAdminAction();
   const needsWhy = decision !== 'APPROVE';
   return (
-    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-2xl border border-border bg-card p-6">
+    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-card border border-border bg-card p-6">
       <h2 id={`${id}-h`} className="font-medium">
         {t('decide')}
       </h2>
@@ -71,7 +71,7 @@ export function DecisionForm({ projectId }: { projectId: string }) {
           {DECISIONS.map((d) => (
             <label
               key={d}
-              className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3.5 py-2.5 text-sm transition-colors hover:border-ink-3 has-checked:border-primary/60 has-checked:bg-primary/[0.06]"
+              className="flex cursor-pointer items-center gap-2.5 rounded-card border border-line px-3.5 py-2.5 text-sm transition-colors hover:border-ink-3 has-checked:border-primary/60 has-checked:bg-primary/[0.06]"
             >
               <input
                 type="radio"
@@ -129,7 +129,7 @@ export function ModerationForm({
     );
   const ok = reason.trim().length >= 10 && !busy;
   return (
-    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-2xl border border-border bg-card p-6">
+    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-card border border-border bg-card p-6">
       <h2 id={`${id}-h`} className="font-medium">
         {t('moderation')}
       </h2>
@@ -176,7 +176,7 @@ export function SponsorshipForm({ projectId, enabled }: { projectId: string; ena
   const [reason, setReason] = useState('');
   const { run, error, busy, stepUp } = useAdminAction();
   return (
-    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-2xl border border-border bg-card p-6">
+    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-card border border-border bg-card p-6">
       <h2 id={`${id}-h`} className="font-medium">
         {t('sponsorship')}
       </h2>
@@ -267,7 +267,7 @@ export function OverrideRule({
     );
   return (
     <form
-      className="mt-3 space-y-3 rounded-xl border border-line bg-background/40 p-4"
+      className="mt-3 space-y-3 rounded-card border border-line bg-background/40 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         void run(() =>

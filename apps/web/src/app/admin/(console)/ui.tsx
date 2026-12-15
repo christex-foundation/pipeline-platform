@@ -83,7 +83,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={`min-w-0 rounded-2xl border border-border bg-card ${className}`}>
+    <section aria-labelledby={id} className={`min-w-0 rounded-card border border-border bg-card ${className}`}>
       {title && (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 pt-5 pb-4">
           <h2 id={id} className="font-medium">
@@ -107,7 +107,7 @@ export function Panel({
 }
 
 export const Empty = ({ children }: { children: ReactNode }) => (
-  <p className="rounded-2xl border border-dashed border-line px-6 py-12 text-center text-sm text-muted-foreground">
+  <p className="rounded-card border border-dashed border-line px-6 py-12 text-center text-sm text-muted-foreground">
     {children}
   </p>
 );
@@ -117,7 +117,7 @@ const TONES = {
   ink: 'border-field bg-paper-3 text-ink-2',
   signal: 'border-primary/40 bg-primary/10 text-signal-text',
   danger: 'border-destructive/40 bg-destructive/10 text-destructive',
-  amber: 'border-amber-300/40 bg-amber-300/10 text-amber-300',
+  amber: 'border-warn/40 bg-warn/8 text-warn',
 } as const;
 
 export const Pill = ({ tone = 'neutral', children }: { tone?: keyof typeof TONES; children: ReactNode }) => (

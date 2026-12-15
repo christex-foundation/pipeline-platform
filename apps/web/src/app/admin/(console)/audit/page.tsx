@@ -21,7 +21,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <AdminPage title={t('title')} lede={tp('auditLede')}>
-      <form className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:items-end">
+      <form className="grid gap-3 rounded-card border border-border bg-card p-5 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:items-end">
         {(['action', 'targetType', 'targetId', 'actorUserId'] as const).map((k) => (
           <label key={k} className="flex flex-col gap-2 text-sm font-medium">
             {t(`filters.${k}`)}

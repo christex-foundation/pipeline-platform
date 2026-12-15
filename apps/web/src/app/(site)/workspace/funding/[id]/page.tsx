@@ -37,7 +37,7 @@ export default async function FundingPage({ params }: { params: Promise<{ id: st
             {f.project.name}
           </Link>
         </h1>
-        <p role="note" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-2 text-sm">
+        <p role="note" className="rounded-md border border-warn/40 bg-warn/8 p-2 text-sm">
           {t('notPayment')}
         </p>
         {f.notes && <p className="whitespace-pre-wrap text-sm">{f.notes}</p>}

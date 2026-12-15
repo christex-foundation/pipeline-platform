@@ -37,7 +37,7 @@ function TaskCard({
   const chip = 'rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground';
   return (
     <article
-      className={`flex h-full flex-col gap-3 rounded-2xl border p-5 transition-colors duration-300 ${featured ? 'border-field bg-paper-3 hover:border-field' : 'border-border bg-card hover:border-field'}`}
+      className={`flex h-full flex-col gap-3 rounded-card border p-5 transition-colors duration-300 ${featured ? 'border-field bg-paper-3 hover:border-field' : 'border-border bg-card hover:border-field'}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -189,7 +189,7 @@ export default async function TasksPage({
           </section>
         )}
         {signedIn && recommended.length === 0 && (
-          <p className="rounded-2xl border border-field bg-paper-3 p-5 text-sm">
+          <p className="rounded-card border border-field bg-paper-3 p-5 text-sm">
             <Link href="/workspace/profile" className="font-medium text-ink-2 hover:underline">
               {t('addProfile')}
             </Link>

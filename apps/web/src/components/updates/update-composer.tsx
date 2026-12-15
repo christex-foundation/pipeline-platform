@@ -42,7 +42,7 @@ export function UpdateComposer({
     'block w-full rounded-lg border border-border bg-background px-3 text-[15px] placeholder:text-muted-foreground focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20 focus-visible:outline-none';
   return (
     <form
-      className="w-full space-y-3 rounded-xl border border-border bg-paper p-4"
+      className="w-full space-y-3 rounded-card border border-border bg-paper p-4"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!ready) return;

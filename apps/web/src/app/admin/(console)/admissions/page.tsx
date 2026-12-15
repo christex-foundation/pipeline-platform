@@ -28,7 +28,7 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
   return (
     <AdminPage title={title} lede={tp('admissionsLede')}>
       <nav aria-label={t('filters')}>
-        <ul className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-card p-1">
+        <ul className="inline-flex flex-wrap gap-1 rounded-card border border-line bg-card p-1">
           {FILTERS.map((x) => (
             <li key={x.key}>
               <Link

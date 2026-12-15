@@ -88,7 +88,7 @@ export async function Dashboard({
     <div className="space-y-10">
       <section
         aria-labelledby="overview-h"
-        className="grid gap-8 rounded-2xl border border-border bg-card p-5 sm:p-6 md:grid-cols-[1.2fr_1fr]"
+        className="grid gap-8 rounded-card border border-border bg-card p-5 sm:p-6 md:grid-cols-[1.2fr_1fr]"
       >
         <h2 id="overview-h" className="sr-only">
           {t('overview')}
@@ -121,7 +121,7 @@ export async function Dashboard({
               <p>{t('compare', { before: previous.readiness ?? 0, after: current.readiness ?? 0 })}</p>
             )}
           </div>
-          {unhealthy && <p className="text-sm font-medium text-amber-300">{t('stale')}</p>}
+          {unhealthy && <p className="text-sm font-medium text-warn">{t('stale')}</p>}
           {current?.aiAvailable === false && <p className="text-xs">{t('aiUnavailable')}</p>}
           {lastRun?.status === 'FAILED' && (
             <p role="status" className="max-w-[60ch] text-sm text-destructive">
@@ -179,7 +179,7 @@ export async function Dashboard({
                   key={id}
                   id={`indicator-${id}`}
                   open={openIndicator === id}
-                  className="faq group scroll-mt-28 rounded-xl border border-border bg-card transition-colors open:border-field"
+                  className="faq group scroll-mt-28 rounded-card border border-border bg-card transition-colors open:border-field"
                 >
                   <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
                     <span className="flex min-w-0 items-center gap-3 font-medium">

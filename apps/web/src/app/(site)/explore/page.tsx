@@ -70,7 +70,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
                   type="search"
                   defaultValue={q.q ?? ''}
                   placeholder={t('searchPlaceholder')}
-                  className="h-14 w-full rounded-xl border border-rule bg-card pr-4 pl-12 text-base placeholder:text-muted-foreground focus-visible:border-primary"
+                  className="h-14 w-full rounded-card border border-rule bg-card pr-4 pl-12 text-base placeholder:text-muted-foreground focus-visible:border-primary"
                 />
               </label>
               <div className="flex flex-wrap items-end gap-3">

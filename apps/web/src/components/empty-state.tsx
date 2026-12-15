@@ -27,7 +27,7 @@ export function EmptyState({
   if (size === 'sm')
     return (
       <div
-        className={`flex items-center gap-4 rounded-2xl border border-dashed border-rule py-3 pr-5 pl-2 ${className}`}
+        className={`flex items-center gap-4 rounded-card border border-dashed border-rule py-3 pr-5 pl-2 ${className}`}
       >
         <MorsePattern seed={seed} mood={mood} cols={5} rows={4} density={0.5} className="w-28 shrink-0" />
         <div className="min-w-0 space-y-1 text-sm">
@@ -39,7 +39,7 @@ export function EmptyState({
     );
   return (
     <div
-      className={`grid items-center overflow-hidden rounded-2xl border border-dashed border-rule md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] ${className}`}
+      className={`grid items-center overflow-hidden rounded-card border border-dashed border-rule md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] ${className}`}
     >
       <div className="order-2 space-y-2 p-6 sm:p-8 md:order-1">
         <p className="text-lg font-medium text-balance">{title}</p>

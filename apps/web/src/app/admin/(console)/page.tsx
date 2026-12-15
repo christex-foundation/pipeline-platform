@@ -225,7 +225,7 @@ function Stat({
       <p className="mt-2 text-sm text-muted-foreground">{note}</p>
     </>
   );
-  const box = 'block rounded-2xl border border-border bg-card p-5';
+  const box = 'block rounded-card border border-border bg-card p-5';
   return href ? (
     <Link href={href} className={`${box} transition-colors hover:border-line`}>
       {body}

@@ -72,7 +72,7 @@ export function Gallery({
       </div>
 
       <figure role="tabpanel" className="mt-8">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card" {...swipe}>
+        <div className="relative overflow-hidden rounded-card border border-border bg-card" {...swipe}>
           <div className="flex h-9 items-center gap-1.5 border-b border-border px-4" aria-hidden>
             <span className="size-2.5 rounded-full bg-rule" />
             <span className="size-2.5 rounded-full bg-rule" />
@@ -156,7 +156,7 @@ export function Gallery({
             width={1440}
             height={900}
             alt={shot.title}
-            className="h-auto w-full rounded-xl"
+            className="h-auto w-full rounded-card"
           />
           <div className="mt-3 flex items-center justify-between gap-4 text-sm">
             <p>{shot.title}</p>

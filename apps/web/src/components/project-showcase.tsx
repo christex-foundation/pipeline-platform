@@ -118,7 +118,7 @@ export function ProjectShowcase({
             >
               <figure>
                 {m.kind === 'DESKTOP' ? (
-                  <div className="overflow-hidden rounded-xl border border-border bg-card">
+                  <div className="overflow-hidden rounded-card border border-border bg-card">
                     <div aria-hidden className="flex h-6 items-center gap-1 border-b border-border px-3">
                       <span className="size-1.5 rounded-full bg-field" />
                       <span className="size-1.5 rounded-full bg-field" />
@@ -127,7 +127,7 @@ export function ProjectShowcase({
                     {thumb(m, 'aspect-[16/10]', { w: m.width, h: m.height })}
                   </div>
                 ) : (
-                  thumb(m, 'aspect-[4/3] rounded-xl border border-border', { w: m.width, h: m.height })
+                  thumb(m, 'aspect-[4/3] rounded-card border border-border', { w: m.width, h: m.height })
                 )}
                 {m.caption && (
                   <figcaption className="mt-2 text-sm text-muted-foreground">{m.caption}</figcaption>
@@ -195,7 +195,7 @@ export function ProjectShowcase({
               alt={alt(cur)}
               width={cur.width}
               height={cur.height}
-              className={`max-h-[82vh] w-auto rounded-xl object-contain ${cur.kind === 'MOBILE' ? 'rounded-[1.5rem]' : ''}`}
+              className={`max-h-[82vh] w-auto rounded-card object-contain ${cur.kind === 'MOBILE' ? 'rounded-[1.5rem]' : ''}`}
             />
             <div className="mt-3 flex w-full items-center justify-between gap-4 text-sm">
               <p className="min-w-0 truncate">{cur.caption}</p>

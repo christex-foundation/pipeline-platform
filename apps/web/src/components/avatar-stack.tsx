@@ -72,7 +72,7 @@ export async function AvatarStack({ people, others }: { people: Person[]; others
               {/* Hover card: decorative for pointer users; the link's label already says all of this. */}
               <div
                 aria-hidden
-                className="pointer-events-none invisible absolute bottom-full left-0 mb-3 w-72 translate-y-1 rounded-xl border border-border bg-paper-2 p-3 opacity-0 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] transition-[opacity,transform,visibility] duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100"
+                className="pointer-events-none invisible absolute bottom-full left-0 mb-3 w-72 translate-y-1 rounded-card border border-border bg-paper-2 p-3 opacity-0 transition-[opacity,transform,visibility] duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100"
               >
                 <div className="flex items-center gap-3">
                   <span

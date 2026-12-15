@@ -16,7 +16,7 @@ export async function Discussion({ slug }: { slug: string }) {
   const t = await getTranslations('Discussion');
   const format = await getFormatter();
   const gate = (text: string, cta: string, href: string) => (
-    <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-3 rounded-xl border border-border bg-background px-4 py-3 sm:grid-cols-[auto_1fr_auto]">
+    <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-3 rounded-card border border-border bg-background px-4 py-3 sm:grid-cols-[auto_1fr_auto]">
       <Avatar size={36} />
       <p className="text-sm text-muted-foreground">{text}</p>
       <Link

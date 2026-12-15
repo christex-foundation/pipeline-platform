@@ -88,7 +88,7 @@ export async function GitHubActivitySection({ repo }: { repo: Repo }) {
       </div>
 
       {!a ? (
-        <p className="mt-5 rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="mt-5 rounded-card border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
           {t('pending')}
         </p>
       ) : (
@@ -180,7 +180,7 @@ function Box({
   children: ReactNode[];
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
+    <div className="overflow-hidden rounded-card border border-border">
       <div className="flex items-center justify-between gap-3 border-b border-border bg-paper-2 px-4 py-2.5">
         <h3 className="flex items-center gap-2 text-sm font-medium">
           <Icon aria-hidden className="size-4 text-muted-foreground" />

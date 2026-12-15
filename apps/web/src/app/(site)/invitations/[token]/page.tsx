@@ -33,7 +33,7 @@ export default async function InvitationPage({
 
   const shell = (mood: 'happy' | 'concerned', title: string, children: React.ReactNode) => (
     <main className="mx-auto max-w-md px-5 py-14 sm:py-20">
-      <div className="animate-rise rounded-3xl border border-border bg-card p-7 sm:p-9">
+      <div className="animate-rise rounded-card border border-border bg-card p-7 sm:p-9">
         <Dit mood={mood} className="size-16" />
         <h1 className="mt-6 text-2xl font-medium text-balance">{title}</h1>
         {children}

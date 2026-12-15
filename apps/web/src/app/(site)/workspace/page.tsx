@@ -21,7 +21,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
     s.owners.profileNudge(actor),
   ]);
   const row =
-    'group flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4';
+    'group flex items-center justify-between gap-4 rounded-card border border-border bg-card px-5 py-4';
   // Arriving from an accepted invitation: only ever names a project this person is really a member of.
   const joined = projects.find((p) => p.id === joinedId);
   const joinedHref = joined && projectHref(joined);
@@ -34,7 +34,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
       {joined && (
         <aside
           role="status"
-          className="animate-rise flex flex-col gap-5 rounded-2xl border border-primary/25 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:p-6"
+          className="animate-rise flex flex-col gap-5 rounded-card border border-primary/25 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:p-6"
         >
           <Dit mood="happy" className="size-14 shrink-0" />
           <div className="min-w-0 flex-1 space-y-1">
@@ -60,7 +60,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
         // Stays until the profile can show their accepted projects; the inbox notice is the one-time ping.
         <aside
           aria-labelledby="share-h"
-          className="flex flex-col gap-5 rounded-2xl border border-primary/25 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:p-6"
+          className="flex flex-col gap-5 rounded-card border border-primary/25 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:p-6"
         >
           <Dit mood="happy" className="size-14 shrink-0" />
           <div className="min-w-0 flex-1 space-y-1">

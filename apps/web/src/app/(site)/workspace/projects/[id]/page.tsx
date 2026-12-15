@@ -56,7 +56,7 @@ export default async function ProjectPage({
       )}
 
       {project.state === 'CHANGES_REQUESTED' && lastReview?.rationale && (
-        <section role="status" className="rounded-2xl border border-amber-300/30 bg-amber-300/[0.06] p-5">
+        <section role="status" className="rounded-card border border-warn/40 bg-warn/8 p-5">
           <h2 className="font-semibold">{t('changesRequested')}</h2>
           <p className="mt-1 max-w-[70ch] text-sm whitespace-pre-wrap">{lastReview.rationale}</p>
         </section>
@@ -92,12 +92,12 @@ export default async function ProjectPage({
           }
         />
       ) : ['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state) ? (
-        <section className="rounded-2xl border border-field bg-paper-3 p-5">
+        <section className="rounded-card border border-field bg-paper-3 p-5">
           <h2 className="font-semibold">{t('inReview')}</h2>
           <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{t('inReviewHelp')}</p>
         </section>
       ) : project.state === 'REJECTED' ? (
-        <section className="rounded-2xl border border-border bg-card p-5">
+        <section className="rounded-card border border-border bg-card p-5">
           <h2 className="font-semibold">{t('rejected')}</h2>
           {lastReview?.rationale && (
             <p className="mt-1 max-w-[70ch] text-sm whitespace-pre-wrap">{lastReview.rationale}</p>
@@ -108,7 +108,7 @@ export default async function ProjectPage({
           {project.state === 'APPROVED' && project.visibility === 'PUBLIC' && (
             <section
               aria-labelledby="public-h"
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-card px-5 py-4"
             >
               <div className="min-w-0 space-y-0.5">
                 <h2 id="public-h" className="font-medium">

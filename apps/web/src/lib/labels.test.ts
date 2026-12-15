@@ -25,7 +25,7 @@ describe('mandatory labels', () => {
 
   it('commitments are never presented as payments', () => {
     expect(m.Rewards.label).toMatch(/not payments/i);
-    expect(m.Milestones.help).toMatch(/outside Pipeline/i);
+    expect(m.Milestones.help).toMatch(/outside Raydr/i);
     expect(m.Application.intro).toMatch(/never submits/i);
   });
 });

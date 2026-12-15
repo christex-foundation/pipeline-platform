@@ -24,6 +24,7 @@
   --color-focus: oklch(55% 0.15 62);
   --color-scrim: oklch(16% 0.05 271); /* behind dialogs and over photos, in both modes */
   --color-error: oklch(50% 0.19 27);
+  --color-warn: oklch(48% 0.13 42); /* rust, not marigold: marigold means met, warn means look */
   --color-success: oklch(48% 0.11 150);
   --font-display: var(--font-martian), ui-monospace, monospace;
   --font-body: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
@@ -78,6 +79,7 @@
     --color-signal-text: oklch(79.1% 0.167 69);
     --color-focus: oklch(79.1% 0.167 69);
     --color-error: oklch(72% 0.16 25);
+    --color-warn: oklch(78% 0.12 50); /* rust, not marigold: marigold means met, warn means look */
     --color-success: oklch(76% 0.13 150);
   }
 }
@@ -94,6 +96,7 @@
   --color-signal-text: oklch(79.1% 0.167 69);
   --color-focus: oklch(79.1% 0.167 69);
   --color-error: oklch(72% 0.16 25);
+  --color-warn: oklch(78% 0.12 50); /* rust, not marigold: marigold means met, warn means look */
   --color-success: oklch(76% 0.13 150);
   color-scheme: dark;
 }

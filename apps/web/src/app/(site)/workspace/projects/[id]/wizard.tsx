@@ -208,7 +208,7 @@ export function Wizard(props: {
         </nav>
       </div>
 
-      <div className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <div className="space-y-6 rounded-card border border-border bg-card p-5 sm:p-6">
         <header className="space-y-1">
           <p className="text-xs text-muted-foreground tabular-nums">
             {t('stepOf', { n: step + 1, total: STEPS.length })}

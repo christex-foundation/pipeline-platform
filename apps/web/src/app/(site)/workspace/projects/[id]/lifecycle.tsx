@@ -36,7 +36,7 @@ export function Lifecycle({
 
   if (state === 'ARCHIVED')
     return (
-      <section role="status" className="space-y-3 rounded-2xl border border-border bg-card p-5">
+      <section role="status" className="space-y-3 rounded-card border border-border bg-card p-5">
         <h2 className="font-semibold">{t('archivedTitle')}</h2>
         <p className="max-w-[70ch] text-sm text-muted-foreground">
           {t(archivedByAdmin ? 'archivedByAdmin' : 'archivedHelp')}
@@ -79,7 +79,7 @@ export function Lifecycle({
       : run(() => api(`/api/v1/projects/${projectId}/archive`, { method: 'POST' }));
 
   return (
-    <section aria-labelledby={`${ids}-h`} className="space-y-3 rounded-2xl border border-destructive/30 p-5">
+    <section aria-labelledby={`${ids}-h`} className="space-y-3 rounded-card border border-destructive/30 p-5">
       <h2 id={`${ids}-h`} className="font-semibold">
         {t(`${kind}Title`)}
       </h2>
@@ -101,14 +101,14 @@ export function Lifecycle({
         >
           <div
             id={`${ids}-warn`}
-            className={`space-y-2 rounded-xl border p-4 text-sm ${
+            className={`space-y-2 rounded-card border p-4 text-sm ${
               deletable
                 ? 'border-destructive/40 bg-destructive/[0.06]'
-                : 'border-amber-300/30 bg-amber-300/[0.05]'
+                : 'border-warn/40 bg-warn/8'
             }`}
           >
             <p
-              className={`flex items-center gap-2 font-medium ${deletable ? 'text-destructive' : 'text-amber-300'}`}
+              className={`flex items-center gap-2 font-medium ${deletable ? 'text-destructive' : 'text-warn'}`}
             >
               <TriangleAlert aria-hidden className="size-4 shrink-0" />
               {t(`${kind}WarnTitle`)}

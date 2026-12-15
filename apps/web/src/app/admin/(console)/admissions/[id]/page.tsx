@@ -66,7 +66,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                         readiness={review.current.readiness}
                       />
                       {review.current.aiAvailable === false && (
-                        <p className="text-xs text-amber-300">{t('glance.aiOff')}</p>
+                        <p className="text-xs text-warn">{t('glance.aiOff')}</p>
                       )}
                     </>
                   ) : (
@@ -78,7 +78,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                   {report ? (
                     <ul className="space-y-1.5 text-sm" data-num>
                       <li>{t('glance.confident', { n: confident, total: items.length })}</li>
-                      <li className={gaps ? 'text-amber-300' : ''}>{t('glance.gaps', { n: gaps })}</li>
+                      <li className={gaps ? 'text-warn' : ''}>{t('glance.gaps', { n: gaps })}</li>
                       <li className={harm ? 'flex items-center gap-1.5 font-medium text-destructive' : ''}>
                         {harm && <TriangleAlert aria-hidden className="size-4 shrink-0" />}
                         {t(harm ? 'glance.harm' : 'glance.noHarm')}
@@ -131,7 +131,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
             <div className="border-t border-border p-6">
               {!screening && <p className="text-sm text-muted-foreground">{t('screeningPending')}</p>}
               {screening?.status === 'UNAVAILABLE' && (
-                <p className="rounded-xl border border-dashed border-line p-4 text-sm text-muted-foreground">
+                <p className="rounded-card border border-dashed border-line p-4 text-sm text-muted-foreground">
                   {t('screeningUnavailable')}
                 </p>
               )}
@@ -142,7 +142,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                     return (
                       <article
                         key={k}
-                        className={`rounded-xl border p-4 ${item.concern ? 'border-destructive/50 bg-destructive/[0.05]' : 'border-border bg-background/40'}`}
+                        className={`rounded-card border p-4 ${item.concern ? 'border-destructive/50 bg-destructive/[0.05]' : 'border-border bg-background/40'}`}
                       >
                         <h3 className="flex flex-wrap items-center gap-2 text-sm font-medium">
                           {t(`section.${k}`)}
@@ -161,7 +161,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                           </p>
                         )}
                         {item.missingEvidence.length > 0 && (
-                          <p className="mt-2 text-xs text-amber-300">
+                          <p className="mt-2 text-xs text-warn">
                             {t('missing', { items: item.missingEvidence.join('; ') })}
                           </p>
                         )}

@@ -19,7 +19,7 @@ export function Partners({ label, size = 56 }: { label: string; size?: number })
               href={p.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="block rounded-xl bg-[#f2f2f2] p-1.5 grayscale transition duration-200 hover:grayscale-0 focus-visible:grayscale-0 motion-safe:hover:scale-110 motion-safe:focus-visible:scale-110"
+              className="block rounded-card bg-[#f2f2f2] p-1.5 grayscale transition duration-200 hover:grayscale-0 focus-visible:grayscale-0 motion-safe:hover:scale-110 motion-safe:focus-visible:scale-110"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- tiny static logos */}
               <img src={p.logo} width={size} height={size} alt={p.name} loading="lazy" decoding="async" />

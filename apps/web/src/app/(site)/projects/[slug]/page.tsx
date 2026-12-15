@@ -58,7 +58,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
     { key: 'NOT_MET', n: tally(['NOT_MET']) },
     { key: 'HUMAN_VERIFICATION_REQUIRED', n: tally(['HUMAN_VERIFICATION_REQUIRED']) },
   ] as const;
-  const card = 'rounded-2xl border border-border bg-card p-6';
+  const card = 'rounded-card border border-border bg-card p-6';
   const source = (p.links as { source?: string } | null)?.source;
   return (
     <>
@@ -97,7 +97,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                   <Reveal as="li" key={m.id} delay={n * 0.05}>
                     <Link
                       href={`/projects/${p.slug}/showcase`}
-                      className="group block aspect-[16/10] overflow-hidden rounded-xl border border-border bg-paper hover:border-field"
+                      className="group block aspect-[16/10] overflow-hidden rounded-card border border-border bg-paper hover:border-field"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
                       <img
@@ -134,7 +134,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                 <div className="mt-5">
                   <Readiness metCount={p.assessment.metCount} readiness={p.assessment.readiness} />
                 </div>
-                <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
+                <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-4">
                   {counts.map((c) => (
                     <li key={c.key} className="bg-card px-4 py-3">
                       <p className="text-2xl font-medium" data-num>
@@ -204,7 +204,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
 
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           {recognition && (
-            <p role="status" className="rounded-2xl border border-primary/30 bg-primary/10 p-5 text-sm">
+            <p role="status" className="rounded-card border border-primary/30 bg-primary/10 p-5 text-sm">
               {t('recognized')}{' '}
               <a
                 href={recognition.url}
@@ -274,7 +274,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           )}
           <section
             aria-labelledby="help-h"
-            className="rounded-2xl border border-field bg-paper-3 p-6"
+            className="rounded-card border border-field bg-paper-3 p-6"
           >
             <h2 id="help-h" className="font-medium">
               {t('helpTitle')}

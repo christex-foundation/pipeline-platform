@@ -56,7 +56,7 @@ export function Repositories({
           {requested ? t('installRequested') : t('noRepos')}
         </p>
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border text-sm">
+        <ul className="divide-y divide-border rounded-card border border-border text-sm">
           {repos.map((r) => (
             <li key={r.id} className="space-y-4 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -71,7 +71,7 @@ export function Repositories({
                   </a>
                   {r.isPrimary && <span className="ml-2 text-xs text-muted-foreground">{t('primary')}</span>}
                   <span
-                    className={`block text-xs ${r.connectionHealth === 'HEALTHY' ? 'text-muted-foreground' : 'text-amber-300'}`}
+                    className={`block text-xs ${r.connectionHealth === 'HEALTHY' ? 'text-muted-foreground' : 'text-warn'}`}
                   >
                     {r.connectionHealth === 'HEALTHY'
                       ? t('healthy')
@@ -120,9 +120,9 @@ export function Repositories({
                   role="group"
                   aria-labelledby={`unlink-${r.id}`}
                   onKeyDown={(e) => e.key === 'Escape' && cancel(r.id)}
-                  className="space-y-3 rounded-xl border border-amber-300/30 bg-amber-300/[0.05] p-4"
+                  className="space-y-3 rounded-card border border-warn/40 bg-warn/8 p-4"
                 >
-                  <p id={`unlink-${r.id}`} className="flex items-center gap-2 font-medium text-amber-300">
+                  <p id={`unlink-${r.id}`} className="flex items-center gap-2 font-medium text-warn">
                     <TriangleAlert aria-hidden className="size-4 shrink-0" />
                     {t('unlinkWarnTitle', { repo: r.fullName })}
                   </p>

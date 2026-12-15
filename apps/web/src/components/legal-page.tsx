@@ -24,7 +24,7 @@ export function LegalPage({
         {table && (
           <section>
             <h2 className="text-xl font-medium">{table.caption}</h2>
-            <div className="mt-4 overflow-x-auto rounded-2xl border border-border">
+            <div className="mt-4 overflow-x-auto rounded-card border border-border">
               <table className="w-full text-left text-sm">
                 <thead className="bg-card text-muted-foreground">
                   <tr>

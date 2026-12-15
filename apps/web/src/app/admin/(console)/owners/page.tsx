@@ -19,7 +19,7 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
     <AdminPage title={title} lede={tp('ownersLede')}>
       <form
         role="search"
-        className="flex max-w-md items-center gap-2 rounded-xl border border-line bg-card px-3 focus-within:border-primary/60"
+        className="flex max-w-md items-center gap-2 rounded-card border border-line bg-card px-3 focus-within:border-primary/60"
       >
         <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <label htmlFor="owners-q" className="sr-only">

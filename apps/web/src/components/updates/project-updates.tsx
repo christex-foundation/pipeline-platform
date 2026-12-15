@@ -62,7 +62,7 @@ export async function ProjectUpdates({
         )}
       </div>
       {updates.length === 0 ? (
-        <p className="mt-5 rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="mt-5 rounded-card border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
           {t('emptyTeam')}
         </p>
       ) : (

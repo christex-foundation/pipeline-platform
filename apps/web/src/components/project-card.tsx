@@ -93,7 +93,7 @@ export function ProjectCard({
   const total = contributors ? contributors.people.length + contributors.others : 0;
   const cover = p.showcase?.cover;
   return (
-    <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-field hover:bg-paper-3">
+    <article className="group relative flex h-full flex-col rounded-card border border-border bg-card p-6 transition-colors duration-300 hover:border-field hover:bg-paper-3">
       {/* No screenshots yet: Dit stands in, so every card in a grid keeps the same shape. */}
       {!cover && (
         <div
@@ -127,7 +127,7 @@ export function ProjectCard({
       <div className="flex items-start justify-between gap-4">
         <h3 className="text-lg font-medium tracking-tight">
           {/* The whole card is the link target; the heading carries the accessible name. */}
-          <Link href={`/projects/${p.slug}`} className="after:absolute after:inset-0 after:rounded-2xl">
+          <Link href={`/projects/${p.slug}`} className="after:absolute after:inset-0 after:rounded-card">
             {p.name}
           </Link>
         </h3>

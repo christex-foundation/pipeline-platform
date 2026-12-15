@@ -59,7 +59,7 @@ export function JumpMenu({
         ref={dialog}
         aria-label={labels.jump}
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-        className="mx-auto mt-[12vh] w-[min(92vw,32rem)] rounded-2xl border border-line bg-popover p-0 text-foreground shadow-none backdrop:bg-scrim/70"
+        className="mx-auto mt-[12vh] w-[min(92vw,32rem)] rounded-card border border-line bg-popover p-0 text-foreground shadow-none backdrop:bg-scrim/70"
       >
         <div className="flex items-center gap-2.5 border-b border-border px-4">
           <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />

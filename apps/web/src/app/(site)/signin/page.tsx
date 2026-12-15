@@ -61,10 +61,10 @@ export default async function SignIn({
         </ul>
       </div>
 
-      <div className="animate-rise rounded-3xl border border-border bg-card p-7 [animation-delay:100ms] sm:p-9">
+      <div className="animate-rise rounded-card border border-border bg-card p-7 [animation-delay:100ms] sm:p-9">
         {sent ? (
           <div role="status" className="text-center">
-            <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-primary/15 text-signal-text">
+            <span className="mx-auto inline-flex size-14 items-center justify-center rounded-card bg-primary/15 text-signal-text">
               <MailCheck aria-hidden className="size-7" />
             </span>
             <h1 className="mt-6 text-2xl font-medium">{t('sentTitle')}</h1>
@@ -79,7 +79,7 @@ export default async function SignIn({
         ) : (
           <>
             {inv && (
-              <p className="mb-5 rounded-xl border border-primary/25 bg-primary/[0.04] px-3.5 py-2.5 text-sm">
+              <p className="mb-5 rounded-card border border-primary/25 bg-primary/[0.04] px-3.5 py-2.5 text-sm">
                 {t('invited', { name: inv.name, email: inv.email })}
               </p>
             )}
@@ -88,7 +88,7 @@ export default async function SignIn({
             {error && (
               <p
                 role="alert"
-                className="mt-5 rounded-xl border border-destructive/30 bg-destructive/[0.08] px-3.5 py-2.5 text-sm text-destructive"
+                className="mt-5 rounded-card border border-destructive/30 bg-destructive/[0.08] px-3.5 py-2.5 text-sm text-destructive"
               >
                 {t('error')}
               </p>

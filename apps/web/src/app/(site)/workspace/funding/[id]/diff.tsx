@@ -61,7 +61,7 @@ export async function VersionDiff({ prev, next }: { prev: A; next: A }) {
                 l.kind === 'add'
                   ? 'block bg-green-500/15'
                   : l.kind === 'del'
-                    ? 'block bg-red-500/15 line-through'
+                    ? 'block bg-error/15 line-through'
                     : 'block'
               }
             >

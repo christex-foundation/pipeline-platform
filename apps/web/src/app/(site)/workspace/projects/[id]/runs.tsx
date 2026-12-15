@@ -16,7 +16,7 @@ export async function Runs({ runs }: { runs: Run[] }) {
       <h2 id="runs-h" className="text-lg font-semibold">
         {t('runs')}
       </h2>
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div className="overflow-x-auto rounded-card border border-border">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="sr-only">{t('runsCaption')}</caption>
           <thead className="bg-card text-muted-foreground">

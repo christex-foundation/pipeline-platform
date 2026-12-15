@@ -93,7 +93,7 @@ export function AssistantDock({ projectId }: { projectId: string }) {
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.32, ease: EASE }}
             style={{ transformOrigin: 'bottom right' }}
-            className="fixed inset-0 z-50 flex flex-col bg-card sm:inset-auto sm:right-6 sm:bottom-24 sm:h-[min(42rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-2xl sm:border sm:border-border sm:shadow-[0_24px_64px_-12px_rgb(0_0_0/0.8)]"
+            className="fixed inset-0 z-50 flex flex-col bg-card sm:inset-auto sm:right-6 sm:bottom-24 sm:h-[min(42rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-card sm:border sm:border-border sm:"
           >
             <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
@@ -238,8 +238,8 @@ function Thread({
           {messages === null ? (
             <li className="space-y-3" aria-busy>
               <span className="sr-only">{t('loading')}</span>
-              <div className="ml-auto h-9 w-2/3 animate-pulse rounded-2xl bg-muted" />
-              <div className="h-20 w-5/6 animate-pulse rounded-2xl bg-muted/60" />
+              <div className="ml-auto h-9 w-2/3 animate-pulse rounded-card bg-muted" />
+              <div className="h-20 w-5/6 animate-pulse rounded-card bg-muted/60" />
             </li>
           ) : messages.length === 0 ? (
             <li className="flex h-full flex-col justify-end gap-4 pb-1">
@@ -254,7 +254,7 @@ function Thread({
                     <button
                       type="button"
                       onClick={() => void send(t(`suggest.${k}`))}
-                      className="rounded-2xl border border-border px-3.5 py-2 text-left text-sm transition-colors hover:border-line hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none pointer-coarse:py-3"
+                      className="rounded-card border border-border px-3.5 py-2 text-left text-sm transition-colors hover:border-line hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none pointer-coarse:py-3"
                     >
                       {t(`suggest.${k}`)}
                     </button>
@@ -266,7 +266,7 @@ function Thread({
             messages.map((m, i) =>
               m.role === 'USER' ? (
                 <li key={m.id} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-muted px-4 py-2.5 text-sm whitespace-pre-wrap">
+                  <p className="max-w-[85%] rounded-card rounded-br-md bg-muted px-4 py-2.5 text-sm whitespace-pre-wrap">
                     <span className="sr-only">{t('you')}: </span>
                     {m.content.text}
                   </p>
@@ -313,7 +313,7 @@ function Thread({
           void send(text);
         }}
       >
-        <div className="flex items-end gap-2 rounded-2xl border border-line bg-background p-1.5 pl-3.5 transition-colors focus-within:border-primary/60">
+        <div className="flex items-end gap-2 rounded-card border border-line bg-background p-1.5 pl-3.5 transition-colors focus-within:border-primary/60">
           <label htmlFor={`${hint}-q`} className="sr-only">
             {t('ask')}
           </label>
@@ -369,7 +369,7 @@ function Typing() {
   }, []);
   return (
     <div role="status" className="space-y-2">
-      <span className="inline-flex items-center gap-1 rounded-2xl rounded-tl-md bg-muted px-4 py-3">
+      <span className="inline-flex items-center gap-1 rounded-card rounded-tl-md bg-muted px-4 py-3">
         {[0, 1, 2].map((d) => (
           <span
             key={d}
@@ -429,7 +429,7 @@ function AnswerView({ projectId, messageId, a }: { projectId: string; messageId:
           <h3 className="text-xs font-medium text-muted-foreground">{t('proposedTasks')}</h3>
           <ul className="space-y-2">
             {a.proposedTasks.map((p, i) => (
-              <li key={i} className="space-y-2 rounded-xl border border-border bg-background/60 p-3">
+              <li key={i} className="space-y-2 rounded-card border border-border bg-background/60 p-3">
                 <div className="space-y-0.5">
                   <p className="font-medium">{p.title}</p>
                   <p className="text-muted-foreground">{p.description}</p>

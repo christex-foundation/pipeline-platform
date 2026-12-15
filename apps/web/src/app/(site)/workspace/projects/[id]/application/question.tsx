@@ -159,7 +159,7 @@ export function QuestionCard({ projectId, q }: { projectId: string; q: Q }) {
                   l.kind === 'add'
                     ? 'block bg-green-500/15'
                     : l.kind === 'del'
-                      ? 'block bg-red-500/15 line-through'
+                      ? 'block bg-error/15 line-through'
                       : 'block'
                 }
               >

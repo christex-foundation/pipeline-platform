@@ -43,7 +43,7 @@ export default async function DpgPage() {
           <h2 id="why-h" className="text-3xl font-medium sm:text-4xl">
             {t('whyTitle')}
           </h2>
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-12 grid gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
             {WHY.map((k) => (
               <li key={k} className="bg-surface p-7">
                 <h3 className="font-medium">{t(`why.${k}.t`)}</h3>
@@ -83,7 +83,7 @@ export default async function DpgPage() {
         </ol>
       </section>
       <section className={`${shell} pb-24`}>
-        <div className="rounded-3xl border border-border bg-card p-8 sm:p-12">
+        <div className="rounded-card border border-border bg-card p-8 sm:p-12">
           <h2 className="text-2xl font-medium sm:text-3xl">{t('ctaTitle')}</h2>
           <p className="mt-3 max-w-[55ch] text-muted-foreground">{t('ctaBody')}</p>
           <Link href="/workspace/projects/new" className={`${buttonVariants({ size: 'lg' })} mt-7`}>

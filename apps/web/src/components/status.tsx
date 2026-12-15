@@ -11,7 +11,7 @@ const ICONS = {
 } as const;
 const TONE: Record<keyof typeof ICONS, string> = {
   MET: 'text-signal-text',
-  PARTIAL: 'text-amber-300',
+  PARTIAL: 'text-warn',
   NOT_MET: 'text-destructive',
   HUMAN_VERIFICATION_REQUIRED: 'text-ink-2',
   NOT_ASSESSED: 'text-muted-foreground',

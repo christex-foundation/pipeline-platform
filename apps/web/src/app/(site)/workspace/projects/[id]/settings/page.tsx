@@ -58,7 +58,7 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
           </h2>
           <ol className="space-y-2 text-sm">
             {history.reviews.map((r, i) => (
-              <li key={i} className="rounded-xl border border-border bg-card p-4">
+              <li key={i} className="rounded-card border border-border bg-card p-4">
                 <span className="font-medium">{t(`decision.${r.decision}`)}</span>
                 <span className="text-muted-foreground">
                   {' '}

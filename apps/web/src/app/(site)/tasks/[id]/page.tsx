@@ -40,7 +40,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   ]);
   const g = task.guidance;
   const name = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
-  const card = 'rounded-2xl border border-border bg-card p-6';
+  const card = 'rounded-card border border-border bg-card p-6';
   const chip = 'rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground';
   const list = (items: string[], mono = false) => (
     <ul className={`mt-3 space-y-1.5 text-sm ${mono ? 'font-mono text-[13px]' : ''}`}>
