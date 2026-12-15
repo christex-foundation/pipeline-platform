@@ -73,7 +73,36 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
       />
       <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-5 py-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-14">
-          <section id="checks" aria-labelledby="readiness-h" className="scroll-mt-24">
+          {/* What the project is comes first; then how ready it is, how to help, and what's happening. */}
+          {(p.problem || p.intendedUsers) && (
+            <section aria-labelledby="about-h">
+              <h2 id="about-h" className="text-lg">
+                {t('aboutProject')}
+              </h2>
+              <div className="mt-6 grid gap-8 md:grid-cols-2">
+                {p.problem && (
+                  <div>
+                    <h3 className="font-sans text-sm font-semibold text-muted-foreground">{t('problem')}</h3>
+                    <p className="mt-2 max-w-[65ch] whitespace-pre-wrap">{p.problem}</p>
+                  </div>
+                )}
+                {p.intendedUsers && (
+                  <div>
+                    <h3 className="font-sans text-sm font-semibold text-muted-foreground">
+                      {t('intendedUsers')}
+                    </h3>
+                    <p className="mt-2 max-w-[65ch] whitespace-pre-wrap">{p.intendedUsers}</p>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          <section
+            id="checks"
+            aria-labelledby="readiness-h"
+            className={`scroll-mt-24 ${p.problem || p.intendedUsers ? section : ''}`}
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
               <h2 id="readiness-h" className="text-lg">
                 {t('checksTitle')}
@@ -183,34 +212,13 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
             </Reveal>
           )}
 
-          {/* The team's own updates rank below GitHub activity (PRD v2). Renders nothing while there are none. */}
-          <ProjectUpdates slug={p.slug} className={section} />
-
-          {(p.problem || p.intendedUsers) && (
-            <Reveal as="section" className={section}>
-              <h2 className="text-lg">{t('aboutProject')}</h2>
-              <div className="mt-6 grid gap-8 md:grid-cols-2">
-                {p.problem && (
-                  <div>
-                    <h3 className="font-sans text-sm font-semibold text-muted-foreground">{t('problem')}</h3>
-                    <p className="mt-2 max-w-[65ch] whitespace-pre-wrap">{p.problem}</p>
-                  </div>
-                )}
-                {p.intendedUsers && (
-                  <div>
-                    <h3 className="font-sans text-sm font-semibold text-muted-foreground">
-                      {t('intendedUsers')}
-                    </h3>
-                    <p className="mt-2 max-w-[65ch] whitespace-pre-wrap">{p.intendedUsers}</p>
-                  </div>
-                )}
-              </div>
-            </Reveal>
-          )}
-
+          {/* Its work on Raydr, in the same three boxes as the GitHub activity above. */}
           <Reveal className={section}>
             <ActivityFeed feed={await getContainer().services.activity.publicFeed(p.slug)} />
           </Reveal>
+
+          {/* The team's own updates rank below GitHub activity (PRD v2). Renders nothing while there are none. */}
+          <ProjectUpdates slug={p.slug} className={section} />
 
           <Reveal className={section}>
             <Discussion slug={p.slug} />

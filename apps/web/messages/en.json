@@ -1609,7 +1609,22 @@
       "github_pr_merged": "Pull request merged",
       "github_publish_blocked": "Could not publish to GitHub",
       "github_publish_requested": "Sent to GitHub to publish"
-    }
+    },
+    "box": {
+      "tasks": "Accepted tasks",
+      "noTasks": "No accepted tasks yet.",
+      "checks": "Check runs",
+      "noChecks": "Not checked yet.",
+      "contributions": "Verified contributions",
+      "noContributions": "No verified contributions yet."
+    },
+    "row": {
+      "task": "Accepted {when}",
+      "checkTitle": "{text} ready",
+      "check": "Checked {when}",
+      "contribution": "By {who}, verified {when}"
+    },
+    "onRaydr": "Activity on Raydr"
   },
   "Jobs": {
     "title": "Job monitor",
