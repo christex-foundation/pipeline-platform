@@ -85,10 +85,11 @@ export function Walkthrough({
                 className="mt-6 block w-full cursor-zoom-in overflow-hidden rounded-card border border-border lg:hidden"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized; no optimizer needed */}
+                {/* This button only shows below lg: the phone-sized capture, readable at this width. */}
                 <img
-                  src={src(s.key)}
-                  width={1440}
-                  height={900}
+                  src={`/tour/m/${s.key}.jpg`}
+                  width={780}
+                  height={1280}
                   alt=""
                   loading="lazy"
                   className="h-auto w-full"

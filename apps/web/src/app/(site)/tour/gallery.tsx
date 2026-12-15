@@ -87,7 +87,16 @@ export function Gallery({
               aria-label={`${labels.open}: ${shot.title}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized; no optimizer needed */}
-              <img src={src(shot.key)} width={1440} height={900} alt="" className="h-auto w-full" />
+              {/* Phones get the phone-sized capture; the desktop one would be unreadable at that width. */}
+              <picture>
+                <source
+                  media="(max-width: 1023px)"
+                  srcSet={`/tour/m/${shot.key}.jpg`}
+                  width={780}
+                  height={1280}
+                />
+                <img src={src(shot.key)} width={1440} height={900} alt="" className="h-auto w-full" />
+              </picture>
               <span className="absolute right-4 bottom-4 inline-flex size-9 items-center justify-center rounded-lg bg-scrim/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Maximize2 aria-hidden className="size-4" />
               </span>
