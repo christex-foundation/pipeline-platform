@@ -43,12 +43,7 @@ services:
   migrate:
     profiles: [app]
     build: { context: ., dockerfile: apps/worker/Dockerfile }
-    command:
-      [
-        'sh',
-        '-c',
-        'pnpm db:migrate && pnpm --filter @pipeline/agents exec tsx src/migrate.ts && pnpm db:seed',
-      ]
+    command: ['pnpm', 'db:deploy']
     environment:
       MIGRATE_DATABASE_URL: postgresql://pipeline_migrator:migrator@postgres:5432/pipeline
     depends_on:
