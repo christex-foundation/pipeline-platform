@@ -54,7 +54,7 @@ export default async function Home() {
 
   const base = siteUrl().origin;
   return (
-    <main>
+    <main className="sections">
       <JsonLd
         data={{
           '@type': 'WebSite',
@@ -237,7 +237,7 @@ export default async function Home() {
           </div>
           <Link
             href="/tour"
-            className={`${buttonVariants({ variant: 'outline', size: 'lg' })} justify-self-start lg:col-span-4 lg:justify-self-end`}
+            className={`${buttonVariants({ variant: 'outline', size: 'xl' })} justify-self-start lg:col-span-4 lg:justify-self-end`}
           >
             {t('tourCta')}
           </Link>

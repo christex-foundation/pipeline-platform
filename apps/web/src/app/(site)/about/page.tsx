@@ -26,7 +26,7 @@ export default async function AboutPage() {
   const t = await getTranslations('AboutPage');
   const row = `${shell} grid gap-8 py-16 sm:py-24 lg:grid-cols-[1fr_2fr] lg:gap-16`;
   return (
-    <main>
+    <main className="sections">
       <PageHeader title={t('title')} lede={t('lede')} pip={{ seed: 12, mood: 'happy' }} />
 
       <section aria-labelledby="why-h" className={row}>

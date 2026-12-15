@@ -138,7 +138,7 @@ export function ProjectCard({
       </div>
       {(p.category || pulse?.accepted) && (
         <p className="mt-1 text-xs text-muted-foreground">
-          {[p.category && t(`categories.${p.category}`), pulse?.accepted].filter(Boolean).join(' · ')}
+          {[p.category && t(`categories.${p.category}`), pulse?.accepted].filter(Boolean).join(', ')}
         </p>
       )}
       {p.summary && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.summary}</p>}

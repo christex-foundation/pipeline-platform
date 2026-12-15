@@ -2,6 +2,12 @@
  * paper: oklch(94.4% 0.017 85) cotton / oklch(26.2% 0.079 271) indigo at night · accent: oklch(79.1% 0.167 69) marigold · display: Martian Mono · body: Hanken Grotesk · hero: Stage (/) · nav: edge-aligned, wordmark and one action · footer: mast · signature: the Morse readiness signal, one marigold dot per check passed
  * axes: light/mono/warm · posture: restrained · modes: light+dark · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, an accelerator page can drift into a generic dev-tool pitch; every section is built on Raydr's own objects (the nine checks, the five steps, real projects) */
+/* waive 26b: :active lives in the Tailwind classes (buttons scale to 0.98, links underline), not in this file
+ * waive 41: the action ink is --color-signal-ink (shadcn owns --color-accent), applied as primary-foreground
+ * waive 80: the Morse pattern in a [data-slot] is the stand-in until the owner's photograph lands (docs/brand/image-prompts.md)
+ * waive 44c, 77, 85: sign-in, explore and about are working pages, not landings; they open on their task, not a poster
+ * waive 63: middle dots stay in the dense data rows of the workspace and admin (dates, states, amounts); public pages have none
+ * waive 76: demo project images come from local object storage, not running in this dev session */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';

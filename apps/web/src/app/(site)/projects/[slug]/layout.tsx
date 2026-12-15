@@ -55,7 +55,7 @@ export default async function ProjectLayout({
               </p>
               <h1 className="mt-4 text-4xl font-medium tracking-[-0.03em] sm:text-6xl">{p.name}</h1>
               {p.summary && <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">{p.summary}</p>}
-              <p className="mt-4 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+              <p className="mt-4 flex flex-wrap gap-y-1 text-sm text-muted-foreground">
                 {[
                   owner &&
                     t.rich('by', {
@@ -76,12 +76,7 @@ export default async function ProjectLayout({
                 ]
                   .filter(Boolean)
                   .map((x, i) => (
-                    <span key={i}>
-                      {i > 0 && (
-                        <span aria-hidden className="mr-2">
-                          ·
-                        </span>
-                      )}
+                    <span key={i} className={i > 0 ? 'ml-3 border-l border-rule pl-3' : ''}>
                       {x}
                     </span>
                   ))}
@@ -133,7 +128,7 @@ export default async function ProjectLayout({
                 {
                   href: `/projects/${slug}/showcase`,
                   label: showcase.media.length
-                    ? `${t('showcaseTab')} · ${showcase.media.length}`
+                    ? `${t('showcaseTab')} (${showcase.media.length})`
                     : t('showcaseTab'),
                 },
               ]}

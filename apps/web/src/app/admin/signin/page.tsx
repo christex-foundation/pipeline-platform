@@ -135,7 +135,7 @@ export default async function AdminSignIn({
   return (
     <div id="main" className="flex min-h-dvh flex-col bg-surface">
       <header className="flex h-16 items-center gap-2.5 px-6 sm:px-10">
-        <Wordmark className="h-3.5 w-auto text-signal-text" />
+        <Wordmark className="h-3.5 w-auto text-foreground" />
         <span className="text-sm text-muted-foreground">{tc('console')}</span>
       </header>
       <main className="flex flex-1 items-center justify-center px-5 py-10">

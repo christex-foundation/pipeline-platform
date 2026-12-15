@@ -45,7 +45,7 @@ export default async function SignIn({
   return (
     <main className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_28rem] lg:gap-20">
       <div className="animate-rise hidden lg:block">
-        <Wordmark className="h-4 w-auto text-signal-text" />
+        <Wordmark className="h-4 w-auto text-foreground" />
         {/* One h1 per state: on large screens the form's own title is hidden, and the sent state titles itself. */}
         <Title className="mt-10 text-5xl leading-[1.05] font-medium tracking-[-0.03em]">{t('title')}</Title>
         <p className="mt-5 max-w-[44ch] text-lg text-muted-foreground">{t('lede')}</p>

@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 export type SideItem = { href: string; label: string; icon?: ReactNode; exact?: boolean };
 
-/** Workspace sidebar: the highlight slides between items as you navigate. */
+/** Workspace sidebar: the highlight, with its marigold edge, slides between items as you navigate. */
 export function SideNav({ groups }: { groups: { title?: string; items: SideItem[] }[] }) {
   const path = usePathname();
   const root = useRef<HTMLDivElement>(null);
@@ -28,7 +28,8 @@ export function SideNav({ groups }: { groups: { title?: string; items: SideItem[
     <div ref={root} className="relative">
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 rounded-lg bg-primary/10 ring-1 ring-primary/25 transition-[transform,height,opacity] duration-500 ease-(--ease-out-expo)"
+        // Slides with transform only; its height is set, never animated.
+        className="pointer-events-none absolute inset-x-0 top-0 rounded-control border-l-2 border-signal bg-secondary transition-[transform,opacity] duration-(--dur-long) ease-out"
         style={{ height: box?.h ?? 0, transform: `translateY(${box?.y ?? 0}px)`, opacity: box ? 1 : 0 }}
       />
       {groups.map((g, gi) => (
@@ -40,7 +41,7 @@ export function SideNav({ groups }: { groups: { title?: string; items: SideItem[
                 <Link
                   href={i.href}
                   aria-current={active(i) ? 'page' : undefined}
-                  className="relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground pointer-coarse:py-3 transition-colors hover:text-foreground aria-[current=page]:text-signal-text [&_svg]:size-4 [&_svg]:shrink-0"
+                  className="relative flex items-center gap-2.5 rounded-control px-3 py-2 text-sm text-muted-foreground pointer-coarse:py-3 transition-colors duration-(--dur-micro) hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
                 >
                   {i.icon}
                   <span className="truncate">{i.label}</span>
