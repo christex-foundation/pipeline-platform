@@ -48,7 +48,7 @@ export function buildAuthConfig(): NextAuthConfig {
         if (allowed && !allowed.includes(host)) throw new Error(`sign-in link for unknown host ${host}`);
         await c.email.send({
           to: identifier,
-          subject: `Sign in to Pipeline`,
+          subject: `Sign in to Raydr`,
           ...signInEmail(url, identifier),
         });
       },

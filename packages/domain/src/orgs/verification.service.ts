@@ -119,7 +119,7 @@ export function createOrgVerificationService({
       const sent = await email
         .send({
           to: input.officialEmail,
-          subject: `Confirm ${orgName}'s address on Pipeline`,
+          subject: `Confirm ${orgName}'s address on Raydr`,
           ...orgAddressEmail(appUrl, orgName, token),
         })
         .then(() => true)

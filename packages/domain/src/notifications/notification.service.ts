@@ -1,7 +1,7 @@
 import type { UnitOfWork } from '@pipeline/db';
 import type { Clock } from '../ports/clock';
 import type { EmailProvider } from '../ports/email';
-import { renderEmail, type PipMood } from './email-layout';
+import { renderEmail, type DitMood } from './email-layout';
 import type { Signer } from '../ports/security';
 import type { Actor } from '../shared/actor';
 import { UnauthenticatedError, ValidationError } from '../shared/errors';
@@ -66,18 +66,18 @@ export type Notice = {
   key: string;
 };
 
-const OWNER = 'You’re getting this because you own or maintain this project on Pipeline.';
+const OWNER = 'You’re getting this because you own or maintain this project on Raydr.';
 const SECURITY = 'We always send security notices, so you hear about every change to your account.';
 const MODERATION = 'We always send moderation notices, so you can respond to them.';
-/** Per type: the button, why it arrived, and Pip's mood (happy only for good news). */
+/** Per type: the button, why it arrived, and Dit's mood (happy only for good news). */
 const EMAIL_COPY: Record<
   NotificationType,
-  { action: string; reason: string; mood?: (title: string) => PipMood }
+  { action: string; reason: string; mood?: (title: string) => DitMood }
 > = {
   'project.decision': {
     action: 'Open your project',
     reason: OWNER,
-    mood: (t) => (t.endsWith('accepted into Pipeline') ? 'happy' : 'idle'),
+    mood: (t) => (t.endsWith('accepted into Raydr') ? 'happy' : 'idle'),
   },
   'assessment.completed': { action: 'See the assessment', reason: OWNER },
   'assessment.readiness_changed': { action: 'See what changed', reason: OWNER },
@@ -95,7 +95,7 @@ const EMAIL_COPY: Record<
   },
   'org.verification': {
     action: 'Open the organization',
-    reason: 'You’re getting this because you administer this organization on Pipeline.',
+    reason: 'You’re getting this because you administer this organization on Raydr.',
     mood: (t) => (t.endsWith('is now verified') ? 'happy' : 'idle'),
   },
   'funding.update': {
@@ -104,7 +104,7 @@ const EMAIL_COPY: Record<
   },
   'profile.share': {
     action: 'Set up your profile',
-    reason: 'You’re getting this once, because a project you own was just accepted into Pipeline.',
+    reason: 'You’re getting this once, because a project you own was just accepted into Raydr.',
     mood: () => 'happy',
   },
   'moderation.action': { action: 'See the details', reason: MODERATION },
@@ -137,7 +137,7 @@ export function renderNotificationEmail(
   appUrl: string,
   unsubscribeUrl?: string,
 ) {
-  const copy = EMAIL_COPY[n.type as NotificationType] ?? { action: 'Open Pipeline', reason: SECURITY };
+  const copy = EMAIL_COPY[n.type as NotificationType] ?? { action: 'Open Raydr', reason: SECURITY };
   const body = splitBody(n.body ?? '');
   return renderEmail(
     {
@@ -230,8 +230,8 @@ export function createNotificationService({
     switch (event) {
       case PROJECT_APPROVED:
         return {
-          title: `${name} was accepted into Pipeline`,
-          body: `We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Pipeline isn’t DPG recognition or certification.`,
+          title: `${name} was accepted into Raydr`,
+          body: `We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Raydr isn’t DPG recognition or certification.`,
         };
       case PROJECT_CHANGES_REQUESTED:
         return {
@@ -239,7 +239,7 @@ export function createNotificationService({
           body: `A reviewer asked for changes: ${p.rationale ?? ''}`,
         };
       case PROJECT_REJECTED:
-        return { title: `${name} wasn’t accepted into Pipeline`, body: `Reason: ${p.rationale ?? ''}` };
+        return { title: `${name} wasn’t accepted into Raydr`, body: `Reason: ${p.rationale ?? ''}` };
       case PROJECT_MODERATED:
         return {
           title:
@@ -286,10 +286,10 @@ export function createNotificationService({
       const nudge = await notify({
         type: 'profile.share',
         userIds: [project.ownerUserId],
-        title: `Share ${project.name} from your Pipeline profile`,
+        title: `Share ${project.name} from your Raydr profile`,
         body: profile
-          ? 'Your public profile doesn’t list your projects yet. Tick “Projects I own”, then share one link that shows everything you run on Pipeline.'
-          : 'Set up a public profile to get one link that shows the projects you run on Pipeline. You choose what it shows, and your email never appears.',
+          ? 'Your public profile doesn’t list your projects yet. Tick “Projects I own”, then share one link that shows everything you run on Raydr.'
+          : 'Set up a public profile to get one link that shows the projects you run on Raydr. You choose what it shows, and your email never appears.',
         link: '/workspace/profile',
         key: `profile.share:${project.ownerUserId}:${projectId}`,
       });
@@ -372,8 +372,8 @@ export function createNotificationService({
           });
         case SECURITY_EVENT: {
           const titles: Record<string, string> = {
-            sign_in: 'New sign-in to your Pipeline account',
-            session_revoked: 'One of your Pipeline sessions was signed out',
+            sign_in: 'New sign-in to your Raydr account',
+            session_revoked: 'One of your Raydr sessions was signed out',
             role_changed: `Your role changed${p.scope ? ` in ${p.scope}` : ''}`,
           };
           return notify({
@@ -532,7 +532,7 @@ export function createNotificationService({
           continue;
         const key = `digest:${frequency}:${uid}:${Math.floor(now.getTime() / windowMs)}`;
         if ((await uow.read.notifications.findDelivery(key))?.status === 'SENT') continue;
-        const subject = `${mine.length} update${mine.length === 1 ? '' : 's'} on Pipeline`;
+        const subject = `${mine.length} update${mine.length === 1 ? '' : 's'} on Raydr`;
         const { html, text } = renderEmail(
           {
             preheader: mine[0]!.title,
