@@ -15,6 +15,11 @@ export const dynamic = 'force-dynamic';
 /** Settings live in the workspace sidebar. On the admin host there is no workspace, so the page stands alone. */
 export default async function AccountLayout({ children }: { children: ReactNode }) {
   const admin = hostsFromEnv().admin;
-  if (admin && (await headers()).get('host')?.toLowerCase() === admin) return children;
+  if (admin && (await headers()).get('host')?.toLowerCase() === admin)
+    return (
+      <div id="main" className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8">
+        {children}
+      </div>
+    );
   return <WorkspaceShell from="/account">{children}</WorkspaceShell>;
 }
