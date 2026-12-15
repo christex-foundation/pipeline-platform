@@ -42,7 +42,7 @@ export async function SiteFooter() {
     // edge to edge.
     <footer className="night mt-24 border-t border-border [#main:has(>main>[data-flush]:last-child)+&]:mt-0">
       <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-8">
-        <Wordmark className="h-8 w-auto text-foreground sm:h-11" />
+        <Wordmark animated className="h-8 w-auto text-foreground sm:h-11" />
         <p className="mt-5 max-w-[40ch] text-ink-2">{t('blurb')}</p>
       </div>
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:grid-cols-3">
