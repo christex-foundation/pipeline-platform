@@ -63,3 +63,23 @@ describe('admin subdomain routing', () => {
     expect(routeForHost(plain, 'evil.example', '/')).toEqual({ kind: 'deny', status: 421 });
   });
 });
+
+describe('Vercel preview deployments', () => {
+  const env = {
+    APP_URL: 'https://pipeline.example',
+    VERCEL_URL: 'pipeline-abc123.vercel.app',
+    VERCEL_BRANCH_URL: 'pipeline-git-branch.vercel.app',
+  };
+
+  it('a preview answers on the hosts Vercel gave it, and still refuses any other', () => {
+    const preview = hostsFromEnv({ ...env, VERCEL_ENV: 'preview' });
+    expect(routeForHost(preview, 'pipeline-abc123.vercel.app', '/')).toEqual({ kind: 'next' });
+    expect(routeForHost(preview, 'pipeline-git-branch.vercel.app', '/')).toEqual({ kind: 'next' });
+    expect(routeForHost(preview, 'evil.example', '/')).toEqual({ kind: 'deny', status: 421 });
+  });
+
+  it('production does not widen its hosts from the Vercel variables', () => {
+    const prod = hostsFromEnv({ ...env, VERCEL_ENV: 'production' });
+    expect(routeForHost(prod, 'pipeline-abc123.vercel.app', '/')).toEqual({ kind: 'deny', status: 421 });
+  });
+});

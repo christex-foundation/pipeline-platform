@@ -4,7 +4,11 @@
  * (session cookies are host-only), so a main-site session never reaches admin pages.
  */
 /** `authUrl`: AUTH_URL is set, so Auth.js pins every link to it and the Host header can't redirect sign-in links. */
-/** `extra`: EXTRA_HOSTS, more hosts for the main site (e.g. a dev tunnel), comma-separated. */
+/**
+ * `extra`: EXTRA_HOSTS, more hosts for the main site (e.g. a dev tunnel), comma-separated. On a Vercel preview
+ * deployment (VERCEL_ENV=preview) it also takes the hosts Vercel assigns to that deployment, VERCEL_URL and
+ * VERCEL_BRANCH_URL: they are set by the platform, not by a request, so they can't be used to redirect sign-in links.
+ */
 export type Hosts = { app: URL | null; admin: string | null; authUrl: boolean; extra: string[] };
 
 export function hostsFromEnv(env: Record<string, string | undefined> = process.env): Hosts {
@@ -13,8 +17,10 @@ export function hostsFromEnv(env: Record<string, string | undefined> = process.e
     app: raw ? new URL(raw) : null,
     admin: env.ADMIN_HOST?.trim().toLowerCase() || null,
     authUrl: !!env.AUTH_URL,
-    extra: (env.EXTRA_HOSTS ?? '')
-      .split(',')
+    extra: [
+      ...(env.EXTRA_HOSTS ?? '').split(','),
+      ...(env.VERCEL_ENV === 'preview' ? [env.VERCEL_URL ?? '', env.VERCEL_BRANCH_URL ?? ''] : []),
+    ]
       .map((h) => h.trim().toLowerCase())
       .filter(Boolean),
   };
