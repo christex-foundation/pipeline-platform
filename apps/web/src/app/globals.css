@@ -169,8 +169,10 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* shadcn's names point at the N7 tokens (tokens.css), so every component follows light and dark. */
-:root {
+/* shadcn's names point at the N7 tokens (tokens.css), so every component follows light and dark.
+   Re-declared on .night so a band's own tokens flow into the components inside it. */
+:root,
+.night {
   --background: var(--color-paper);
   --foreground: var(--color-ink);
   --surface: var(--color-paper-2); /* sidebars, sunken areas */
@@ -206,6 +208,11 @@
   --sidebar-border: var(--color-rule);
   --sidebar-ring: var(--color-focus);
   color-scheme: light dark;
+}
+.night {
+  color-scheme: dark;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 @layer base {

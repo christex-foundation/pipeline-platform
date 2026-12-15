@@ -31,7 +31,7 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
           <Link
             href={i.href}
             aria-current={isActive(path, i) ? 'page' : undefined}
-            className="block rounded-md px-3 py-2 text-sm pointer-coarse:py-3 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+            className="block rounded-control px-3 py-2 text-sm pointer-coarse:py-3 whitespace-nowrap text-muted-foreground transition-colors duration-(--dur-micro) hover:text-foreground aria-[current=page]:text-foreground"
           >
             {i.label}
           </Link>
@@ -39,11 +39,11 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
       ))}
       <li
         aria-hidden
-        className="pointer-events-none absolute left-0 h-0.5 rounded-full bg-primary transition-[transform,width,opacity] duration-500 ease-(--ease-out-expo)"
+        className="pointer-events-none absolute left-0 h-0.5 w-px origin-left bg-primary transition-[transform,opacity] duration-(--dur-long) ease-out"
+        // A 1px bar scaled to the link's width: only transform moves, never width.
         style={{
           bottom: 0,
-          width: bar?.w ?? 0,
-          transform: `translateX(${bar?.x ?? 0}px)`,
+          transform: `translateX(${bar?.x ?? 0}px) scaleX(${bar?.w ?? 0})`,
           opacity: bar ? 1 : 0,
         }}
       />

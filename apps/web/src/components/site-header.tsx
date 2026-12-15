@@ -33,7 +33,7 @@ export async function SiteHeader() {
         href="/inbox"
         aria-label={inboxLabel}
         title={t('inbox')}
-        className="relative mr-2 flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="relative mr-2 flex size-11 items-center justify-center rounded-control text-muted-foreground transition-colors duration-(--dur-micro) hover:bg-accent hover:text-foreground"
       >
         <Inbox aria-hidden className="size-5" />
         {unread > 0 && (
@@ -54,7 +54,7 @@ export async function SiteHeader() {
       <Link
         href="/signin"
         prefetch={false}
-        className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex min-h-11 items-center rounded-control px-3 text-sm text-muted-foreground transition-colors duration-(--dur-micro) hover:text-foreground"
       >
         {t('signIn')}
       </Link>
@@ -64,10 +64,10 @@ export async function SiteHeader() {
     </>
   );
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-scrim/85 backdrop-blur-md">
-      <nav aria-label={t('main')} className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
-        <Link href="/" className="shrink-0 text-signal-text transition-opacity hover:opacity-80">
-          <Wordmark className="h-[15px] w-auto" />
+    <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
+      <nav aria-label={t('main')} className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 sm:px-8">
+        <Link href="/" className="shrink-0 text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75">
+          <Wordmark className="h-4 w-auto" />
         </Link>
         <div className="hidden md:block">
           <NavLinks items={main} />
@@ -76,7 +76,7 @@ export async function SiteHeader() {
         {/* Small screens: a disclosure that still opens without JavaScript. */}
         <MenuDisclosure
           className="group relative ml-auto md:hidden"
-          summaryClassName="relative flex size-11 items-center justify-center rounded-md border border-border group-open:border-ink-3"
+          summaryClassName="relative flex size-11 items-center justify-center rounded-control border border-field group-open:border-ink-3"
           summary={
             <>
               <Menu aria-hidden className="size-5 group-open:hidden" />
@@ -88,9 +88,9 @@ export async function SiteHeader() {
             </>
           }
         >
-          <div className="absolute right-0 mt-2 flex max-h-[calc(100dvh-5rem)] w-[min(16rem,calc(100vw-2.5rem))] flex-col gap-1 overflow-y-auto rounded-xl border border-border bg-popover p-2 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.6)]">
+          <div className="absolute right-0 mt-2 flex max-h-[calc(100dvh-5rem)] w-[min(16rem,calc(100vw-2.5rem))] flex-col gap-1 overflow-y-auto rounded-card border border-field bg-popover p-2">
             {main.map((i) => (
-              <Link key={i.href} href={i.href} className="rounded-md px-3 py-2 text-sm hover:bg-accent">
+              <Link key={i.href} href={i.href} className="flex min-h-11 items-center rounded-control px-3 text-sm hover:bg-accent">
                 {i.label}
               </Link>
             ))}
@@ -100,7 +100,7 @@ export async function SiteHeader() {
                 <Link
                   href="/inbox"
                   aria-label={inboxLabel}
-                  className="flex items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-accent"
+                  className="flex min-h-11 items-center justify-between rounded-control px-3 text-sm hover:bg-accent"
                 >
                   {t('inbox')}
                   {unread > 0 && (

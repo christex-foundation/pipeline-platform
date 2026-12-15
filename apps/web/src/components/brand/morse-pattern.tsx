@@ -69,6 +69,7 @@ export function MorsePattern({
   dit = true,
   density = 0.55,
   className = '',
+  cover = false,
 }: {
   cols?: number;
   rows?: number;
@@ -78,6 +79,8 @@ export function MorsePattern({
   dit?: boolean;
   density?: number;
   className?: string;
+  /** Fill the box like a photograph, cropping the edges, instead of fitting inside it. */
+  cover?: boolean;
 }) {
   const W = cols * U;
   const H = rows * U;
@@ -86,7 +89,10 @@ export function MorsePattern({
   const marks = morseMarks(cols, rows, seed, density, dit ? { ...spot, r: size * 0.62 } : undefined);
   const dye = `morse-dye-${seed}`;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={`text-foreground ${className}`} aria-hidden="true" focusable="false">
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio={cover ? 'xMidYMid slice' : undefined}
+      className={`text-foreground ${className}`} aria-hidden="true" focusable="false">
       <defs>
         {/* Displaced a little by noise, so the marks look dyed into cloth rather than drawn. */}
         <filter id={dye} x="-5%" y="-5%" width="110%" height="110%">
