@@ -9,7 +9,9 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
+import { buttonVariants } from '@/components/ui/button';
 import { RequestTask } from '../request';
+import { TaskSize } from '../task-size';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,22 +42,21 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   ]);
   const g = task.guidance;
   const name = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
-  const card = 'rounded-card border border-border bg-card p-6';
-  const chip = 'rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground';
+  const chip = 'rounded-control bg-secondary px-1.5 py-0.5 text-xs text-ink-2';
   const list = (items: string[], mono = false) => (
-    <ul className={`mt-3 space-y-1.5 text-sm ${mono ? 'font-mono text-[13px]' : ''}`}>
+    <ul className={`mt-4 space-y-2.5 first:mt-0 ${mono ? 'font-mono text-[13px]' : 'text-[15px]'}`}>
       {items.map((x) => (
-        <li key={x} className="flex gap-2">
-          <span aria-hidden className="text-muted-foreground">
-            –
-          </span>
+        <li key={x} className="flex gap-3">
+          <span aria-hidden className="mt-2.5 h-px w-3 shrink-0 bg-signal" />
           <span className="min-w-0 break-words">{x}</span>
         </li>
       ))}
     </ul>
   );
+  const section = 'grid gap-x-8 gap-y-3 py-8 sm:grid-cols-[11rem_minmax(0,1fr)]';
+  const fact = 'grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-3 text-sm';
   return (
-    <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+    <main className="mx-auto max-w-7xl px-5 pt-10 pb-[var(--section-gap)] sm:px-8 sm:pt-14">
       <nav aria-label={td('breadcrumb')} className="text-sm text-muted-foreground">
         <Link href="/tasks" className="hover:text-foreground">
           {t('title')}
@@ -66,164 +67,215 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         </Link>
       </nav>
 
-      <header className="mt-8 max-w-[70ch]">
-        <ul className="flex flex-wrap gap-1.5">
-          {task.indicators.map((i) => (
-            <li
-              key={i.ruleId}
-              className="rounded-md border border-primary/30 px-2 py-0.5 text-xs text-signal-text"
-            >
-              {t('indicator', { n: i.indicator })} · {name(i.indicator)}
-            </li>
-          ))}
-          <li className={chip}>{td(`priority.${task.priority}`)}</li>
-          {task.complexity && <li className={chip}>{t('size', { n: task.complexity })}</li>}
-        </ul>
-        <h1 className="mt-4 text-3xl font-medium tracking-[-0.02em] sm:text-5xl">{task.title}</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          {td('posted', { date: format.dateTime(task.createdAt, { dateStyle: 'medium' }) })}
-        </p>
-      </header>
-
-      <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
-        <div className="space-y-6">
+      <div className="mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-12">
+        {/* What to do, first. */}
+        <header className="animate-rise lg:col-span-8">
+          <h1 className="max-w-[24ch] text-3xl leading-[1.1] sm:text-[length:var(--text-display-s)]">
+            {task.title}
+          </h1>
           {task.description && (
-            <section className={card}>
-              <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{task.description}</p>
-              {g.aiWritten && (
-                <p className="mt-4 flex items-start gap-1.5 text-xs text-muted-foreground">
-                  <Sparkles aria-hidden className="mt-px size-3.5 shrink-0 text-ink-2" />
-                  {td('aiNote')}
-                </p>
-              )}
-            </section>
+            <p className="lead mt-6 max-w-[60ch] whitespace-pre-wrap text-ink-2">{task.description}</p>
           )}
-          {g.why && (
-            <section className={card} aria-labelledby="why-h">
-              <h2 id="why-h" className="font-medium">
-                {td('why')}
+          {g.aiWritten && (
+            <p className="mt-4 flex max-w-[60ch] items-start gap-1.5 text-xs text-muted-foreground">
+              <Sparkles aria-hidden className="mt-px size-3.5 shrink-0 text-ink-2" />
+              {td('aiNote')}
+            </p>
+          )}
+        </header>
+
+        {/* The one action, with the facts a contributor weighs before asking. */}
+        <aside className="lg:col-span-4 lg:row-span-2">
+          <div className="rounded-card border border-border bg-card p-6 lg:sticky lg:top-24">
+            <section aria-labelledby="help-h">
+              <h2 id="help-h" className="text-lg">
+                {td('help')}
               </h2>
-              <p className="mt-2 text-sm whitespace-pre-wrap text-muted-foreground">{g.why}</p>
-              {g.requirementRef &&
-                (/^https:\/\//.test(g.requirementRef) ? (
-                  <a
-                    href={g.requirementRef}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    {td('referenceLink')}
-                    <ArrowUpRight aria-hidden className="size-3.5" />
-                  </a>
+              <div className="mt-4">
+                {!task.open ? (
+                  <p className="text-sm text-muted-foreground">{td('notOpen')}</p>
+                ) : actor.kind === 'user' ? (
+                  <RequestTask taskId={task.id} />
                 ) : (
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {td('reference', { ref: g.requirementRef })}
-                  </p>
-                ))}
-            </section>
-          )}
-          {(g.proposedChange || g.affectedFiles.length > 0) && (
-            <section className={card} aria-labelledby="change-h">
-              <h2 id="change-h" className="font-medium">
-                {td('change')}
-              </h2>
-              {g.proposedChange && (
-                <p className="mt-2 text-sm whitespace-pre-wrap text-muted-foreground">{g.proposedChange}</p>
-              )}
-              {g.affectedFiles.length > 0 && (
-                <>
-                  <h3 className={`text-sm font-medium ${g.proposedChange ? 'mt-5' : 'mt-3'}`}>
-                    {td('files')}
-                  </h3>
-                  {list(g.affectedFiles, true)}
-                </>
-              )}
-            </section>
-          )}
-          {(g.acceptanceCriteria.length > 0 || g.evidenceNeeded.length > 0) && (
-            <section className={card} aria-labelledby="done-h">
-              <h2 id="done-h" className="font-medium">
-                {td('done')}
-              </h2>
-              {g.acceptanceCriteria.length > 0 && list(g.acceptanceCriteria)}
-              {g.evidenceNeeded.length > 0 && (
-                <>
-                  <h3 className="mt-5 text-sm font-medium">{td('evidence')}</h3>
-                  {list(g.evidenceNeeded)}
-                </>
-              )}
-            </section>
-          )}
-        </div>
-
-        <aside className="space-y-4 lg:sticky lg:top-24">
-          <section className={card} aria-labelledby="help-h">
-            <h2 id="help-h" className="font-medium">
-              {td('help')}
-            </h2>
-            <div className="mt-3">
-              {!task.open ? (
-                <p className="text-sm text-muted-foreground">{td('notOpen')}</p>
-              ) : actor.kind === 'user' ? (
-                <RequestTask taskId={task.id} />
-              ) : (
-                <Link
-                  href={`/signin?callbackUrl=/tasks/${task.id}`}
-                  className="text-sm font-medium text-signal-text hover:underline"
-                >
-                  {t('signInToHelp')}
-                </Link>
-              )}
-            </div>
-            {task.skills.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={td('skills')}>
-                {task.skills.map((s) => (
-                  <li key={s} className={chip}>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className={card} aria-labelledby="gh-h">
-            <h2 id="gh-h" className="font-medium">
-              {td('github')}
-            </h2>
-            {task.github?.issue || task.github?.pulls.length ? (
-              <ul className="mt-3 space-y-2 text-sm">
-                {task.github.issue && (
-                  <li>
-                    <a
-                      href={task.github.issue.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 font-medium text-signal-text hover:underline"
-                    >
-                      {td('issue', { repo: task.github.repo, n: task.github.issue.number })}
-                      <ArrowUpRight aria-hidden className="size-4" />
-                    </a>
-                  </li>
+                  <Link
+                    href={`/signin?callbackUrl=/tasks/${task.id}`}
+                    className={buttonVariants({ size: 'lg', className: 'w-full' })}
+                  >
+                    {t('signInToHelp')}
+                  </Link>
                 )}
-                {task.github.pulls.map((pr) => (
-                  <li key={pr.number}>
-                    <a
-                      href={pr.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-                    >
-                      <GitPullRequest aria-hidden className="size-4" />
-                      {td('pull', { n: pr.number })}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-sm text-muted-foreground">{td('noGithub')}</p>
-            )}
-          </section>
+              </div>
+            </section>
+
+            <dl className="mt-6 divide-y divide-border border-t border-border">
+              <div className={fact}>
+                <dt className="text-muted-foreground">{td('project')}</dt>
+                <dd>
+                  <Link
+                    href={`/projects/${task.project.slug}`}
+                    className="font-medium underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                  >
+                    {task.project.name}
+                  </Link>
+                </dd>
+              </div>
+              {task.indicators.length > 0 && (
+                <div className={fact}>
+                  <dt className="text-muted-foreground">{t('indicatorFilter')}</dt>
+                  <dd>
+                    <ul className="space-y-1">
+                      {task.indicators.map((i) => (
+                        <li key={i.ruleId} className="flex gap-2">
+                          <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-signal" />
+                          <span>
+                            <span className="text-signal-text">{t('indicator', { n: i.indicator })}</span>{' '}
+                            {name(i.indicator)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+              <div className={fact}>
+                <dt className="text-muted-foreground">{td('priorityLabel')}</dt>
+                <dd>{td(`priority.${task.priority}`)}</dd>
+              </div>
+              {task.complexity && (
+                <div className={fact}>
+                  <dt className="text-muted-foreground">{td('sizeLabel')}</dt>
+                  <dd>
+                    <TaskSize n={task.complexity} label={t('size', { n: task.complexity })} />
+                  </dd>
+                </div>
+              )}
+              {task.skills.length > 0 && (
+                <div className={fact}>
+                  <dt className="text-muted-foreground">{td('skills')}</dt>
+                  <dd>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {task.skills.map((s) => (
+                        <li key={s} className={chip}>
+                          {s}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+              <div className={fact}>
+                <dt className="text-muted-foreground">{td('postedLabel')}</dt>
+                <dd>{format.dateTime(task.createdAt, { dateStyle: 'medium' })}</dd>
+              </div>
+            </dl>
+
+            <section aria-labelledby="gh-h" className="border-t border-border pt-5">
+              <h2 id="gh-h" className="text-sm font-sans font-semibold">
+                {td('github')}
+              </h2>
+              {task.github?.issue || task.github?.pulls.length ? (
+                <ul className="mt-3 space-y-2 text-sm">
+                  {task.github.issue && (
+                    <li>
+                      <a
+                        href={task.github.issue.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-medium underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                      >
+                        {td('issue', { repo: task.github.repo, n: task.github.issue.number })}
+                        <ArrowUpRight aria-hidden className="size-4" />
+                      </a>
+                    </li>
+                  )}
+                  {task.github.pulls.map((pr) => (
+                    <li key={pr.number}>
+                      <a
+                        href={pr.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+                      >
+                        <GitPullRequest aria-hidden className="size-4" />
+                        {td('pull', { n: pr.number })}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-muted-foreground">{td('noGithub')}</p>
+              )}
+            </section>
+          </div>
         </aside>
+
+        {/* The brief, read top to bottom: why, what, and how it will be checked. */}
+        {(g.why ||
+          g.proposedChange ||
+          g.affectedFiles.length > 0 ||
+          g.acceptanceCriteria.length > 0 ||
+          g.evidenceNeeded.length > 0) && (
+          <div className="divide-y divide-border border-t border-foreground lg:col-span-8">
+            {g.why && (
+              <section className={section} aria-labelledby="why-h">
+                <h2 id="why-h" className="text-base">
+                  {td('why')}
+                </h2>
+                <div className="min-w-0">
+                  <p className="max-w-[65ch] whitespace-pre-wrap">{g.why}</p>
+                  {g.requirementRef &&
+                    (/^https:\/\//.test(g.requirementRef) ? (
+                      <a
+                        href={g.requirementRef}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-4 inline-flex items-center gap-1.5 text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                      >
+                        {td('referenceLink')}
+                        <ArrowUpRight aria-hidden className="size-4" />
+                      </a>
+                    ) : (
+                      <p className="mt-4 text-sm text-muted-foreground">
+                        {td('reference', { ref: g.requirementRef })}
+                      </p>
+                    ))}
+                </div>
+              </section>
+            )}
+            {(g.proposedChange || g.affectedFiles.length > 0) && (
+              <section className={section} aria-labelledby="change-h">
+                <h2 id="change-h" className="text-base">
+                  {td('change')}
+                </h2>
+                <div className="min-w-0">
+                  {g.proposedChange && <p className="max-w-[65ch] whitespace-pre-wrap">{g.proposedChange}</p>}
+                  {g.affectedFiles.length > 0 && (
+                    <div className={`rounded-card bg-secondary p-4 ${g.proposedChange ? 'mt-6' : ''}`}>
+                      <h3 className="font-sans text-sm font-semibold">{td('files')}</h3>
+                      {list(g.affectedFiles, true)}
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+            {(g.acceptanceCriteria.length > 0 || g.evidenceNeeded.length > 0) && (
+              <section className={section} aria-labelledby="done-h">
+                <h2 id="done-h" className="text-base">
+                  {td('done')}
+                </h2>
+                <div className="min-w-0">
+                  {g.acceptanceCriteria.length > 0 && list(g.acceptanceCriteria)}
+                  {g.evidenceNeeded.length > 0 && (
+                    <>
+                      <h3 className="mt-8 font-sans text-sm font-semibold">{td('evidence')}</h3>
+                      {list(g.evidenceNeeded)}
+                    </>
+                  )}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );

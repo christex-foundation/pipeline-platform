@@ -89,9 +89,7 @@ export async function Discussion({ slug }: { slug: string }) {
                       {t('you')}
                     </span>
                   )}
-                  {/* The dot travels with the time, so it never dangles at the end of a wrapped line. */}
                   <span className="whitespace-nowrap text-muted-foreground">
-                    <span aria-hidden>· </span>
                     <time
                       dateTime={c.createdAt.toISOString()}
                       title={format.dateTime(c.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}

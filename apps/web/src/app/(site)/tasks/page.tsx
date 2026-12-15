@@ -7,9 +7,9 @@ import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { Sparkles } from 'lucide-react';
 import { Reveal } from '@/components/motion';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { RequestTask } from './request';
-import { MorsePattern } from '@/components/brand/morse-pattern';
+import { TaskSize } from './task-size';
 import { EmptyState } from '@/components/empty-state';
 import { staticMeta } from '@/lib/seo';
 
@@ -18,78 +18,53 @@ export const generateMetadata = () => staticMeta('tasks', '/tasks');
 export const dynamic = 'force-dynamic';
 
 type Card = Awaited<ReturnType<ReturnType<typeof getContainer>['services']['discovery']['list']>>[number];
+type T = (k: string, v?: Record<string, string | number>) => string;
 
-function TaskCard({
-  task,
-  signedIn,
-  why,
-  aiWhy,
-  t,
-  featured = false,
-}: {
-  task: Card;
-  signedIn: boolean;
-  why?: string | null;
-  aiWhy?: string | null;
-  t: (k: string, v?: Record<string, string | number>) => string;
-  featured?: boolean;
-}) {
-  const chip = 'rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground';
+const shell = 'mx-auto max-w-7xl px-5 sm:px-8';
+const indicatorName = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
+
+/** One open task as a board row: what it is, the indicator it moves, how big it is, and the ask. */
+function TaskRow({ task, signedIn, t }: { task: Card; signedIn: boolean; t: T }) {
   return (
-    <article
-      className={`flex h-full flex-col gap-3 rounded-card border p-5 transition-colors duration-300 ${featured ? 'border-field bg-paper-3 hover:border-field' : 'border-border bg-card hover:border-field'}`}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="font-medium">
-            <Link href={`/tasks/${task.id}`} className="hover:text-signal-text hover:underline">
-              {task.title}
-            </Link>
-          </h3>
+    <article className="grid gap-x-8 gap-y-3 py-6 lg:grid-cols-[minmax(0,1fr)_14rem_9rem_13rem] lg:items-start">
+      <div className="min-w-0">
+        <h4 className="font-display text-base leading-snug">
           <Link
-            href={`/projects/${task.project.slug}`}
-            className="text-sm text-muted-foreground hover:text-foreground"
+            href={`/tasks/${task.id}`}
+            className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-signal"
           >
-            {task.project.name}
+            {task.title}
           </Link>
-        </div>
-        {signedIn ? (
-          <RequestTask taskId={task.id} />
-        ) : (
-          <Link
-            href={`/signin?callbackUrl=/tasks`}
-            className="text-sm font-medium text-signal-text hover:underline"
-          >
-            {t('signInToHelp')}
-          </Link>
+        </h4>
+        {task.description && (
+          <p className="mt-1.5 line-clamp-2 max-w-[65ch] text-sm text-muted-foreground">{task.description}</p>
+        )}
+        {task.skills.length > 0 && (
+          <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label={t('skill')}>
+            {task.skills.map((s) => (
+              <li key={s} className="rounded-control bg-secondary px-1.5 py-0.5 text-xs text-ink-2">
+                {s}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
-      {aiWhy && (
-        <p className="text-sm">
-          <span className="mr-1.5 inline-flex items-center gap-1 rounded-md border border-field px-1.5 py-px text-[11px] font-medium text-ink-2">
-            <Sparkles aria-hidden className="size-3" />
-            {t('aiLabel')}
-          </span>
-          {aiWhy}
-        </p>
-      )}
-      {why && <p className={aiWhy ? 'text-xs text-muted-foreground' : 'text-sm'}>{why}</p>}
-      {task.description && (
-        <p className="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{task.description}</p>
-      )}
-      <ul className="mt-auto flex flex-wrap gap-1.5 pt-1">
+      <ul className="space-y-1 text-sm">
         {task.indicators.map((i) => (
-          <li key={i.ruleId} className="rounded-md border border-primary/30 px-2 py-0.5 text-xs text-signal-text">
-            {t('indicator', { n: i.indicator })}
+          <li key={i.ruleId} className="flex gap-2">
+            <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-signal" />
+            <span className="min-w-0">
+              <span className="text-signal-text">{t('indicator', { n: i.indicator })}</span>{' '}
+              <span className="text-muted-foreground">{indicatorName(i.indicator)}</span>
+            </span>
           </li>
         ))}
-        {task.skills.map((s) => (
-          <li key={s} className={chip}>
-            {s}
-          </li>
-        ))}
-        {task.complexity && <li className={chip}>{t('size', { n: task.complexity })}</li>}
       </ul>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:flex-col lg:items-start">
+        {task.complexity && <TaskSize n={task.complexity} label={t('size', { n: task.complexity })} />}
+        <span className="text-xs text-muted-foreground">{t(`detail.priority.${task.priority}`)}</span>
+      </div>
+      <div className="lg:justify-self-end">{signedIn && <RequestTask taskId={task.id} />}</div>
     </article>
   );
 }
@@ -113,116 +88,187 @@ export default async function TasksPage({
     s.discovery.requestExplanations(actor),
   ]);
   const signedIn = actor.kind === 'user';
+  const filtered = Boolean(q.skill || q.sdg || q.indicator || q.project);
+  // The board reads project by project, in the order the server ranked them.
+  const groups = new Map<string, { project: Card['project']; tasks: Card[] }>();
+  for (const task of tasks) {
+    const g = groups.get(task.project.slug) ?? { project: task.project, tasks: [] };
+    g.tasks.push(task);
+    groups.set(task.project.slug, g);
+  }
+
   return (
     <main>
-      <header className="border-b border-border">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-14 pb-10 sm:px-8 sm:pt-20 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-          <div>
-            <h1 className="animate-rise text-4xl font-medium tracking-[-0.03em] sm:text-6xl">{t('title')}</h1>
-            <p className="mt-4 max-w-[60ch] animate-rise text-lg text-muted-foreground [animation-delay:60ms]">
-              {t('lead')}
-            </p>
-            <form
-              role="search"
-              aria-label={t('filters')}
-              className="mt-10 flex animate-rise flex-wrap items-end gap-3 [animation-delay:120ms]"
+      <header className={`${shell} pt-14 sm:pt-20`}>
+        <h1 className="animate-rise text-[length:var(--text-display-s)] leading-[1.04]">{t('title')}</h1>
+        <p className="lead mt-5 animate-rise text-muted-foreground [animation-delay:60ms]">{t('lead')}</p>
+
+        {/* One compact bar: every filter, the submit, and a way back to everything. */}
+        <form
+          role="search"
+          aria-label={t('filters')}
+          className="mt-10 flex animate-rise flex-wrap items-end gap-x-4 gap-y-3 rounded-card border border-border bg-card p-4 [animation-delay:120ms]"
+        >
+          {q.project && <input type="hidden" name="project" value={q.project} />}
+          {(
+            [
+              ['skill', t('skill'), q.skill, skills.map((k) => [k.slug, k.name])],
+              ['sdg', t('sdg'), q.sdg, sdgs.map((g) => [g.id, `${g.id}. ${g.title}`])],
+              [
+                'indicator',
+                t('indicatorFilter'),
+                q.indicator,
+                CURRENT_STANDARD.indicators.map((i) => [i.id, `${i.id}. ${i.name}`]),
+              ],
+            ] as const
+          ).map(([name, label, value, options]) => (
+            <label
+              key={name}
+              className="flex min-w-0 flex-1 basis-48 flex-col gap-1.5 text-sm text-muted-foreground"
             >
-              {(
-                [
-                  ['skill', t('skill'), q.skill, skills.map((k) => [k.slug, k.name])],
-                  ['sdg', t('sdg'), q.sdg, sdgs.map((g) => [g.id, `${g.id}. ${g.title}`])],
-                  [
-                    'indicator',
-                    t('indicatorFilter'),
-                    q.indicator,
-                    CURRENT_STANDARD.indicators.map((i) => [i.id, `${i.id}. ${i.name}`]),
-                  ],
-                ] as const
-              ).map(([name, label, value, options]) => (
-                <label key={name} className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-                  {label}
-                  <select name={name} defaultValue={value ?? ''} className="field max-w-64">
-                    <option value="">{t('any')}</option>
-                    {options.map(([v, l]) => (
-                      <option key={v} value={v}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-              <Button type="submit" size="lg">
-                {t('apply')}
-              </Button>
-            </form>
+              {label}
+              <select name={name} defaultValue={value ?? ''} className="field w-full">
+                <option value="">{t('any')}</option>
+                {options.map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          <div className="flex items-center gap-4">
+            <Button type="submit" size="lg">
+              {t('apply')}
+            </Button>
+            {filtered && (
+              <Link
+                href="/tasks"
+                className="text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+              >
+                {t('clearFilters')}
+              </Link>
+            )}
           </div>
-          <MorsePattern
-            seed={8}
-            mood="happy"
-            cols={8}
-            rows={6}
-            className="hidden w-full animate-rise [animation-delay:120ms] lg:block"
-          />
-        </div>
+        </form>
       </header>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-5 py-10 sm:px-8">
-        {recommended.length > 0 && (
-          <section aria-labelledby="rec-h" className="space-y-4">
-            <h2 id="rec-h" className="text-xl font-medium">
-              {t('recommended')}
-            </h2>
-            <ul className="grid gap-4 md:grid-cols-2">
-              {recommended.map((m) => (
-                <li key={m.task.id}>
-                  <TaskCard
-                    task={m.task}
-                    signedIn
-                    why={m.explanation}
-                    aiWhy={m.aiExplanation}
-                    t={t}
-                    featured
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {signedIn && recommended.length === 0 && (
-          <p className="rounded-card border border-field bg-paper-3 p-5 text-sm">
-            <Link href="/workspace/profile" className="font-medium text-ink-2 hover:underline">
-              {t('addProfile')}
-            </Link>
-          </p>
-        )}
+      {recommended.length > 0 && (
+        <section aria-labelledby="rec-h" className={`${shell} mt-14`}>
+          <h2 id="rec-h" className="text-lg">
+            {t('recommended')}
+          </h2>
+          <ol className="mt-4 divide-y divide-border border-y border-border">
+            {recommended.map((m, n) => (
+              <li
+                key={m.task.id}
+                className="grid gap-x-6 gap-y-3 py-5 sm:grid-cols-[2.5rem_minmax(0,1fr)] lg:grid-cols-[2.5rem_minmax(0,1fr)_13rem]"
+              >
+                <span data-num className="font-display text-2xl leading-none text-signal-text">
+                  {n + 1}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base leading-snug">
+                    <Link
+                      href={`/tasks/${m.task.id}`}
+                      className="underline decoration-transparent decoration-2 underline-offset-4 hover:decoration-signal"
+                    >
+                      {m.task.title}
+                    </Link>
+                  </h3>
+                  <Link
+                    href={`/projects/${m.task.project.slug}`}
+                    className="text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    {m.task.project.name}
+                  </Link>
+                  {m.aiExplanation && (
+                    <p className="mt-2 max-w-[65ch] text-sm">
+                      <span className="mr-1.5 inline-flex items-center gap-1 rounded-control border border-field px-1.5 py-px text-[11px] font-medium text-ink-2">
+                        <Sparkles aria-hidden className="size-3" />
+                        {t('aiLabel')}
+                      </span>
+                      {m.aiExplanation}
+                    </p>
+                  )}
+                  {m.explanation && (
+                    <p
+                      className={`mt-1.5 max-w-[65ch] ${m.aiExplanation ? 'text-xs text-muted-foreground' : 'text-sm text-ink-2'}`}
+                    >
+                      {m.explanation}
+                    </p>
+                  )}
+                </div>
+                <div className="sm:col-start-2 lg:col-start-3 lg:justify-self-end">
+                  <RequestTask taskId={m.task.id} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
-        <section aria-labelledby="all-h" className="space-y-4">
-          <h2 id="all-h" className="text-xl font-medium">
+      <section aria-labelledby="all-h" className={`${shell} pt-14 pb-[var(--section-gap)]`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-foreground pb-4">
+          <h2 id="all-h" className="text-lg">
             {t('all', { n: tasks.length })}
           </h2>
-          {tasks.length === 0 ? (
-            <EmptyState
-              seed={5}
-              mood="concerned"
-              title={t('empty')}
-              body={t('emptyBody')}
-              action={
-                <Link href="/tasks" className="text-sm text-signal-text underline underline-offset-4">
-                  {t('clearFilters')}
-                </Link>
-              }
-            />
-          ) : (
-            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {tasks.map((task, i) => (
-                <Reveal as="li" key={task.id} delay={(i % 3) * 0.05}>
-                  <TaskCard task={task} signedIn={signedIn} t={t} />
-                </Reveal>
-              ))}
-            </ul>
+          {signedIn && recommended.length === 0 && (
+            <Link
+              href="/workspace/profile"
+              className="text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+            >
+              {t('addProfile')}
+            </Link>
           )}
-        </section>
-      </div>
+          {!signedIn && (
+            <p className="text-sm text-muted-foreground">
+              {t('signInLead')}{' '}
+              <Link
+                href={`/signin?callbackUrl=/tasks`}
+                className="font-medium text-foreground underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+              >
+                {t('signInToHelp')}
+              </Link>
+            </p>
+          )}
+        </div>
+
+        {tasks.length === 0 ? (
+          <EmptyState
+            className="mt-8"
+            seed={5}
+            mood="concerned"
+            title={t('empty')}
+            body={t('emptyBody')}
+            action={
+              <Link href="/tasks" className={buttonVariants({ variant: 'outline' })}>
+                {t('clearFilters')}
+              </Link>
+            }
+          />
+        ) : (
+          <div className="divide-y divide-foreground/20">
+            {[...groups.values()].map((g) => (
+              <Reveal as="section" key={g.project.slug} className="pt-8 pb-2">
+                <h3 className="text-base">
+                  <Link
+                    href={`/projects/${g.project.slug}`}
+                    className="font-display underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                  >
+                    {g.project.name}
+                  </Link>
+                </h3>
+                <div className="mt-2 divide-y divide-border">
+                  {g.tasks.map((task) => (
+                    <TaskRow key={task.id} task={task} signedIn={signedIn} t={t} />
+                  ))}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
