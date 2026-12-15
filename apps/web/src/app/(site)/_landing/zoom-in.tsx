@@ -11,7 +11,11 @@ export function ZoomIn({ children, className = '' }: { children: ReactNode; clas
   const scale = useTransform(p, [0, 1], [0.86, 1]);
   const y = useTransform(p, [0, 1], [48, 0]);
   return (
-    <motion.div ref={ref} className={`origin-top ${className}`} style={reduce !== false ? undefined : { scale, y }}>
+    <motion.div
+      ref={ref}
+      className={`origin-top ${className}`}
+      style={reduce !== false ? undefined : { scale, y }}
+    >
       {children}
     </motion.div>
   );

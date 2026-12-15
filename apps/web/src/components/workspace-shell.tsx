@@ -115,7 +115,10 @@ export async function WorkspaceShell({
         className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-card lg:flex"
       >
         <div className="flex h-16 shrink-0 items-center border-b border-border px-6">
-          <Link href="/" className="text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75">
+          <Link
+            href="/"
+            className="text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75"
+          >
             <Wordmark className="h-4 w-auto" />
           </Link>
         </div>
@@ -186,10 +189,16 @@ export async function WorkspaceShell({
                 <SideNav groups={account} />
               </div>
               <div className="mt-3 flex gap-1 border-t border-border px-3 pt-3 text-sm sm:hidden">
-                <Link href="/explore" className="flex min-h-11 items-center rounded-control px-3 hover:bg-accent">
+                <Link
+                  href="/explore"
+                  className="flex min-h-11 items-center rounded-control px-3 hover:bg-accent"
+                >
                   {tn('explore')}
                 </Link>
-                <Link href="/tasks" className="flex min-h-11 items-center rounded-control px-3 hover:bg-accent">
+                <Link
+                  href="/tasks"
+                  className="flex min-h-11 items-center rounded-control px-3 hover:bg-accent"
+                >
                   {tn('tasks')}
                 </Link>
               </div>

@@ -310,6 +310,8 @@
     "acceptedLabel": "Accepted into Raydr",
     "by": "By <link>{org}</link>",
     "readinessTitle": "Readiness",
+    "checksTitle": "The nine checks",
+    "seeChecks": "See the nine checks",
     "assessedOn": "Assessed {date} against DPG Standard {version}",
     "registryTitle": "DPG Registry status",
     "aboutProject": "About the project",
@@ -674,7 +676,21 @@
       "COMPLETED": "Done",
       "REJECTED": "Declined"
     },
-    "publicMoved": "Your name, bio and photo are on your <link>public profile</link> now."
+    "publicMoved": "Your name, bio and photo are on your <link>public profile</link> now.",
+    "tabAccount": "Account",
+    "tabNotifications": "Notifications",
+    "tabsLabel": "Settings sections",
+    "emailLabel": "Email",
+    "emailHelp": "You sign in with this address. It never appears on public pages.",
+    "detailsHelp": "Dates and times across Raydr use your time zone.",
+    "linkedSection": "How you can sign in. Each method uses the same verified email.",
+    "sessionsHelp": "Browsers and devices signed in to your account. Sign out of any you don't recognise.",
+    "showMore": "{n, plural, one {Show # more session} other {Show # more sessions}}",
+    "totpHelp": "Needed for admin actions.",
+    "dataHelp": "Take a copy of your data, or ask us to change how we hold it.",
+    "requestsSent": "Your requests",
+    "requestDue": "Answer due {date}",
+    "deletionHelp": "This removes your account for good."
   },
   "Workspace": {
     "projects": "Your projects",
@@ -986,7 +1002,9 @@
       "tasksCta": "Open roadmap",
       "apply": "Prepare your DPG application",
       "applyHelp": "Every indicator is met or waiting on a reviewer. Draft the answers for the registry form.",
-      "applyCta": "Open application"
+      "applyCta": "Open application",
+      "first": "Run the first assessment",
+      "firstHelp": "Raydr reads your connected repository and checks it against the nine indicators."
     },
     "lastFailedKept": "The last check failed. The results below are from the check before it.",
     "indicatorsHelp": "Open an indicator to see what was checked and to give the answers only you can give.",
@@ -1053,7 +1071,15 @@
     "revoke": "Revoke",
     "inviteEmail": "Invite by email",
     "role": "Role",
-    "invite": "Invite"
+    "invite": "Invite",
+    "newHelp": "An organization is the people who build or fund projects together. Once it exists you can invite members and ask for verification.",
+    "verifyNext": "Verify this organization to propose funding and approve agreements.",
+    "verifyCta": "Start verification",
+    "pendingNext": "Verification is with a reviewer. You will hear back in your inbox.",
+    "membersHelp": "People who act for this organization.",
+    "settingsHelp": "How the organization appears to projects and funders.",
+    "pendingInvites": "Waiting to accept",
+    "you": "You"
   },
   "Invitation": {
     "accept": "Accept invitation",
@@ -1233,6 +1259,7 @@
     "size": "Size {n}/5",
     "indicator": "Indicator {n}",
     "signInToHelp": "Sign in to help",
+    "signInLead": "Want one of these? Ask the maintainers once you are signed in.",
     "request": "I'd like to work on this",
     "message": "Message to the maintainers (optional)",
     "send": "Send request",
@@ -1241,6 +1268,10 @@
     "detail": {
       "breadcrumb": "Breadcrumb",
       "posted": "Posted {date}",
+      "postedLabel": "Posted",
+      "project": "Project",
+      "priorityLabel": "Priority",
+      "sizeLabel": "Size",
       "priority": {
         "HIGH": "High priority",
         "MEDIUM": "Medium priority",
@@ -1372,10 +1403,18 @@
     "photoChange": "Change photo",
     "photoRemove": "Remove",
     "photoHelp": "Shown on your public profile and next to your contributions. PNG, JPEG or WebP; we strip location and camera details.",
-    "photoPip": "No photo yet, so Pip stands in for you. Upload one to show your own face: PNG, JPEG or WebP, and we strip location and camera details.",
+    "photoPip": "No photo yet, so Dit stands in for you. Upload one to show your own face: PNG, JPEG or WebP, and we strip location and camera details.",
     "name": "Name",
     "about": "About",
-    "showOnPage": "Show on my public page"
+    "showOnPage": "Show on my public page",
+    "sectionIdentity": "Who you are",
+    "sectionWork": "What you work on",
+    "previewTitle": "Your public page",
+    "previewHelp": "A live preview. It changes as you edit and shows only what you publish.",
+    "previewNoHandle": "Pick a handle to get a public page.",
+    "previewEmpty": "Nothing is public yet. Tick what to show.",
+    "previewUnsaved": "Save to publish these changes.",
+    "levelNone": "Not set"
   },
   "Inbox": {
     "title": "Inbox ({n} unread)",
@@ -1384,7 +1423,26 @@
     "unread": "Unread:",
     "markRead": "Mark read",
     "markAll": "Mark all read",
-    "emptyBody": "Review decisions, task requests and new assessments will show up here."
+    "emptyBody": "Review decisions, task requests and new assessments will show up here.",
+    "heading": "Inbox",
+    "summary": "{n, plural, =0 {You are all caught up.} one {# notice needs a look.} other {# notices need a look.}}",
+    "newGroup": "New",
+    "earlier": "Earlier",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "showOlder": "{n, plural, one {Show # older notice} other {Show # older notices}}",
+    "kinds": {
+      "project": "Project",
+      "assessment": "Assessment",
+      "task": "Task",
+      "contribution": "Contribution",
+      "org": "Organization",
+      "funding": "Funding",
+      "profile": "Profile",
+      "moderation": "Moderation",
+      "security": "Security",
+      "other": "Notice"
+    }
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -1415,7 +1473,14 @@
       "profile_share": "Reminders to set up and share my profile"
     },
     "suppressed": "Emails to your address stopped because of a {reason}. Check the address on your account, then turn email back on.",
-    "resume": "Turn email back on"
+    "resume": "Turn email back on",
+    "lede": "Choose where each kind of notice reaches you. Changes save as you make them.",
+    "groups": {
+      "projects": "Your projects",
+      "tasks": "Tasks and contributions",
+      "funding": "Funding and organizations",
+      "account": "Account and safety"
+    }
   },
   "Unsubscribe": {
     "title": "Unsubscribe",
@@ -1423,7 +1488,9 @@
     "confirm": "Unsubscribe",
     "done": "Done. You won’t get this kind of email any more.",
     "invalid": "This link is invalid.",
-    "manage": "Manage notification settings"
+    "manage": "Manage notification settings",
+    "doneTitle": "You are unsubscribed",
+    "invalidTitle": "This link does not work"
   },
   "Assistant": {
     "title": "Project assistant",
@@ -1533,6 +1600,18 @@
       "task": "Task “{text}”: {detail}",
       "assessment": "Assessment finished: {text} ready",
       "contribution": "Verified contribution by {who}: {text}"
+    },
+    "taskMoved": "Moved to {state}",
+    "times": "{n} times",
+    "showMore": "Show {n} more",
+    "events": {
+      "edited": "Edited",
+      "merged_in": "Another task was merged into it",
+      "assignment_requested": "Someone asked to take it",
+      "github_issue_published": "Published as a GitHub issue",
+      "github_pr_merged": "Pull request merged",
+      "github_publish_blocked": "Could not publish to GitHub",
+      "github_publish_requested": "Sent to GitHub to publish"
     }
   },
   "Jobs": {
@@ -1646,7 +1725,14 @@
     "diffTitle": "Changes from version {a} to {b}",
     "diffTotal": "Total: {a} → {b}",
     "added": "added:",
-    "removed": "removed:"
+    "removed": "removed:",
+    "from": "Funding from {funder}",
+    "progress": "Where this stands",
+    "agreement": "Agreement",
+    "earlier": "{n, plural, one {# earlier version} other {# earlier versions}}",
+    "waitingFor": "Waiting for {party} to approve version {v}.",
+    "nothingYet": "No agreement yet. The funder proposes the first version.",
+    "endTitle": "Cancel this funding"
   },
   "Milestones": {
     "title": "Milestones",
@@ -1858,6 +1944,7 @@
   },
   "Pages": {
     "draft": "Draft. Christex Foundation hasn't reviewed this page yet, so it isn't final.",
+    "onThisPage": "On this page",
     "dpg": {
       "title": "What is a digital public good?",
       "lede": "Digital public goods are open-source software, open data, open AI models, open standards and open content that anyone can use for free, and that help reach the Sustainable Development Goals.",
@@ -1925,6 +2012,10 @@
       "none": "Nothing open",
       "evidence": "Read the evidence",
       "summary": "{open, plural, =0 {Every indicator is in place} one {# indicator has open items} other {# indicators have open items}}",
+      "clear": "{met, plural, =0 {None of the nine has} one {# of the nine has} other {# of the nine have}} nothing open",
+      "openCount": "{count, plural, one {# open item} other {# open items}}",
+      "jump": "Jump to an indicator",
+      "register": "Read the full register on GitHub",
       "items": {
         "1": {
           "done": "Projects pick their SDGs and explain each choice, and the assessment checks that explanation.",
@@ -1995,6 +2086,7 @@
           "l": "Until you close the browser"
         }
       },
+      "tableTitle": "The cookies Raydr sets",
       "secureNote": "On HTTPS the session cookie is named __Host-authjs.session-token, which stops other sites from setting or reading it.",
       "sections": {
         "consent": {
@@ -2096,6 +2188,9 @@
       "prev": "Previous screen",
       "next": "Next screen",
       "of": "{n} of {total}",
+      "rolesNav": "Jump to a role",
+      "endTitle": "Try it on your own project",
+      "endTasks": "Browse open tasks",
       "roles": {
         "owner": "Project owner",
         "public": "Anyone",
@@ -2376,7 +2471,13 @@
     "ownersOrg": "Organization",
     "ownersVerified": "Verified",
     "ownersNoProfile": "No public profile",
-    "ownersCount": "{count, plural, one {# owner} other {# owners}}"
+    "ownersCount": "{count, plural, one {# owner} other {# owners}}",
+    "none": "Not given",
+    "review": "Review",
+    "decideNow": "Needs a decision",
+    "decideNowClear": "Nothing is waiting for a decision.",
+    "showAll": "Show all {n}",
+    "showFewer": "Show fewer"
   },
   "AdminAgents": {
     "lede": "Every call Raydr makes to an AI model: which agent ran, for which project, how long it took and whether it worked. Agents only advise; people decide.",
@@ -2460,7 +2561,7 @@
   },
   "NotFound": {
     "title": "We couldn’t find that page",
-    "body": "The link might be old, or the page may have moved. Pip checked the pipes and came up empty.",
+    "body": "The link might be old, or the page may have moved. Dit listened for a signal and heard nothing.",
     "home": "Go to the home page",
     "explore": "Explore projects"
   },

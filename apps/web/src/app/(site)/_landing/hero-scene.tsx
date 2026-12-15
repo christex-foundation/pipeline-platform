@@ -38,13 +38,13 @@ export function HeroScene({
   const still = reduce !== false || !wide; // still on the server, on phones and for reduced motion
 
   return (
-    <section
-      ref={ref}
-      aria-labelledby="hero-h"
-      className="night relative isolate motion-safe:lg:h-[175vh]"
-    >
+    <section ref={ref} aria-labelledby="hero-h" className="night relative isolate motion-safe:lg:h-[175vh]">
       <div className="sticky top-16 flex h-[calc(100dvh-4rem)] max-h-[60rem] min-h-[36rem] items-end overflow-hidden">
-        <motion.div aria-hidden className="absolute inset-0 -z-10" style={still ? undefined : { scale: bgScale }}>
+        <motion.div
+          aria-hidden
+          className="absolute inset-0 -z-10"
+          style={still ? undefined : { scale: bgScale }}
+        >
           {background}
         </motion.div>
         <div
@@ -52,10 +52,7 @@ export function HeroScene({
           className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-scrim)_0%,color-mix(in_oklch,var(--color-scrim)_80%,transparent)_42%,transparent_85%),linear-gradient(to_right,color-mix(in_oklch,var(--color-scrim)_70%,transparent)_0%,transparent_60%)]"
         />
         <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 pt-24 pb-14 sm:px-8 sm:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end">
-          <motion.div
-            className="min-w-0"
-            style={still ? undefined : { y: textY, opacity: textOpacity }}
-          >
+          <motion.div className="min-w-0" style={still ? undefined : { y: textY, opacity: textOpacity }}>
             {content}
           </motion.div>
           <motion.div

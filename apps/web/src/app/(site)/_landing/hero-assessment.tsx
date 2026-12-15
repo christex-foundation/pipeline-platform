@@ -147,7 +147,9 @@ export function HeroAssessment({
           {labels.replay}
         </button>
       </div>
-      <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground sm:px-6">{labels.footnote}</p>
+      <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground sm:px-6">
+        {labels.footnote}
+      </p>
     </div>
   );
 }
