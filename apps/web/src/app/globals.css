@@ -524,3 +524,39 @@ svg:is(.lucide-arrow-right, .lucide-arrow-up-right) {
     animation: none !important;
   }
 }
+
+/* The nine checks as a scroll timeline (ChecksTimeline). Scroll-driven, so no script; the resting state is the
+   finished one, which is what browsers without scroll timelines and reduced motion see. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .checks-fill {
+      animation: checks-fill linear both;
+      animation-range: entry 50% exit 50%;
+    }
+    .checks-light {
+      animation: checks-light linear both;
+      animation-range: contain 30% contain 48%;
+    }
+    .checks-in {
+      animation: checks-in linear both;
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes checks-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes checks-light {
+  from {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+@keyframes checks-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}

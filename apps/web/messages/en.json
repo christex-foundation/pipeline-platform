@@ -8,10 +8,7 @@
     "hero": {
       "example": "Example",
       "project": "Community clinic records",
-      "checking": "Checking the repository against the DPG Standard…",
       "done": "Assessment finished",
-      "replay": "Run again",
-      "met": "met",
       "footnote": "Internal readiness, not DPG certification",
       "MET": "Met",
       "PARTIAL": "Partly met",

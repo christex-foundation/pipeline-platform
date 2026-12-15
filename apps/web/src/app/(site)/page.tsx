@@ -7,7 +7,7 @@ import { ProjectCard } from '@/components/project-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
 import { contributorsBySlug } from '@/server/contributors';
-import { HeroAssessment, type HeroRow } from './_landing/hero-assessment';
+import { ChecksTimeline, type CheckRow } from './_landing/checks-timeline';
 import { SmoothScroll } from './_landing/smooth-scroll';
 import { HeroScene } from './_landing/hero-scene';
 import { StepsPan } from './_landing/steps-pan';
@@ -30,7 +30,7 @@ export const dynamic = 'force-dynamic';
 
 const TOP = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 // The example outcome: illustrative, and labelled "Example" on the page.
-const EXAMPLE: Record<(typeof TOP)[number], HeroRow['status']> = {
+const EXAMPLE: Record<(typeof TOP)[number], CheckRow['status']> = {
   '1': 'MET',
   '2': 'MET',
   '3': 'MET',
@@ -158,35 +158,33 @@ export default async function Home() {
 
       {/* The nine checks: the product running them, each with what it asks for in plain words. */}
       <section id="checks" aria-labelledby="std-h" className="border-y border-border bg-card">
-        <div className={`${shell} ${section} grid gap-14 lg:grid-cols-12`}>
-          <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-            <h2 id="std-h">{t('standardTitle')}</h2>
-            <p className="mt-6 max-w-[48ch] text-lg text-muted-foreground">{t('standardBody')}</p>
-            <a
-              href={STANDARD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-8 inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
-            >
-              {t('standardLink')}
-              <ArrowUpRight aria-hidden className="size-4" />
-            </a>
-          </div>
-          <div className="min-w-0 lg:col-span-7">
-            <HeroAssessment
-              rows={rows}
-              labels={{
-                example: t('hero.example'),
-                project: t('hero.project'),
-                checking: t('hero.checking'),
-                done: t('hero.done'),
-                replay: t('hero.replay'),
-                met: t('hero.met'),
-                footnote: t('hero.footnote'),
-                status: { MET: t('hero.MET'), PARTIAL: t('hero.PARTIAL'), HUMAN: t('hero.HUMAN') },
-              }}
-            />
-          </div>
+        <div className={`${shell} ${section}`}>
+          <ChecksTimeline
+            rows={rows}
+            intro={
+              <>
+                <h2 id="std-h">{t('standardTitle')}</h2>
+                <p className="mt-6 max-w-[48ch] text-lg text-muted-foreground">{t('standardBody')}</p>
+                <a
+                  href={STANDARD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-8 inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                >
+                  {t('standardLink')}
+                  <ArrowUpRight aria-hidden className="size-4" />
+                </a>
+              </>
+            }
+            labels={{
+              example: t('hero.example'),
+              project: t('hero.project'),
+              done: t('hero.done'),
+              result: t('signal', { met: EXAMPLE_MET, total: TOP.length }),
+              footnote: t('hero.footnote'),
+              status: { MET: t('hero.MET'), PARTIAL: t('hero.PARTIAL'), HUMAN: t('hero.HUMAN') },
+            }}
+          />
         </div>
       </section>
 
