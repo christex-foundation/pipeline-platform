@@ -13,7 +13,7 @@ export function AppealForm({ actionId }: { actionId: string }) {
   const [text, setText] = useState('');
   return (
     <form
-      className="space-y-2"
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         void run(() =>
@@ -21,7 +21,7 @@ export function AppealForm({ actionId }: { actionId: string }) {
         );
       }}
     >
-      <label htmlFor="appeal" className="text-sm font-medium">
+      <label htmlFor="appeal" className="block text-sm font-medium">
         {t('explain')}
       </label>
       <textarea
@@ -30,10 +30,10 @@ export function AppealForm({ actionId }: { actionId: string }) {
         onChange={(e) => setText(e.target.value)}
         rows={5}
         maxLength={4000}
-        className="w-full rounded-md border bg-background p-2 text-sm"
+        className="field h-auto w-full py-2"
       />
       <FormError code={error} />
-      <Button type="submit" disabled={busy || text.trim().length < 20}>
+      <Button type="submit" size="lg" disabled={busy || text.trim().length < 20}>
         {t('send')}
       </Button>
     </form>

@@ -16,14 +16,14 @@ export function AvatarUpload({ src, uploaded }: { src: string | null; uploaded: 
   const { run, busy, error } = useAction();
   const file = useRef<HTMLInputElement>(null);
   return (
-    <section aria-labelledby="photo-h" className="flex flex-wrap items-center gap-5">
-      <Avatar src={src} size={88} className="ring-1 ring-border" />
+    <section aria-labelledby="photo-h" className="flex flex-wrap items-start gap-5">
+      <Avatar src={src} size={72} className="ring-1 ring-border" />
       <div className="min-w-0 flex-1 space-y-2">
-        <h2 id="photo-h" className="font-medium">
+        <h3 id="photo-h" className="text-sm font-medium">
           {t('photo')}
-        </h2>
+        </h3>
         <p className="max-w-[56ch] text-sm text-muted-foreground">{t(src ? 'photoHelp' : 'photoPip')}</p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <input
             ref={file}
             type="file"

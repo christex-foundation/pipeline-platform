@@ -33,38 +33,52 @@ type M = {
   }[];
 };
 type You = { funder: string | null; funderApprover: boolean; owner: string | null; ownerApprover: boolean };
-const input = 'w-full rounded-md border bg-background px-2 py-1';
+const input = 'field mt-1.5 w-full font-normal';
+const area = 'field mt-1.5 h-auto w-full py-2 font-normal';
 
 export function Milestones({ milestones, you, active }: { milestones: M[]; you: You; active: boolean }) {
   const t = useTranslations('Milestones');
   return (
-    <section aria-labelledby="ms-h" className="space-y-3">
-      <h2 id="ms-h" className="text-lg font-semibold">
-        {t('title')}
-      </h2>
-      <p className="text-xs text-muted-foreground">{t('help')}</p>
-      <ol className="space-y-3">
-        {milestones.map((m) => (
-          <li key={m.id} className="space-y-2 rounded-md border p-3 text-sm">
-            <p className="font-medium">
-              {m.title} · {fromMinor(m.allocationMinor, m.currency as Currency)} {m.currency}
-            </p>
-            <p>
-              {t(`state.${m.state}`)} · {t(`payment.${m.paymentStatus}`)}
-            </p>
-            <ul className="list-disc pl-5 text-muted-foreground">
-              {m.acceptanceCriteria.map((c, i) => (
-                <li key={i}>{c}</li>
-              ))}
-            </ul>
-            {m.evidence[0] && <Evidence e={m.evidence[0]} />}
-            {m.reviews[0] && (
-              <p className="text-xs">
-                {t(`decision.${m.reviews[0].decision}`)}: {m.reviews[0].rationale}
-              </p>
-            )}
-            {active && <Actions m={m} you={you} />}
-            <Payments m={m} you={you} />
+    <section aria-labelledby="ms-h" className="space-y-4">
+      <div className="space-y-1">
+        <h2 id="ms-h" className="text-lg font-semibold">
+          {t('title')}
+        </h2>
+        <p className="max-w-[65ch] text-sm text-muted-foreground">{t('help')}</p>
+      </div>
+      <ol className="divide-y divide-border border-y border-border">
+        {milestones.map((m, i) => (
+          <li key={m.id} className="grid gap-x-4 gap-y-3 py-5 text-sm sm:grid-cols-[2.5rem_minmax(0,1fr)]">
+            <span data-num aria-hidden className="font-display text-signal-text">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div className="min-w-0 space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <p className="font-medium text-foreground">{m.title}</p>
+                <p data-num className="font-display tabular-nums">
+                  {fromMinor(m.allocationMinor, m.currency as Currency)} {m.currency}
+                </p>
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                <li className="rounded-control border border-border px-2 py-0.5">{t(`state.${m.state}`)}</li>
+                <li className="rounded-control border border-border px-2 py-0.5 text-muted-foreground">
+                  {t(`payment.${m.paymentStatus}`)}
+                </li>
+              </ul>
+              <ul className="list-disc space-y-0.5 pl-5 text-muted-foreground">
+                {m.acceptanceCriteria.map((c, i) => (
+                  <li key={i}>{c}</li>
+                ))}
+              </ul>
+              {m.evidence[0] && <Evidence e={m.evidence[0]} />}
+              {m.reviews[0] && (
+                <p>
+                  {t(`decision.${m.reviews[0].decision}`)}: {m.reviews[0].rationale}
+                </p>
+              )}
+              {active && <Actions m={m} you={you} />}
+              <Payments m={m} you={you} />
+            </div>
           </li>
         ))}
       </ol>
@@ -75,7 +89,7 @@ export function Milestones({ milestones, you, active }: { milestones: M[]; you: 
 function Evidence({ e }: { e: M['evidence'][number] }) {
   const t = useTranslations('Milestones');
   return (
-    <div className="space-y-1 rounded bg-muted/40 p-2">
+    <div className="space-y-2 rounded-card bg-secondary p-3">
       <p className="whitespace-pre-wrap">{e.note}</p>
       {e.links.map((l) => (
         <a
@@ -83,21 +97,36 @@ function Evidence({ e }: { e: M['evidence'][number] }) {
           href={l}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="block break-all text-xs underline"
+          className="block break-all underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
         >
           {l}
         </a>
       ))}
       {e.aiReview && (
-        <div className="space-y-1 border-t pt-1 text-xs">
+        <div className="space-y-1 border-t border-border pt-2">
           <p>
-            <span className="rounded border px-1">{t('aiLabel')}</span>{' '}
+            <span className="mr-1 rounded-control border border-border px-1.5 py-0.5 text-xs">
+              {t('aiLabel')}
+            </span>
             {t(`rec.${e.aiReview.recommendation}`)}: {e.aiReview.rationale}
           </p>
-          <ul className="pl-4">
+          <ul className="space-y-0.5">
             {e.aiReview.criteria.map((c, i) => (
-              <li key={i}>
-                {t(`met.${c.met}`)} · {c.criterion} {c.note && `(${c.note})`}
+              <li key={i} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
+                <span
+                  className={
+                    c.met === 'yes'
+                      ? 'text-signal-text'
+                      : c.met === 'no'
+                        ? 'text-warn'
+                        : 'text-muted-foreground'
+                  }
+                >
+                  {t(`met.${c.met}`)}
+                </span>
+                <span>
+                  {c.criterion} {c.note && <span className="text-muted-foreground">({c.note})</span>}
+                </span>
               </li>
             ))}
           </ul>
@@ -114,10 +143,9 @@ function Actions({ m, you }: { m: M; you: You }) {
   const [links, setLinks] = useState('');
   const [rationale, setRationale] = useState('');
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {you.owner && m.state === 'PLANNED' && (
         <Button
-          size="sm"
           disabled={busy}
           onClick={() => run(() => api(`/api/v1/milestones/${m.id}/start`, { method: 'POST' }))}
         >
@@ -126,7 +154,7 @@ function Actions({ m, you }: { m: M; you: You }) {
       )}
       {you.owner && (m.state === 'IN_PROGRESS' || m.state === 'CHANGES_REQUESTED') && (
         <form
-          className="space-y-1"
+          className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
             void run(() =>
@@ -137,36 +165,35 @@ function Actions({ m, you }: { m: M; you: You }) {
             );
           }}
         >
-          <label className="block">
+          <label className="block font-medium">
             {t('evidenceNote')}
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className={input} />
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className={area} />
           </label>
-          <label className="block">
+          <label className="block font-medium">
             {t('evidenceLinks')}
-            <textarea value={links} onChange={(e) => setLinks(e.target.value)} rows={2} className={input} />
+            <textarea value={links} onChange={(e) => setLinks(e.target.value)} rows={2} className={area} />
           </label>
-          <Button size="sm" type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             {t('submit')}
           </Button>
         </form>
       )}
-      {m.state === 'EVIDENCE_SUBMITTED' && <p className="text-xs text-muted-foreground">{t('preparing')}</p>}
+      {m.state === 'EVIDENCE_SUBMITTED' && <p className="text-muted-foreground">{t('preparing')}</p>}
       {you.funderApprover && m.state === 'UNDER_REVIEW' && (
-        <div className="space-y-1">
-          <label className="block">
+        <div className="space-y-3">
+          <label className="block font-medium">
             {t('rationale')}
             <textarea
               value={rationale}
               onChange={(e) => setRationale(e.target.value)}
               rows={2}
-              className={input}
+              className={area}
             />
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(['APPROVED', 'CHANGES_REQUESTED'] as const).map((decision) => (
               <Button
                 key={decision}
-                size="sm"
                 variant={decision === 'APPROVED' ? 'default' : 'outline'}
                 disabled={busy || rationale.trim().length < 10}
                 onClick={() =>
@@ -198,10 +225,10 @@ function Payments({ m, you }: { m: M; you: You }) {
   const [note, setNote] = useState('');
   const minor = toMinor(amount, m.currency as Currency);
   return (
-    <div className="space-y-1 border-t pt-2">
-      <p className="text-xs font-medium">{t('payments')}</p>
+    <div className="space-y-2 border-t border-border pt-3">
+      <p className="font-medium">{t('payments')}</p>
       {m.disbursements.map((d) => (
-        <div key={d.id} className="text-xs">
+        <div key={d.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {fromMinor(d.amountMinor, m.currency as Currency)} {m.currency} · {d.paidOn.slice(0, 10)} ·{' '}
           {d.reference} · {t(`payment.${d.state}`)}
           {d.responseNote && ` (${d.responseNote})`}
@@ -212,10 +239,10 @@ function Payments({ m, you }: { m: M; you: You }) {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t('disputeNote')}
-                className="rounded border px-1"
+                className="field h-8"
               />
               <Button
-                size="xs"
+                size="sm"
                 disabled={busy}
                 onClick={() =>
                   run(() =>
@@ -229,7 +256,7 @@ function Payments({ m, you }: { m: M; you: You }) {
                 {t('confirm')}
               </Button>
               <Button
-                size="xs"
+                size="sm"
                 variant="outline"
                 disabled={busy || !note.trim()}
                 onClick={() =>
@@ -249,7 +276,7 @@ function Payments({ m, you }: { m: M; you: You }) {
       ))}
       {you.funder && (
         <form
-          className="flex flex-wrap items-end gap-2 text-xs"
+          className="flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (minor)
@@ -278,7 +305,7 @@ function Payments({ m, you }: { m: M; you: You }) {
             {t('reference')}
             <input value={reference} onChange={(e) => setReference(e.target.value)} className={input} />
           </label>
-          <Button size="xs" type="submit" disabled={busy || !minor || !paidOn || !reference.trim()}>
+          <Button type="submit" className="h-10" disabled={busy || !minor || !paidOn || !reference.trim()}>
             {t('record')}
           </Button>
         </form>

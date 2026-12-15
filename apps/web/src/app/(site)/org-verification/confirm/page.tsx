@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
 import { PRIVATE } from '@/lib/seo';
+import { Notice, noticeBody } from '../../notice';
 
 export const metadata = PRIVATE;
 
@@ -27,20 +29,25 @@ export default async function ConfirmOrgEmail({
       : false;
     redirect(`/org-verification/confirm?r=${ok ? 'ok' : 'bad'}`);
   }
+  if (r === 'ok')
+    return (
+      <Notice mood="happy" title={t('confirmTitle')}>
+        <p className={noticeBody}>{t('confirmed')}</p>
+      </Notice>
+    );
+  if (r === 'bad' || !token)
+    return (
+      <Notice mood="concerned" title={t('confirmTitle')}>
+        <p className={noticeBody}>{t('badToken')}</p>
+      </Notice>
+    );
   return (
-    <main id="main" className="mx-auto max-w-md space-y-4 px-6 py-16 text-center">
-      <h1 className="text-2xl font-semibold">{t('confirmTitle')}</h1>
-      {r === 'ok' ? (
-        <p>{t('confirmed')}</p>
-      ) : r === 'bad' || !token ? (
-        <p>{t('badToken')}</p>
-      ) : (
-        <form action={confirm}>
-          <button type="submit" className="rounded-md border px-4 py-2 font-medium hover:bg-muted">
-            {t('confirm')}
-          </button>
-        </form>
-      )}
-    </main>
+    <Notice title={t('confirmTitle')}>
+      <form action={confirm} className="mt-7">
+        <Button type="submit" size="lg" className="h-11 w-full">
+          {t('confirm')}
+        </Button>
+      </form>
+    </Notice>
   );
 }

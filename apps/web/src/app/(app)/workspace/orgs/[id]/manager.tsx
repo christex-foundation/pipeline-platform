@@ -9,9 +9,11 @@ import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
 
 const ROLES = ['OWNER', 'ADMIN', 'MEMBER', 'FUNDING_APPROVER'];
-const field = 'rounded-md border bg-background px-2 py-1 text-sm';
+const label = 'block text-sm font-medium';
 
 export function OrgManager(props: {
+  /** Which half to draw: the page places members and settings apart. */
+  part: 'members' | 'settings';
   org: { id: string; name: string; website: string | null; description: string | null; revision: number };
   members: { userId: string; role: string; name: string | null; email: string | null }[];
   invitations: { id: string; email: string; role: string }[];
@@ -27,148 +29,178 @@ export function OrgManager(props: {
   const manage = owner || props.myRole === 'ADMIN';
   const base = `/api/v1/orgs/${props.org.id}`;
 
-  return (
-    <div className="space-y-8">
-      {manage && (
-        <section aria-labelledby="settings-h" className="space-y-3">
+  if (props.part === 'settings')
+    return manage ? (
+      <section
+        aria-labelledby="settings-h"
+        className="grid gap-x-10 gap-y-4 md:grid-cols-[15rem_minmax(0,1fr)]"
+      >
+        <div className="space-y-1">
           <h2 id="settings-h" className="text-lg font-semibold">
             {t('settings')}
           </h2>
-          <form
-            className="space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const fd = new FormData(e.currentTarget);
-              void run(() =>
-                api(base, {
-                  method: 'PATCH',
-                  body: {
-                    revision: props.org.revision,
-                    name: String(fd.get('name')),
-                    website: String(fd.get('website') || '') || null,
-                    description: String(fd.get('description') || '') || null,
-                  },
-                }),
-              );
-            }}
-          >
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">{t('name')}</span>
-              <input
-                name="name"
-                defaultValue={props.org.name}
-                required
-                minLength={2}
-                maxLength={120}
-                className={`${field} w-full`}
-              />
+          <p className="text-sm text-muted-foreground">{t('settingsHelp')}</p>
+        </div>
+        <form
+          className="space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            void run(() =>
+              api(base, {
+                method: 'PATCH',
+                body: {
+                  revision: props.org.revision,
+                  name: String(fd.get('name')),
+                  website: String(fd.get('website') || '') || null,
+                  description: String(fd.get('description') || '') || null,
+                },
+              }),
+            );
+          }}
+        >
+          <div className="space-y-1.5">
+            <label htmlFor="org-s-name" className={label}>
+              {t('name')}
             </label>
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">{t('website')}</span>
-              <input
-                name="website"
-                type="url"
-                defaultValue={props.org.website ?? ''}
-                className={`${field} w-full`}
-              />
+            <input
+              id="org-s-name"
+              name="name"
+              defaultValue={props.org.name}
+              required
+              minLength={2}
+              maxLength={120}
+              className="field w-full"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="org-s-web" className={label}>
+              {t('website')}
             </label>
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">{t('description')}</span>
-              <textarea
-                name="description"
-                defaultValue={props.org.description ?? ''}
-                rows={3}
-                maxLength={2000}
-                className={`${field} w-full`}
-              />
+            <input
+              id="org-s-web"
+              name="website"
+              type="url"
+              defaultValue={props.org.website ?? ''}
+              className="field w-full"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="org-s-desc" className={label}>
+              {t('description')}
             </label>
-            <Button type="submit" disabled={busy}>
-              {t('save')}
-            </Button>
-          </form>
-        </section>
-      )}
+            <textarea
+              id="org-s-desc"
+              name="description"
+              defaultValue={props.org.description ?? ''}
+              rows={3}
+              maxLength={2000}
+              className="field h-auto w-full py-2"
+            />
+          </div>
+          <FormError code={error} />
+          <Button type="submit" disabled={busy}>
+            {t('save')}
+          </Button>
+        </form>
+      </section>
+    ) : null;
 
-      <section aria-labelledby="members-h" className="space-y-3">
+  return (
+    <section aria-labelledby="members-h" className="space-y-4">
+      <div className="space-y-1">
         <h2 id="members-h" className="text-lg font-semibold">
           {t('members')}
         </h2>
-        <ul className="divide-y rounded-md border text-sm">
-          {props.members.map((m) => (
-            <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 p-3">
-              <span>
-                {m.name} <span className="text-muted-foreground">{m.email}</span>
-              </span>
-              <span className="flex items-center gap-2">
-                {manage && m.userId !== props.myUserId && (m.role !== 'OWNER' || owner) ? (
-                  <select
-                    aria-label={t('roleFor', { name: m.name ?? '' })}
-                    value={m.role}
-                    disabled={busy}
-                    onChange={(e) =>
-                      run(() =>
-                        api(`${base}/members/${m.userId}`, {
-                          method: 'PATCH',
-                          body: { role: e.target.value },
-                        }),
-                      )
-                    }
-                    className={field}
-                  >
-                    {ROLES.filter((r) => owner || r !== 'OWNER').map((r) => (
-                      <option key={r} value={r}>
-                        {t(`roles.${r}`)}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <span className="text-muted-foreground">{t(`roles.${m.role}`)}</span>
-                )}
-                {owner && m.userId !== props.myUserId && (
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() =>
-                      run(() =>
-                        api(`${base}/ownership-transfer`, { method: 'POST', body: { toUserId: m.userId } }),
-                      )
-                    }
-                  >
-                    {t('transfer')}
-                  </Button>
-                )}
-                {(manage || m.userId === props.myUserId) && (
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={async () => {
-                      await run(() => api(`${base}/members/${m.userId}`, { method: 'DELETE' }), {
-                        refresh: m.userId !== props.myUserId,
-                      });
-                      if (m.userId === props.myUserId) router.push('/workspace');
-                    }}
-                  >
-                    {m.userId === props.myUserId ? t('leave') : t('remove')}
-                  </Button>
+        <p className="text-sm text-muted-foreground">{t('membersHelp')}</p>
+      </div>
+      <ul className="divide-y divide-border border-y border-border text-sm">
+        {props.members.map((m) => (
+          <li key={m.userId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+            <span className="min-w-0">
+              <span className="block font-medium">
+                {m.name}
+                {m.userId === props.myUserId && (
+                  <span className="ml-2 font-normal text-muted-foreground">({t('you')})</span>
                 )}
               </span>
-            </li>
-          ))}
-        </ul>
-        {manage && (
-          <>
-            {props.invitations.length > 0 && (
-              <ul className="space-y-1 text-sm">
+              <span className="block truncate text-muted-foreground">{m.email}</span>
+            </span>
+            <span className="flex items-center gap-1">
+              {manage && m.userId !== props.myUserId && (m.role !== 'OWNER' || owner) ? (
+                <select
+                  aria-label={t('roleFor', { name: m.name ?? '' })}
+                  value={m.role}
+                  disabled={busy}
+                  onChange={(e) =>
+                    run(() =>
+                      api(`${base}/members/${m.userId}`, {
+                        method: 'PATCH',
+                        body: { role: e.target.value },
+                      }),
+                    )
+                  }
+                  className="field mr-1 h-9"
+                >
+                  {ROLES.filter((r) => owner || r !== 'OWNER').map((r) => (
+                    <option key={r} value={r}>
+                      {t(`roles.${r}`)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="mr-2 text-muted-foreground">{t(`roles.${m.role}`)}</span>
+              )}
+              {owner && m.userId !== props.myUserId && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() =>
+                    run(() =>
+                      api(`${base}/ownership-transfer`, { method: 'POST', body: { toUserId: m.userId } }),
+                    )
+                  }
+                >
+                  {t('transfer')}
+                </Button>
+              )}
+              {(manage || m.userId === props.myUserId) && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={async () => {
+                    await run(() => api(`${base}/members/${m.userId}`, { method: 'DELETE' }), {
+                      refresh: m.userId !== props.myUserId,
+                    });
+                    if (m.userId === props.myUserId) router.push('/workspace');
+                  }}
+                >
+                  {m.userId === props.myUserId ? t('leave') : t('remove')}
+                </Button>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {manage && (
+        <>
+          {props.invitations.length > 0 && (
+            <div className="space-y-2 pt-2">
+              <h3 className="text-sm font-medium">{t('pendingInvites')}</h3>
+              <ul className="divide-y divide-border border-y border-border text-sm">
                 {props.invitations.map((i) => (
-                  <li key={i.id} className="flex items-center gap-3">
+                  <li
+                    key={i.id}
+                    className="flex items-center justify-between gap-3 py-2.5 text-muted-foreground"
+                  >
                     {t('invited', {
                       email: i.email,
                       role: i.role === 'OWNER_TRANSFER' ? t('transferPending') : t(`roles.${i.role}`),
                     })}
                     <Button
-                      size="xs"
+                      size="sm"
                       variant="ghost"
                       disabled={busy}
                       onClick={() => run(() => api(`${base}/invitations/${i.id}`, { method: 'DELETE' }))}
@@ -178,43 +210,53 @@ export function OrgManager(props: {
                   </li>
                 ))}
               </ul>
-            )}
-            <form
-              className="flex flex-wrap items-end gap-2"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                await run(() => api(`${base}/invitations`, { method: 'POST', body: { email, role } }));
-                setEmail('');
-              }}
-            >
-              <label className="space-y-1 text-sm">
-                <span className="block font-medium">{t('inviteEmail')}</span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={field}
-                />
+            </div>
+          )}
+          <form
+            className="flex flex-wrap items-end gap-3 rounded-card border border-border bg-card p-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await run(() => api(`${base}/invitations`, { method: 'POST', body: { email, role } }));
+              setEmail('');
+            }}
+          >
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <label htmlFor="org-inv-email" className={label}>
+                {t('inviteEmail')}
               </label>
-              <label className="space-y-1 text-sm">
-                <span className="block font-medium">{t('role')}</span>
-                <select value={role} onChange={(e) => setRole(e.target.value)} className={field}>
-                  {ROLES.filter((r) => owner || r !== 'OWNER').map((r) => (
-                    <option key={r} value={r}>
-                      {t(`roles.${r}`)}
-                    </option>
-                  ))}
-                </select>
+              <input
+                id="org-inv-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="field w-full min-w-56"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="org-inv-role" className={label}>
+                {t('role')}
               </label>
-              <Button type="submit" disabled={busy}>
-                {t('invite')}
-              </Button>
-            </form>
-          </>
-        )}
-        <FormError code={error} />
-      </section>
-    </div>
+              <select
+                id="org-inv-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="field"
+              >
+                {ROLES.filter((r) => owner || r !== 'OWNER').map((r) => (
+                  <option key={r} value={r}>
+                    {t(`roles.${r}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button type="submit" className="h-10" disabled={busy}>
+              {t('invite')}
+            </Button>
+          </form>
+        </>
+      )}
+      <FormError code={error} />
+    </section>
   );
 }

@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
 
-const input = 'w-full rounded-md border bg-background px-2 py-1.5 text-sm';
+const label = 'block text-sm font-medium';
+const area = 'field h-auto w-full py-2';
 
 type Profile = { timezone: string | null } | null;
 
@@ -25,21 +26,24 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         setSaved(!!(await run(() => api('/api/v1/me', { method: 'PATCH', body }).then(() => true))));
       }}
     >
-      <label className="block space-y-1 text-sm">
-        <span className="font-medium">{t('timezone')}</span>
+      <div className="space-y-1.5">
+        <label htmlFor="acct-tz" className={label}>
+          {t('timezone')}
+        </label>
         <input
+          id="acct-tz"
           name="timezone"
           defaultValue={profile?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}
-          className={input}
+          className="field w-full max-w-sm"
         />
-      </label>
+      </div>
       <FormError code={error} />
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={busy}>
           {t('save')}
         </Button>
         {saved && (
-          <span role="status" className="text-sm text-muted-foreground">
+          <span role="status" className="text-sm text-success">
             {t('saved')}
           </span>
         )}
@@ -48,6 +52,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   );
 }
 
+// Sessions past this many fold behind "show more".
+const SHOWN = 4;
+
 export function SessionList({
   sessions,
 }: {
@@ -55,20 +62,24 @@ export function SessionList({
 }) {
   const t = useTranslations('Account');
   const { run, busy, error } = useAction();
+  const [all, setAll] = useState(false);
+  // This device first, so the one you can't sign out of never hides behind "show more".
+  const sorted = [...sessions].sort((a, b) => Number(b.current) - Number(a.current));
+  const shown = all ? sorted : sorted.slice(0, SHOWN);
   return (
-    <div className="space-y-3">
-      <ul className="divide-y rounded-md border text-sm">
-        {sessions.map((s) => (
-          <li key={s.id} className="flex items-center justify-between gap-3 p-3">
-            <span>
-              <span className="block">{s.userAgent ?? t('unknownDevice')}</span>
-              <span className="text-xs text-muted-foreground">
+    <div className="space-y-4">
+      <ul className="divide-y divide-border border-y border-border text-sm">
+        {shown.map((s) => (
+          <li key={s.id} className="flex items-center justify-between gap-3 py-3">
+            <span className="min-w-0">
+              <span className="block truncate">{s.userAgent ?? t('unknownDevice')}</span>
+              <span className={s.current ? 'text-success' : 'text-muted-foreground'}>
                 {s.current ? t('thisDevice') : t('expires', { date: s.expires })}
               </span>
             </span>
             {!s.current && (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 disabled={busy}
                 onClick={() => run(() => api(`/api/v1/me/sessions/${s.id}`, { method: 'DELETE' }))}
@@ -79,15 +90,26 @@ export function SessionList({
           </li>
         ))}
       </ul>
-      {sessions.length > 1 && (
-        <Button
-          variant="outline"
-          disabled={busy}
-          onClick={() => run(() => api('/api/v1/me/sessions/revoke', { method: 'POST' }))}
-        >
-          {t('revokeOthers')}
-        </Button>
-      )}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        {sorted.length > SHOWN && !all && (
+          <button
+            type="button"
+            onClick={() => setAll(true)}
+            className="text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+          >
+            {t('showMore', { n: sorted.length - SHOWN })}
+          </button>
+        )}
+        {sessions.length > 1 && (
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() => run(() => api('/api/v1/me/sessions/revoke', { method: 'POST' }))}
+          >
+            {t('revokeOthers')}
+          </Button>
+        )}
+      </div>
       <FormError code={error} />
     </div>
   );
@@ -100,7 +122,7 @@ export function TotpSetup() {
   const [code, setCode] = useState('');
   if (!pending)
     return (
-      <div className="space-y-2">
+      <div className="space-y-3">
         <p className="text-sm">{t('totpWhy')}</p>
         <Button
           disabled={busy}
@@ -120,20 +142,28 @@ export function TotpSetup() {
     );
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         void run(() => api('/api/v1/me/totp/confirm', { method: 'POST', body: { code } }));
       }}
     >
       <p className="text-sm">{t('totpAdd')}</p>
-      <p className="rounded-md border bg-muted p-2 font-mono text-sm break-all">{pending.secret}</p>
-      <a href={pending.otpauthUri} className="text-sm underline">
+      <p className="rounded-card border border-border bg-secondary p-3 font-mono text-sm break-all">
+        {pending.secret}
+      </p>
+      <a
+        href={pending.otpauthUri}
+        className="inline-block text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+      >
         {t('totpOpenApp')}
       </a>
-      <label className="block space-y-1 text-sm">
-        <span className="font-medium">{t('totpCode')}</span>
+      <div className="space-y-1.5">
+        <label htmlFor="acct-totp" className={label}>
+          {t('totpCode')}
+        </label>
         <input
+          id="acct-totp"
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="\d{6}"
@@ -141,9 +171,9 @@ export function TotpSetup() {
           required
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-          className="w-32 rounded-md border bg-background px-2 py-1 font-mono tracking-widest"
+          className="field w-36 font-mono tracking-widest"
         />
-      </label>
+      </div>
       <FormError code={error} />
       <Button type="submit" disabled={busy || code.length !== 6}>
         {t('totpConfirm')}
@@ -157,22 +187,31 @@ export function DeletionRequest({ pending }: { pending: boolean }) {
   const { run, busy, error } = useAction();
   const [note, setNote] = useState('');
   const [confirm, setConfirm] = useState(false);
-  if (pending) return <p className="text-sm">{t('deletionPending')}</p>;
+  if (pending)
+    return <p className="rounded-card border border-border bg-card p-4 text-sm">{t('deletionPending')}</p>;
   return (
-    <div className="space-y-3">
-      <p className="text-sm">{t('deletionWhat')}</p>
-      <label className="block space-y-1 text-sm">
-        <span className="font-medium">{t('deletionNote')}</span>
+    <div className="space-y-4 rounded-card border border-destructive/40 p-5">
+      <p className="max-w-[60ch] text-sm">{t('deletionWhat')}</p>
+      <div className="space-y-1.5">
+        <label htmlFor="acct-del-note" className={label}>
+          {t('deletionNote')}
+        </label>
         <textarea
+          id="acct-del-note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={2000}
           rows={2}
-          className={input}
+          className={area}
         />
-      </label>
+      </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />{' '}
+        <input
+          type="checkbox"
+          className="size-4 accent-[var(--color-error)]"
+          checked={confirm}
+          onChange={(e) => setConfirm(e.target.checked)}
+        />
         {t('deletionConfirm')}
       </label>
       <FormError code={error} />
@@ -206,35 +245,48 @@ export function DataRequests({
   const [type, setType] = useState<'CORRECTION' | 'OBJECTION'>('CORRECTION');
   const [note, setNote] = useState('');
   return (
-    <div className="space-y-3 text-sm">
-      <p>
-        <a href="/api/v1/me/export" download className="font-medium underline">
+    <div className="space-y-8 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-card p-4">
+        <p className="max-w-[44ch] text-muted-foreground">{t('downloadHelp')}</p>
+        <a
+          href="/api/v1/me/export"
+          download
+          className="font-medium underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+        >
           {t('downloadData')}
-        </a>{' '}
-        <span className="text-muted-foreground">{t('downloadHelp')}</span>
-      </p>
-      <fieldset className="space-y-2">
-        <legend className="font-medium">{t('requestTitle')}</legend>
-        <label className="block">
-          {t('requestType')}
-          <select value={type} onChange={(e) => setType(e.target.value as typeof type)} className={input}>
+        </a>
+      </div>
+      <fieldset className="space-y-4">
+        <legend className="mb-3 font-medium">{t('requestTitle')}</legend>
+        <div className="space-y-1.5">
+          <label htmlFor="acct-req-type" className={label}>
+            {t('requestType')}
+          </label>
+          <select
+            id="acct-req-type"
+            value={type}
+            onChange={(e) => setType(e.target.value as typeof type)}
+            className="field w-full max-w-xs"
+          >
             <option value="CORRECTION">{t('requestTypes.CORRECTION')}</option>
             <option value="OBJECTION">{t('requestTypes.OBJECTION')}</option>
           </select>
-        </label>
-        <label className="block">
-          {t('requestNote')}
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="acct-req-note" className={label}>
+            {t('requestNote')}
+          </label>
           <textarea
+            id="acct-req-note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={2000}
-            rows={2}
-            className={input}
+            rows={3}
+            className={area}
           />
-        </label>
+        </div>
         <FormError code={error} />
         <Button
-          size="sm"
           disabled={busy || !note.trim()}
           onClick={() => run(() => api('/api/v1/me/data-requests', { method: 'POST', body: { type, note } }))}
         >
@@ -242,14 +294,28 @@ export function DataRequests({
         </Button>
       </fieldset>
       {requests.length > 0 && (
-        <ul className="space-y-1">
-          {requests.map((r) => (
-            <li key={r.id}>
-              {t(`requestTypes.${r.type}`)} · {t(`requestStatus.${r.status}`)} · {r.createdAt.slice(0, 10)}
-              {r.resolution && ` · ${r.resolution}`}
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-2">
+          <h3 className="font-medium">{t('requestsSent')}</h3>
+          <ul className="divide-y divide-border border-y border-border">
+            {requests.map((r) => (
+              <li key={r.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:gap-4">
+                <div>
+                  <p className="font-medium">{t(`requestTypes.${r.type}`)}</p>
+                  {r.resolution && <p className="text-muted-foreground">{r.resolution}</p>}
+                  {r.dueAt && r.status !== 'COMPLETED' && r.status !== 'REJECTED' && (
+                    <p className="text-muted-foreground">{t('requestDue', { date: r.dueAt.slice(0, 10) })}</p>
+                  )}
+                </div>
+                <p className="flex gap-3 text-muted-foreground sm:flex-col sm:items-end sm:gap-0">
+                  <span className="text-foreground">{t(`requestStatus.${r.status}`)}</span>
+                  <time dateTime={r.createdAt} className="tabular-nums">
+                    {r.createdAt.slice(0, 10)}
+                  </time>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

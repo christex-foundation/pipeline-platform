@@ -38,34 +38,41 @@ export function Verification({
   });
   const [sent, setSent] = useState(false);
   const field = (k: keyof typeof f, type = 'text') => (
-    <label className="block text-sm">
-      {t(`fields.${k}`)}
+    <label className="block space-y-1.5 text-sm font-medium">
+      <span className="block">{t(`fields.${k}`)}</span>
       {k === 'documents' ? (
         <textarea
           value={f[k]}
           onChange={(e) => setF({ ...f, [k]: e.target.value })}
-          rows={2}
-          className="mt-1 w-full rounded-md border bg-background p-1"
+          rows={3}
+          className="field h-auto w-full py-2 font-normal"
         />
       ) : (
         <input
           type={type}
           value={f[k]}
           onChange={(e) => setF({ ...f, [k]: e.target.value })}
-          className="mt-1 w-full rounded-md border bg-background px-2 py-1"
+          className="field w-full font-normal"
         />
       )}
     </label>
   );
   const latest = history[0];
   return (
-    <section aria-labelledby="verify-h" className="space-y-3 rounded-md border p-4">
-      <h2 id="verify-h" className="text-lg font-semibold">
-        {t('title')}
-      </h2>
-      <p className="text-sm text-muted-foreground">{t('why')}</p>
+    <section
+      aria-labelledby="verify-h"
+      className="space-y-5 rounded-card border border-border bg-card p-5 sm:p-7"
+    >
+      <div className="space-y-1">
+        <h2 id="verify-h" className="text-lg font-semibold">
+          {t('title')}
+        </h2>
+        <p className="max-w-[65ch] text-sm text-muted-foreground">{t('why')}</p>
+      </div>
       {latest && (
-        <p className="text-sm">
+        <p
+          className={`rounded-card border p-3 text-sm ${latest.state === 'VERIFIED' ? 'border-border' : 'border-warn/40 bg-warn/8'}`}
+        >
           {t(`state.${latest.state}`)}
           {latest.state === 'PENDING' && !latest.emailVerifiedAt && (
             <span className="block text-muted-foreground">{t('checkEmail')}</span>
@@ -76,10 +83,12 @@ export function Verification({
         </p>
       )}
       {sent ? (
-        <p className="text-sm">{t('sent')}</p>
+        <p role="status" className="text-sm text-success">
+          {t('sent')}
+        </p>
       ) : (
         <form
-          className="grid gap-2 sm:grid-cols-2"
+          className="grid gap-x-4 gap-y-5 sm:grid-cols-2"
           onSubmit={async (e) => {
             e.preventDefault();
             const body = {
@@ -98,7 +107,7 @@ export function Verification({
           {field('officialEmail', 'email')}
           {field('contactName')}
           <div className="sm:col-span-2">{field('documents')}</div>
-          <div className="space-y-1 sm:col-span-2">
+          <div className="space-y-3 sm:col-span-2">
             <FormError code={error} />
             <Button type="submit" disabled={busy}>
               {latest ? t('resubmit') : t('submit')}

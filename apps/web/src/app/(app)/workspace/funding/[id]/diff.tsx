@@ -19,11 +19,11 @@ export async function VersionDiff({ prev, next }: { prev: A; next: A }) {
     (_, i) => [prev.milestones[i], next.milestones[i]] as const,
   );
   return (
-    <details className="rounded-md border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">
+    <details className="group rounded-card border border-border text-sm">
+      <summary className="cursor-pointer px-4 py-3 font-medium hover:bg-secondary">
         {t('diffTitle', { a: prev.version, b: next.version })}
       </summary>
-      <div className="mt-2 space-y-2">
+      <div className="space-y-3 border-t border-border p-4">
         {(prev.totalMinor !== next.totalMinor || prev.currency !== next.currency) && (
           <p>
             {t('diffTotal', {
@@ -34,7 +34,7 @@ export async function VersionDiff({ prev, next }: { prev: A; next: A }) {
         )}
         <table className="w-full text-left">
           <thead>
-            <tr className="border-b">
+            <tr className="border-b border-border">
               <th className="py-1">{t('version', { v: prev.version })}</th>
               <th>{t('version', { v: next.version })}</th>
             </tr>
@@ -43,23 +43,21 @@ export async function VersionDiff({ prev, next }: { prev: A; next: A }) {
             {rows.map(([a, b], i) => {
               const same = a && b && a.title === b.title && a.allocationMinor === b.allocationMinor;
               return (
-                <tr key={i} className={`border-b ${same ? 'text-muted-foreground' : ''}`}>
-                  <td className="py-1">
-                    {a ? `${a.title} · ${amt(a.allocationMinor, prev.currency)}` : '—'}
-                  </td>
-                  <td>{b ? `${b.title} · ${amt(b.allocationMinor, next.currency)}` : '—'}</td>
+                <tr key={i} className={`border-b border-border ${same ? 'text-muted-foreground' : ''}`}>
+                  <td className="py-1">{a ? `${a.title}, ${amt(a.allocationMinor, prev.currency)}` : ''}</td>
+                  <td>{b ? `${b.title}, ${amt(b.allocationMinor, next.currency)}` : ''}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <pre className="overflow-x-auto whitespace-pre-wrap rounded bg-muted p-2 text-xs">
+        <pre className="overflow-x-auto whitespace-pre-wrap rounded-card bg-secondary p-3 text-xs">
           {lineDiff(prev.terms, next.terms).map((l, i) => (
             <span
               key={i}
               className={
                 l.kind === 'add'
-                  ? 'block bg-green-500/15'
+                  ? 'block bg-success/15'
                   : l.kind === 'del'
                     ? 'block bg-error/15 line-through'
                     : 'block'

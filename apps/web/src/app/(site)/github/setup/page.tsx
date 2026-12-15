@@ -6,6 +6,7 @@ import { getContainer } from '@/server/container';
 import { buttonVariants } from '@/components/ui/button';
 import { GitHubSetup } from './setup';
 import { PRIVATE } from '@/lib/seo';
+import { Notice, noticeBody } from '../../notice';
 
 export const metadata = PRIVATE;
 
@@ -31,29 +32,37 @@ export default async function SetupPage({
           .services.github.recordInstallRequest(actor, sp.state)
           .catch(() => null)
       : null;
-  return (
-    <main className="mx-auto max-w-xl space-y-4 px-6 py-10">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      {sp.installation_id && sp.code && sp.state ? (
-        <GitHubSetup installationId={sp.installation_id} code={sp.code} state={sp.state} />
-      ) : sp.setup_action === 'request' ? (
-        // Not an owner of that GitHub organization: GitHub sent the owners a request instead of installing.
-        <>
-          <p role="status" className="text-sm">
-            {t('requested')}
-          </p>
-          <Link
-            href={requested ? `/workspace/projects/${requested.projectId}` : '/workspace'}
-            className={buttonVariants({ variant: 'outline' })}
-          >
-            {t(requested ? 'backToProject' : 'backToWorkspace')}
-          </Link>
-        </>
-      ) : (
-        <p role="alert" className="text-sm">
-          {t('missing')}
+  if (sp.installation_id && sp.code && sp.state)
+    return (
+      <Notice mood="thinking" title={t('title')} wide>
+        <div className="mt-6">
+          <GitHubSetup installationId={sp.installation_id} code={sp.code} state={sp.state} />
+        </div>
+      </Notice>
+    );
+  // Not an owner of that GitHub organization: GitHub sent the owners a request instead of installing.
+  if (sp.setup_action === 'request')
+    return (
+      <Notice title={t('title')}>
+        <p role="status" className={noticeBody}>
+          {t('requested')}
         </p>
-      )}
-    </main>
+        <Link
+          href={requested ? `/workspace/projects/${requested.projectId}` : '/workspace'}
+          className={`${buttonVariants({ variant: 'outline', size: 'lg' })} mt-7 h-11 w-full`}
+        >
+          {t(requested ? 'backToProject' : 'backToWorkspace')}
+        </Link>
+      </Notice>
+    );
+  return (
+    <Notice mood="concerned" title={t('title')}>
+      <p role="alert" className={noticeBody}>
+        {t('missing')}
+      </p>
+      <Link href="/workspace" className={`${buttonVariants({ size: 'lg' })} mt-7 h-11 w-full`}>
+        {t('backToWorkspace')}
+      </Link>
+    </Notice>
   );
 }

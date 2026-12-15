@@ -16,23 +16,31 @@ export default async function ProfilePage() {
     s.identity.getMe(actor),
   ]);
   const uploaded = !!avatarKey(me.profile?.avatarUrl);
+  const avatar = uploaded ? me.profile!.avatarUrl : (me.image ?? null);
   const titles = Object.fromEntries(mine.tasks.map((x) => [x.id, x]));
+  const work = (
+    <MyWork
+      assignments={mine.assignments.map((a) => ({
+        id: a.id,
+        status: a.status,
+        taskId: a.taskId,
+        title: titles[a.taskId]?.title ?? '',
+        project: titles[a.taskId]?.project.name ?? '',
+        taskState: titles[a.taskId]?.state ?? '',
+        prs: titles[a.taskId]?.githubPrNumbers.length ?? 0,
+      }))}
+    />
+  );
+  // Tasks in hand are what to do next: they lead. With none, the page is about the profile itself.
+  const busy = mine.assignments.length > 0;
   return (
-    <main className="space-y-10">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{t('title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('help')}</p>
-        {mine.profile && (
-          <div className="flex flex-wrap items-center gap-3 pt-3">
-            <ShareLink path={`/contributors/${mine.profile.handle}`} title={mine.profile.handle} />
-            <a href={`/contributors/${mine.profile.handle}`} className="text-sm underline">
-              {t('viewPublic')}
-            </a>
-            <p className="w-full text-xs text-muted-foreground">{t('shareHelp')}</p>
-          </div>
-        )}
+    <main className="space-y-12">
+      <header className="max-w-3xl space-y-2">
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('help')}</p>
       </header>
-      <AvatarUpload src={uploaded ? me.profile!.avatarUrl : (me.image ?? null)} uploaded={uploaded} />
+      <Claim githubLinked={mine.githubLinked} claimable={mine.claimable} />
+      {busy && <div className="max-w-3xl">{work}</div>}
       <ProfileForm
         identity={{ displayName: me.profile?.displayName ?? me.name ?? '', bio: me.profile?.bio ?? '' }}
         profile={
@@ -43,29 +51,38 @@ export default async function ProfilePage() {
         }
         skills={mine.skills.map((k) => ({ slug: k.slug, name: k.name }))}
         sdgs={sdgs.map((g) => ({ id: g.id, title: g.title }))}
+        avatar={avatar}
+        photo={<AvatarUpload src={avatar} uploaded={uploaded} />}
+        share={
+          mine.profile && (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-4">
+                <ShareLink path={`/contributors/${mine.profile.handle}`} title={mine.profile.handle} />
+                <a
+                  href={`/contributors/${mine.profile.handle}`}
+                  className="text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                >
+                  {t('viewPublic')}
+                </a>
+              </div>
+              <p className="text-sm text-muted-foreground">{t('shareHelp')}</p>
+            </div>
+          )
+        }
       />
-      <Claim githubLinked={mine.githubLinked} claimable={mine.claimable} />
-      <MyWork
-        assignments={mine.assignments.map((a) => ({
-          id: a.id,
-          status: a.status,
-          taskId: a.taskId,
-          title: titles[a.taskId]?.title ?? '',
-          project: titles[a.taskId]?.project.name ?? '',
-          taskState: titles[a.taskId]?.state ?? '',
-          prs: titles[a.taskId]?.githubPrNumbers.length ?? 0,
-        }))}
-      />
-      <Contributions
-        items={mine.contributions.map((c) => ({
-          id: c.id,
-          title: c.title,
-          type: c.type,
-          status: c.status,
-          project: c.project.name,
-          openCorrection: c.corrections.some((x) => x.status === 'OPEN'),
-        }))}
-      />
+      <div className="grid max-w-6xl gap-12 border-t border-border pt-12 lg:grid-cols-2">
+        {!busy && work}
+        <Contributions
+          items={mine.contributions.map((c) => ({
+            id: c.id,
+            title: c.title,
+            type: c.type,
+            status: c.status,
+            project: c.project.name,
+            openCorrection: c.corrections.some((x) => x.status === 'OPEN'),
+          }))}
+        />
+      </div>
     </main>
   );
 }

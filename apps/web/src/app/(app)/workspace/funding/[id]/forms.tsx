@@ -91,11 +91,12 @@ export function Editor({
   }
   const set = (i: number, patch: Partial<Row>) =>
     setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  const input = 'w-full rounded-md border bg-background px-2 py-1';
+  const input = 'field mt-1.5 w-full font-normal';
+  const area = 'field mt-1.5 h-auto w-full py-2 font-normal';
   return (
     <form
       aria-labelledby="editor-h"
-      className="space-y-3 rounded-md border p-4"
+      className="space-y-6 rounded-card border border-border p-5 sm:p-7"
       onSubmit={(e) => {
         e.preventDefault();
         if (!balanced || !totalMinor) return setError('funding.allocations_mismatch');
@@ -118,12 +119,14 @@ export function Editor({
         );
       }}
     >
-      <h2 id="editor-h" className="font-semibold">
-        {t(mode === 'propose' ? 'proposeTitle' : 'reviseTitle')}
-      </h2>
-      <p className="text-xs text-muted-foreground">{t('reviseHelp')}</p>
-      <div className="grid gap-2 sm:grid-cols-[8rem_1fr]">
-        <label className="text-sm">
+      <div className="space-y-1">
+        <h2 id="editor-h" className="text-lg font-semibold">
+          {t(mode === 'propose' ? 'proposeTitle' : 'reviseTitle')}
+        </h2>
+        <p className="max-w-[65ch] text-sm text-muted-foreground">{t('reviseHelp')}</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-[9rem_minmax(0,16rem)]">
+        <label className="text-sm font-medium">
           {t('currency')}
           <select
             value={currency}
@@ -135,7 +138,7 @@ export function Editor({
             ))}
           </select>
         </label>
-        <label className="text-sm">
+        <label className="text-sm font-medium">
           {t('totalLabel')}
           <input
             inputMode="decimal"
@@ -145,16 +148,15 @@ export function Editor({
           />
         </label>
       </div>
-      <label className="block text-sm">
+      <label className="block text-sm font-medium">
         {t('terms')}
-        <textarea value={terms} onChange={(e) => setTerms(e.target.value)} rows={4} className={input} />
+        <textarea value={terms} onChange={(e) => setTerms(e.target.value)} rows={5} className={area} />
       </label>
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">{t('milestones')}</legend>
+        <legend className="mb-3 text-sm font-medium">{t('milestones')}</legend>
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            size="sm"
             variant="outline"
             disabled={drafting || !totalMinor}
             onClick={() => void draftMilestones()}
@@ -162,18 +164,21 @@ export function Editor({
             {drafting ? t('drafting') : t('draft')}
           </Button>
           {aiDraft && (
-            <span className="rounded border px-1.5 text-xs">
+            <span className="rounded-control border border-border px-2 py-0.5 text-sm text-muted-foreground">
               {t(aiDraft === 'AI' ? 'draftAi' : 'draftStandard')}
             </span>
           )}
         </div>
         {rows.map((r, i) => (
-          <div key={i} className="grid gap-2 rounded-md border p-2 sm:grid-cols-2">
-            <label className="text-sm">
+          <div key={i} className="grid gap-4 rounded-card border border-border bg-card p-4 sm:grid-cols-2">
+            <p data-num className="font-display text-sm text-signal-text sm:col-span-2">
+              {String(i + 1).padStart(2, '0')}
+            </p>
+            <label className="text-sm font-medium">
               {t('mTitle')}
               <input value={r.title} onChange={(e) => set(i, { title: e.target.value })} className={input} />
             </label>
-            <label className="text-sm">
+            <label className="text-sm font-medium">
               {t('mAmount', { currency })}
               <input
                 inputMode="decimal"
@@ -182,36 +187,38 @@ export function Editor({
                 className={input}
               />
             </label>
-            <label className="text-sm">
+            <label className="text-sm font-medium">
               {t('mDeliverables')}
               <textarea
                 value={r.deliverables}
                 onChange={(e) => set(i, { deliverables: e.target.value })}
-                rows={2}
-                className={input}
+                rows={3}
+                className={area}
               />
             </label>
-            <label className="text-sm">
+            <label className="text-sm font-medium">
               {t('mCriteria')}
               <textarea
                 value={r.criteria}
                 onChange={(e) => set(i, { criteria: e.target.value })}
-                rows={2}
-                className={input}
+                rows={3}
+                className={area}
               />
             </label>
-            <label className="text-sm">
+            <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                className="size-4 accent-[var(--color-signal)]"
                 checked={r.public}
                 onChange={(e) => set(i, { public: e.target.checked })}
-              />{' '}
+              />
               {t('mPublic')}
             </label>
             {rows.length > 1 && (
               <Button
                 type="button"
-                size="xs"
+                className="justify-self-start sm:justify-self-end"
+                size="sm"
                 variant="ghost"
                 onClick={() => setRows(rows.filter((_, j) => j !== i))}
               >
@@ -222,7 +229,6 @@ export function Editor({
         ))}
         <Button
           type="button"
-          size="sm"
           variant="outline"
           onClick={() =>
             setRows([...rows, { title: '', amount: '', deliverables: '', criteria: '', public: false }])
@@ -231,19 +237,21 @@ export function Editor({
           {t('addMilestone')}
         </Button>
       </fieldset>
-      <p aria-live="polite" className={`text-sm ${balanced ? '' : 'text-destructive'}`}>
-        {allocated === null || totalMinor === null
-          ? t('badAmount')
-          : t('allocated', {
-              allocated: fromMinor(allocated.toString(), currency),
-              total: fromMinor(totalMinor, currency),
-              currency,
-            })}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-border pt-5">
+        <p aria-live="polite" className={`text-sm ${balanced ? 'text-success' : 'text-destructive'}`}>
+          {allocated === null || totalMinor === null
+            ? t('badAmount')
+            : t('allocated', {
+                allocated: fromMinor(allocated.toString(), currency),
+                total: fromMinor(totalMinor, currency),
+                currency,
+              })}
+        </p>
+        <Button type="submit" size="lg" className="sm:order-first" disabled={busy || !balanced}>
+          {t(mode === 'propose' ? 'propose' : 'saveVersion')}
+        </Button>
+      </div>
       <FormError code={error} />
-      <Button type="submit" disabled={busy || !balanced}>
-        {t(mode === 'propose' ? 'propose' : 'saveVersion')}
-      </Button>
     </form>
   );
 }
@@ -261,7 +269,6 @@ export function Decisions({
 }) {
   const t = useTranslations('Funding');
   const { run, busy, error } = useAction();
-  const [reason, setReason] = useState('');
   const approve = (party: 'FUNDER' | 'OWNER') =>
     run(() =>
       api(`/api/v1/funding/${id}/approve`, {
@@ -269,42 +276,77 @@ export function Decisions({
         body: { party, version: latest!.version, contentHash: latest!.contentHash },
       }),
     );
+  const mine = (party: 'FUNDER' | 'OWNER') =>
+    !!latest &&
+    (party === 'FUNDER' ? you.funderApprover : you.ownerApprover) &&
+    !latest.approvals.includes(party);
+  const waiting = latest
+    ? (['FUNDER', 'OWNER'] as const).filter((p) => !latest.approvals.includes(p) && !mine(p))
+    : [];
+  const act = mine('FUNDER') || mine('OWNER') || canActivate;
   return (
-    <section aria-labelledby="decide-h" className="space-y-2 rounded-md border p-4">
-      <h2 id="decide-h" className="font-semibold">
+    <section
+      aria-labelledby="decide-h"
+      className={`space-y-3 rounded-card border p-5 ${act ? 'border-field bg-card' : 'border-border'}`}
+    >
+      <h2 id="decide-h" className="text-lg font-semibold">
         {t('decisions')}
       </h2>
-      <div className="flex flex-wrap gap-2">
-        {latest && you.funderApprover && !latest.approvals.includes('FUNDER') && (
-          <Button size="sm" disabled={busy} onClick={() => approve('FUNDER')}>
-            {t('approveAs', { party: t('party.FUNDER'), v: latest.version })}
-          </Button>
-        )}
-        {latest && you.ownerApprover && !latest.approvals.includes('OWNER') && (
-          <Button size="sm" disabled={busy} onClick={() => approve('OWNER')}>
-            {t('approveAs', { party: t('party.OWNER'), v: latest.version })}
-          </Button>
-        )}
-        {canActivate && (
-          <Button
-            size="sm"
-            disabled={busy}
-            onClick={() => run(() => api(`/api/v1/funding/${id}/activate`, { method: 'POST' }))}
-          >
-            {t('activate')}
-          </Button>
-        )}
-      </div>
-      <label className="block text-sm">
-        {t('cancelReason')}
+      {!latest && <p className="text-sm text-muted-foreground">{t('nothingYet')}</p>}
+      {waiting.map((p) => (
+        <p key={p} className="text-sm text-muted-foreground">
+          {t('waitingFor', { party: t(`party.${p}`), v: latest!.version })}
+        </p>
+      ))}
+      {act && (
+        <div className="flex flex-wrap gap-2 pt-1">
+          {mine('FUNDER') && (
+            <Button disabled={busy} onClick={() => approve('FUNDER')}>
+              {t('approveAs', { party: t('party.FUNDER'), v: latest!.version })}
+            </Button>
+          )}
+          {mine('OWNER') && (
+            <Button disabled={busy} onClick={() => approve('OWNER')}>
+              {t('approveAs', { party: t('party.OWNER'), v: latest!.version })}
+            </Button>
+          )}
+          {canActivate && (
+            <Button
+              disabled={busy}
+              onClick={() => run(() => api(`/api/v1/funding/${id}/activate`, { method: 'POST' }))}
+            >
+              {t('activate')}
+            </Button>
+          )}
+        </div>
+      )}
+      <FormError code={error} />
+    </section>
+  );
+}
+
+/** Ending it is rare and final, so it sits last, apart from the decisions that move it forward. */
+export function CancelFunding({ id }: { id: string }) {
+  const t = useTranslations('Funding');
+  const { run, busy, error } = useAction();
+  const [reason, setReason] = useState('');
+  return (
+    <section aria-labelledby="cancel-h" className="space-y-3 rounded-card border border-destructive/40 p-5">
+      <h2 id="cancel-h" className="text-lg font-semibold text-destructive">
+        {t('endTitle')}
+      </h2>
+      <div className="space-y-1.5">
+        <label htmlFor="fund-cancel" className="block text-sm font-medium">
+          {t('cancelReason')}
+        </label>
         <input
+          id="fund-cancel"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          className="w-full rounded-md border bg-background px-2 py-1"
+          className="field w-full"
         />
-      </label>
+      </div>
       <Button
-        size="sm"
         variant="destructive"
         disabled={busy || reason.trim().length < 10}
         onClick={() => run(() => api(`/api/v1/funding/${id}/cancel`, { method: 'POST', body: { reason } }))}
