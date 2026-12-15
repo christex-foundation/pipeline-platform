@@ -7,15 +7,30 @@ type Stage = { title: string; body: string };
 
 const RHYTHM = ['dot', 'dash', 'dot', 'dash', 'dot'] as const;
 
-/** The Raydr mark's dot-dash rhythm, one mark per step, lit up to this step: how far along the project is. */
+/**
+ * The Raydr mark's dot-dash rhythm, one mark per step, lit up to this step: how far along the project is. As the
+ * steps pan past, marigold pours into the lit marks one after another, like dye soaking along the thread. The pour
+ * runs on the pan's scroll timeline (globals.css, `.steps-pour`); its resting state is the full mark.
+ */
 function Progress({ step }: { step: number }) {
+  // Card i pours while it crosses the frame: a window of the pan's progress, split evenly across its lit marks.
+  const start = step === 0 ? 0 : (step - 1) * 20 + 5;
+  const end = step * 20 + 15;
+  const slice = (end - start) / (step + 1);
   return (
     <span aria-hidden className="mt-10 flex h-7 items-center gap-3">
       {RHYTHM.map((m, i) => (
         <span
           key={i}
-          className={`h-full rounded-full ${m === 'dot' ? 'aspect-square' : 'aspect-[2.8]'} ${i <= step ? 'bg-signal' : 'bg-field'}`}
-        />
+          className={`relative h-full overflow-hidden rounded-full bg-field ${m === 'dot' ? 'aspect-square' : 'aspect-[2.8]'}`}
+        >
+          {i <= step && (
+            <span
+              className="steps-pour absolute inset-0 origin-left rounded-full bg-signal"
+              style={{ animationRange: `contain ${start + slice * i}% contain ${start + slice * (i + 1)}%` }}
+            />
+          )}
+        </span>
       ))}
     </span>
   );

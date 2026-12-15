@@ -646,6 +646,12 @@ svg:is(.lucide-arrow-right, .lucide-arrow-up-right) {
     .steps-pan-fill {
       animation-name: steps-fill;
     }
+    /* Each lit step mark fills like liquid: the dye slides in with a rounded front, thin at first, and swells to
+       fill the mark with a small overshoot. The card sets its own animation-range. */
+    .steps-pour {
+      animation: steps-pour linear both;
+      animation-timeline: --steps;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     /* The screenshot pushes in from 86% as it comes up to the middle of the screen. */
@@ -689,6 +695,17 @@ svg:is(.lucide-arrow-right, .lucide-arrow-up-right) {
 @keyframes steps-pan {
   to {
     transform: translateX(var(--pan));
+  }
+}
+@keyframes steps-pour {
+  from {
+    transform: translateX(-102%) scaleY(0.5);
+  }
+  70% {
+    transform: translateX(-12%) scaleY(1.12);
+  }
+  to {
+    transform: none;
   }
 }
 @keyframes steps-fill {
