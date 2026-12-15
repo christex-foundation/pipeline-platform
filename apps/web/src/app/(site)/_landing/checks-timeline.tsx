@@ -105,15 +105,16 @@ export function ChecksTimeline({
               <Mark status={r.status} />
             </span>
             <div className="checks-in pt-1.5" style={{ animationTimeline: line(i) }}>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6">
-                <h3 className="text-lg leading-snug font-semibold">
+              {/* Phones: the chip goes under the title, so the title keeps the column's full width. */}
+              <div className="flex flex-col items-start gap-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6">
+                <h3 className="text-base leading-snug font-semibold sm:text-lg">
                   <span className="mr-3 font-display text-sm text-ink-3 tabular-nums">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   {r.name}
                 </h3>
                 <span
-                  className={`mt-1 rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap ${CHIP[r.status]}`}
+                  className={`rounded-full border px-2.5 sm:mt-1 py-0.5 text-xs whitespace-nowrap ${CHIP[r.status]}`}
                 >
                   {labels.status[r.status]}
                 </span>
