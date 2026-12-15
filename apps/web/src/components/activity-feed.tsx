@@ -36,32 +36,45 @@ export async function ActivityFeed({
       <p className="mt-2 max-w-[70ch] text-sm text-muted-foreground">
         {t('active', { n: feed.activeContributors, days: feed.windowDays })}
       </p>
-      <div className="mt-5 space-y-4">
-        <Box Icon={ListTodo} title={t('box.tasks')} empty={t('box.noTasks')}>
-          {of('task').map((i) => (
-            <Row key={i.id} lead={icon(ListTodo)} title={i.text} meta={t('row.task', { when: date(i.at) })} />
-          ))}
-        </Box>
-        <Box Icon={ClipboardCheck} title={t('box.checks')} empty={t('box.noChecks')}>
-          {of('assessment').map((i) => (
-            <Row
-              key={i.id}
-              lead={icon(ClipboardCheck)}
-              title={t('row.checkTitle', { text: i.text })}
-              meta={t('row.check', { when: date(i.at) })}
-            />
-          ))}
-        </Box>
-        <Box Icon={GitCommitHorizontal} title={t('box.contributions')} empty={t('box.noContributions')}>
-          {of('contribution').map((i) => (
-            <Row
-              key={i.id}
-              lead={icon(GitCommitHorizontal)}
-              title={i.text}
-              meta={t('row.contribution', { who: i.who ?? t('someone'), when: date(i.at) })}
-            />
-          ))}
-        </Box>
+      {/* Boxes with nothing in them are left out (one Dit per screen, not one per empty box); none at all is one line. */}
+      {!feed.items.length && <p className="mt-5 text-sm text-muted-foreground">{t('empty')}</p>}
+      <div className="mt-5 space-y-4 empty:hidden">
+        {!!of('task').length && (
+          <Box Icon={ListTodo} title={t('box.tasks')} empty={t('box.noTasks')}>
+            {of('task').map((i) => (
+              <Row
+                key={i.id}
+                lead={icon(ListTodo)}
+                title={i.text}
+                meta={t('row.task', { when: date(i.at) })}
+              />
+            ))}
+          </Box>
+        )}
+        {!!of('assessment').length && (
+          <Box Icon={ClipboardCheck} title={t('box.checks')} empty={t('box.noChecks')}>
+            {of('assessment').map((i) => (
+              <Row
+                key={i.id}
+                lead={icon(ClipboardCheck)}
+                title={t('row.checkTitle', { text: i.text })}
+                meta={t('row.check', { when: date(i.at) })}
+              />
+            ))}
+          </Box>
+        )}
+        {!!of('contribution').length && (
+          <Box Icon={GitCommitHorizontal} title={t('box.contributions')} empty={t('box.noContributions')}>
+            {of('contribution').map((i) => (
+              <Row
+                key={i.id}
+                lead={icon(GitCommitHorizontal)}
+                title={i.text}
+                meta={t('row.contribution', { who: i.who ?? t('someone'), when: date(i.at) })}
+              />
+            ))}
+          </Box>
+        )}
       </div>
     </section>
   );
