@@ -105,11 +105,16 @@ export default async function Home() {
               <Link
                 href="/workspace/projects/new"
                 prefetch={false}
+                data-magnetic
                 className={buttonVariants({ size: 'xl' })}
               >
                 {t('register')}
               </Link>
-              <Link href="/explore" className={buttonVariants({ size: 'xl', variant: 'outline' })}>
+              <Link
+                href="/explore"
+                data-magnetic
+                className={buttonVariants({ size: 'xl', variant: 'outline' })}
+              >
                 {t('explore')}
               </Link>
             </div>
@@ -253,7 +258,7 @@ export default async function Home() {
             href="/tour"
             aria-label={t('tourCta')}
             data-kind="product"
-            className="block overflow-hidden rounded-card border border-border bg-card transition-colors duration-(--dur-short) hover:border-field"
+            className="card-fx block overflow-hidden rounded-card border border-border bg-card hover:border-field"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot below the fold */}
             <img
@@ -356,6 +361,7 @@ export default async function Home() {
               <Link
                 href="/workspace/projects/new"
                 prefetch={false}
+                data-magnetic
                 className={buttonVariants({ size: 'xl' })}
               >
                 {t('register')}

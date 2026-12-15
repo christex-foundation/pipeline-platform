@@ -15,10 +15,12 @@ export function ReadinessSignal({
   const lit = Math.max(0, Math.min(total, Math.round(met)));
   return (
     <span aria-hidden="true" className={`inline-flex items-center ${className}`}>
+      {/* Hovering the card or link around it sends a ripple down the line, one mark after another. */}
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
-          className={`h-full shrink-0 rounded-full ${i < lit ? 'aspect-square bg-signal' : 'aspect-[2.6] bg-field/45'}`}
+          style={{ transitionDelay: `${i * 30}ms` }}
+          className={`h-full shrink-0 rounded-full transition-transform duration-(--dur-short) ease-out group-hover:-translate-y-0.5 ${i < lit ? 'aspect-square bg-signal' : 'aspect-[2.6] bg-field/45'}`}
         />
       ))}
     </span>

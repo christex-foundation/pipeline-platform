@@ -91,7 +91,10 @@ export function ProjectCard({
   const total = contributors ? contributors.people.length + contributors.others : 0;
   const cover = p.showcase?.cover;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-card transition-colors duration-(--dur-short) hover:border-field">
+    <article
+      data-spotlight
+      className="card-fx group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-card hover:border-field"
+    >
       <div aria-hidden className="relative aspect-[16/7] overflow-hidden border-b border-border bg-paper">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route

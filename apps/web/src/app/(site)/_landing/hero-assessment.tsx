@@ -79,7 +79,7 @@ export function HeroAssessment({
   const running = step < rows.length;
 
   return (
-    <div ref={panel} className="rounded-card border border-border bg-card">
+    <div ref={panel} data-spotlight className="glow-fx rounded-card border border-border bg-card">
       <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
         <div className="min-w-0">
           <p className="truncate font-semibold">{labels.project}</p>

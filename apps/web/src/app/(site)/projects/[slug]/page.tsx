@@ -157,7 +157,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                   <Reveal as="li" key={m.id} delay={n * 0.05}>
                     <Link
                       href={`/projects/${p.slug}/showcase`}
-                      className="group block aspect-[16/10] overflow-hidden rounded-card border border-border bg-card hover:border-field"
+                      className="card-fx group block aspect-[16/10] overflow-hidden rounded-card border border-border bg-card hover:border-field"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
                       <img

@@ -14,16 +14,16 @@ set; they differ only in composition. Tokens live in `src/app/tokens.css`; shadc
 
 ## Colour (tokens only; never a literal colour, never a Tailwind palette colour like `amber-300`)
 
-| Role | Utility | Notes |
-| --- | --- | --- |
-| Page | `bg-background` (paper) | cotton in light, indigo in dark (device setting) |
-| Raised surface | `bg-card` (paper-2), `bg-secondary`/`bg-accent` (paper-3) | one step per nesting level, never a card in a card |
-| Text | `text-foreground` (ink), `text-ink-2`, `text-muted-foreground` (ink-3) | |
-| Lines | `border-border` (rule) for dividers; `border-field` for control edges (3:1) | |
-| Action | `bg-primary text-primary-foreground` (marigold / indigo ink) | marigold is for the action and for "met" only |
-| Marigold text | `text-signal-text` | never `text-primary` for text |
-| States | `text-warn`/`bg-warn/8`, `text-error`/`bg-error/15`, `text-success`, `text-destructive` | warn is rust, not marigold |
-| Indigo band | add class `night` to a section | stays indigo in both modes; components inside follow |
+| Role           | Utility                                                                                 | Notes                                                |
+| -------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Page           | `bg-background` (paper)                                                                 | cotton in light, indigo in dark (device setting)     |
+| Raised surface | `bg-card` (paper-2), `bg-secondary`/`bg-accent` (paper-3)                               | one step per nesting level, never a card in a card   |
+| Text           | `text-foreground` (ink), `text-ink-2`, `text-muted-foreground` (ink-3)                  |                                                      |
+| Lines          | `border-border` (rule) for dividers; `border-field` for control edges (3:1)             |                                                      |
+| Action         | `bg-primary text-primary-foreground` (marigold / indigo ink)                            | marigold is for the action and for "met" only        |
+| Marigold text  | `text-signal-text`                                                                      | never `text-primary` for text                        |
+| States         | `text-warn`/`bg-warn/8`, `text-error`/`bg-error/15`, `text-success`, `text-destructive` | warn is rust, not marigold                           |
+| Indigo band    | add class `night` to a section                                                          | stays indigo in both modes; components inside follow |
 
 ## Type
 
@@ -74,6 +74,19 @@ set; they differ only in composition. Tokens live in `src/app/tokens.css`; shadc
 - Animate `transform` and `opacity` only. Every motion has a `prefers-reduced-motion` fallback that shows the final state.
   Content is visible with scripting off.
 - App screens: state changes only (a check landing, a row added), no scroll scenes.
+- The signal layer, site-wide (globals.css, end of file):
+  - `<Wordmark animated>` sends the mark as Morse (dot, dash, dot key on, hold, fade). Used in the header, footer, app
+    sidebar and admin. Exported GIFs for use outside the site: `public/brand/raydr-*.gif`.
+  - `SignalField` (root layout): faint drifting Morse marks and grain behind everything, seen only in open space;
+    marks near the pointer light in marigold. Sections that paint their own background cover it.
+  - `PointerFx` (root layout): one pointer listener, mouse only. `data-spotlight` gets the pointer position for a glow;
+    `data-magnetic` pulls a primary control a few pixels (the `translate` property). Use magnets on one or two actions
+    per screen, never on forms.
+  - `.card-fx` on a card that is a link: 3px lift plus the glow. `.glow-fx` on a panel that is not a link: glow only.
+  - The header morphs from a bar into a floating pill after 40px of scroll (`HeaderShell`, layout FLIP); nav links
+    share a gliding hover highlight.
+  - `PageTransition` wraps page content in the site, app shell and admin: a view transition keyed by path, so
+    filters and form refreshes never animate.
 
 ## Copy
 

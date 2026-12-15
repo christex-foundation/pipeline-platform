@@ -254,7 +254,7 @@
   }
 }
 
-/* Page enter (template.tsx) and in-view reveals are scripted; this keeps them still for reduced motion. */
+/* In-view reveals are scripted; this keeps them still for reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -308,4 +308,219 @@ details.faq[open] > :not(summary) {
 /* The floating assistant button must never sit on the footer's readiness disclaimer. */
 body:has([data-assistant-fab]) footer {
   padding-bottom: 5.5rem;
+}
+
+/* ---- Signal layer: the field behind the page, pointer effects, card micro-interactions, page transitions ---- */
+
+/* The field: faint Morse marks and cloth grain, fixed behind everything, seen only in open space. It drifts one
+   tile every minute (transform only); the marks near the pointer light in marigold. */
+.signal-field {
+  --morse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cg fill='black'%3E%3Ccircle cx='6' cy='8' r='2'/%3E%3Crect x='14' y='6' width='12' height='4' rx='2'/%3E%3Ccircle cx='34' cy='8' r='2'/%3E%3Crect x='58' y='6' width='12' height='4' rx='2'/%3E%3Ccircle cx='78' cy='8' r='2'/%3E%3Crect x='4' y='30' width='12' height='4' rx='2'/%3E%3Crect x='22' y='30' width='12' height='4' rx='2'/%3E%3Ccircle cx='44' cy='32' r='2'/%3E%3Ccircle cx='64' cy='32' r='2'/%3E%3Crect x='72' y='30' width='12' height='4' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* The layers start one tile up and left, and drift back by one tile: seamless, and always inside the screen box. */
+.signal-field > * {
+  position: absolute;
+  inset: -48px 0 0 -96px;
+  animation: field-drift 60s linear infinite;
+}
+.signal-field-base {
+  background-color: color-mix(in oklch, var(--color-ink) 7%, transparent);
+  mask: var(--morse) 0 0 / 96px 48px repeat;
+}
+.signal-field-glow {
+  background-color: var(--color-signal);
+  opacity: 0.7;
+  mask-image:
+    radial-gradient(180px circle at var(--fx, -999px) var(--fy, -999px), var(--color-ink), transparent 75%),
+    var(--morse);
+  mask-size:
+    100% 100%,
+    96px 48px;
+  mask-repeat: no-repeat, repeat;
+  mask-composite: intersect;
+}
+.signal-field-grain {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+}
+@keyframes field-drift {
+  to {
+    transform: translate(96px, 48px);
+  }
+}
+
+/* The logo sends its letter: dot, dash, dot key on in turn like a signal lamp, hold, and fade back. */
+.signal-send .sig {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: 5.6s var(--ease-in-out) infinite both;
+}
+.signal-send .sig-1 {
+  animation-name: sig-dot-1;
+}
+.signal-send .sig-2 {
+  transform-origin: left center;
+  animation-name: sig-dash;
+}
+.signal-send .sig-3 {
+  animation-name: sig-dot-3;
+}
+@keyframes sig-dot-1 {
+  0%,
+  92%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  7% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sig-dash {
+  0%,
+  10%,
+  92%,
+  100% {
+    opacity: 0.25;
+    transform: scaleX(0.8);
+  }
+  22%,
+  80% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes sig-dot-3 {
+  0%,
+  22%,
+  92%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  29% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  34%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Cards: a hover lift, and a marigold glow under the pointer (PointerFx sets --sx/--sy on [data-spotlight]). */
+.card-fx,
+.glow-fx {
+  position: relative;
+  isolation: isolate;
+}
+.card-fx {
+  transition:
+    translate var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+.card-fx:hover {
+  translate: 0 -3px;
+}
+:is(.card-fx, .glow-fx)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--sx, 50%) var(--sy, 50%),
+    color-mix(in oklch, var(--color-signal) 16%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+:is(.card-fx, .glow-fx):hover::before {
+  opacity: 1;
+}
+
+/* The hero's lamp: a warm pool of light that follows the pointer across the cloth. */
+.cursor-glow {
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    460px circle at var(--sx, -999px) var(--sy, -999px),
+    color-mix(in oklch, var(--color-signal) 22%, transparent),
+    transparent 65%
+  );
+}
+
+/* Magnetic controls ease toward the pointer and back; the press scale keeps its own transform. */
+[data-magnetic] {
+  transition-property: background-color, border-color, color, transform, translate;
+  transition-duration:
+    var(--dur-micro), var(--dur-micro), var(--dur-micro), var(--dur-micro), var(--dur-long);
+}
+
+/* Arrows nudge the way they point when their link or card is hovered. */
+svg:is(.lucide-arrow-right, .lucide-arrow-up-right) {
+  transition: translate var(--dur-short) var(--ease-out);
+}
+:is(a, button, .group):hover svg.lucide-arrow-right {
+  translate: 3px 0;
+}
+:is(a, button, .group):hover svg.lucide-arrow-up-right {
+  translate: 2px -2px;
+}
+
+/* Page transitions (PageTransition): the old page lifts and fades, the new one rises in after it. Only the content
+   moves; the root snapshot swaps instantly, so the header and sidebar never flicker. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: page-out 180ms var(--ease-in) both;
+}
+::view-transition-new(.page-in) {
+  animation: page-in 460ms var(--ease-out) 90ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-field > *,
+  .signal-send .sig {
+    animation: none;
+  }
+  .signal-send .sig {
+    opacity: 1;
+  }
+  .card-fx:hover {
+    translate: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
