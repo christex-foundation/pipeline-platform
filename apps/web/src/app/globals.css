@@ -577,3 +577,127 @@ svg:is(.lucide-arrow-right, .lucide-arrow-up-right) {
 [data-docked] .nav-marker {
   translate: 0 -4px;
 }
+
+/* The site header (HeaderShell): the bar fades out and the pill fades in and settles; the links drop 4px to sit in
+   the pill's middle. Transform and opacity only. */
+.site-header-bar,
+.site-header-pill,
+.site-header-content {
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out),
+    translate var(--dur-long) var(--ease-out);
+}
+.site-header-pill {
+  opacity: 0;
+  transform: translateY(-6px) scaleX(1.03);
+}
+[data-docked] .site-header-bar {
+  opacity: 0;
+}
+[data-docked] .site-header-pill {
+  opacity: 1;
+  transform: none;
+}
+[data-docked] .site-header-content {
+  translate: 0 4px;
+}
+
+/* The landing's scroll scenes, as CSS scroll timelines: wide screens, motion allowed, timelines supported.
+   Everyone else sees the still poster, the plain list of steps and the screenshot at full size. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    /* Hero: the poster holds for 75vh of scroll while the camera moves. */
+    .hero-scene {
+      height: 175vh;
+      view-timeline-name: --hero;
+    }
+    .hero-scene-bg,
+    .hero-scene-text,
+    .hero-scene-signal {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero;
+      animation-range: contain 0% exit 100%;
+    }
+    .hero-scene-bg {
+      animation-name: hero-bg;
+    }
+    .hero-scene-text {
+      animation-name: hero-text;
+    }
+    .hero-scene-signal {
+      animation-name: hero-signal;
+    }
+    /* Steps: the track pans by --pan (measured by StepsPan) while the line above fills. */
+    .steps-pan {
+      view-timeline-name: --steps;
+    }
+    .steps-pan-track,
+    .steps-pan-fill {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --steps;
+      animation-range: contain 0% contain 100%;
+    }
+    .steps-pan-track {
+      animation-name: steps-pan;
+    }
+    .steps-pan-fill {
+      animation-name: steps-fill;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The screenshot pushes in from 86% as it comes up to the middle of the screen. */
+    .zoom-in {
+      animation: zoom-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+@keyframes hero-bg {
+  to {
+    transform: scale(1.18);
+  }
+}
+@keyframes hero-text {
+  0%,
+  5% {
+    opacity: 1;
+    transform: none;
+  }
+  40% {
+    opacity: 0;
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+}
+@keyframes hero-signal {
+  0%,
+  10% {
+    transform: none;
+  }
+  60%,
+  100% {
+    transform: translate(-132%, -160%) scale(1.9);
+  }
+}
+@keyframes steps-pan {
+  to {
+    transform: translateX(var(--pan));
+  }
+}
+@keyframes steps-fill {
+  from {
+    transform: scaleX(0.06);
+  }
+}
+@keyframes zoom-in {
+  from {
+    transform: translateY(48px) scale(0.86);
+  }
+}

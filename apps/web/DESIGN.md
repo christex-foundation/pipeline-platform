@@ -83,8 +83,11 @@ set; they differ only in composition. Tokens live in `src/app/tokens.css`; shadc
     `data-magnetic` pulls a primary control a few pixels (the `translate` property). Use magnets on one or two actions
     per screen, never on forms.
   - `.card-fx` on a card that is a link: 3px lift plus the glow. `.glow-fx` on a panel that is not a link: glow only.
-  - The header morphs from a bar into a floating pill after 40px of scroll (`HeaderShell`, layout FLIP); nav links
-    share a gliding hover highlight.
+  - The header morphs from a bar into a floating pill after 40px of scroll (`HeaderShell`: the two backgrounds swap
+    by opacity and transform); nav links share a gliding hover highlight.
+  - Public pages carry no animation library: their motion is CSS (transitions, and scroll timelines for the landing
+    scenes and the nine checks). The page-weight budget (e2e/weight.spec.ts, 220 KB of JS) depends on it; keep
+    `motion/react` to app screens.
   - `PageTransition` wraps page content in the site, app shell and admin: a view transition keyed by path, so
     filters and form refreshes never animate.
 

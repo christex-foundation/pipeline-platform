@@ -1,7 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { PipelineStages } from './pipeline-stages';
 
 type Stage = { title: string; body: string };
@@ -25,20 +24,21 @@ function Letter({ word }: { word: string }) {
 
 /**
  * The five steps as a pinned scene: the reader scrolls down, the steps pan across, and a line along the top fills as
- * the project moves through them. Mounted after hydration on wide screens with motion allowed; everyone else (phones,
- * reduced motion, no JavaScript) reads the same steps as a plain list.
+ * the project moves through them. The movement is a CSS scroll timeline (globals.css, `.steps-pan`); this only
+ * measures how far the track has to travel. Mounted after hydration on wide screens with motion allowed and scroll
+ * timelines supported; everyone else (phones, reduced motion, no JavaScript, older browsers) reads a plain list.
  */
 export function StepsPan({ stages, head }: { stages: Stage[]; head: ReactNode }) {
-  const reduce = useReducedMotion();
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const mq = matchMedia('(min-width: 1024px)');
+    if (!CSS.supports('animation-timeline: view()')) return;
+    const mq = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
     const set = () => setOn(mq.matches);
     set();
     mq.addEventListener('change', set);
     return () => mq.removeEventListener('change', set);
   }, []);
-  if (!on || reduce !== false)
+  if (!on)
     return (
       <div className="mx-auto max-w-7xl px-5 py-[var(--section-gap)] sm:px-8">
         {head}
@@ -62,20 +62,22 @@ function Pan({ stages, head }: { stages: Stage[]; head: ReactNode }) {
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);
-  const { scrollYProgress: p } = useScroll({ target: wrap, offset: ['start start', 'end end'] });
-  const x = useTransform(p, [0, 1], [0, -distance]);
-  const fill = useTransform(p, [0, 1], [0.06, 1]);
   return (
-    // The wrapper's height is the scroll the pan needs: one screen plus the track's overflow.
-    <div ref={wrap} className="relative" style={{ height: `calc(100dvh + ${distance}px)` }}>
+    // The wrapper's height is the scroll the pan needs: one screen plus the track's overflow. It is also the scroll
+    // timeline the track and the progress line run on.
+    <div
+      ref={wrap}
+      className="steps-pan relative"
+      style={{ height: `calc(100dvh + ${distance}px)`, '--pan': `${-distance}px` } as CSSProperties}
+    >
       {/* Full bleed: the panels travel past the container to the screen edge; the frame clips them there. */}
       <div className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col justify-center overflow-hidden">
         <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
           {head}
           <div aria-hidden className="mt-12 mb-8 h-0.5 w-full bg-border">
-            <motion.div className="h-full origin-left bg-primary" style={{ scaleX: fill }} />
+            <div className="steps-pan-fill h-full origin-left bg-primary" />
           </div>
-          <motion.ol ref={track} className="flex gap-6" style={{ x }}>
+          <ol ref={track} className="steps-pan-track flex gap-6">
             {stages.map((s, i) => (
               <li
                 key={s.title}
@@ -93,7 +95,7 @@ function Pan({ stages, head }: { stages: Stage[]; head: ReactNode }) {
             ))}
             {/* Room at the end, so the last step can come to rest at the left edge of the frame. */}
             <li aria-hidden className="w-[30vw] shrink-0" />
-          </motion.ol>
+          </ol>
         </div>
       </div>
     </div>

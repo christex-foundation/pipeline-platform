@@ -1,9 +1,8 @@
 'use client';
 
-import { motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 type Item = { href: string; label: string; exact?: boolean };
 
@@ -12,14 +11,15 @@ const isActive = (path: string, i: Item) =>
 
 /**
  * Top-level links with a marigold marker that slides to the current section, and a soft highlight that glides from
- * link to link under the pointer (a shared layout animation, so it moves by transform).
+ * link to link under the pointer. Both are 1px boxes moved and stretched by transform, never by width.
  */
 export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: number }) {
   const path = usePathname();
   const list = useRef<HTMLUListElement>(null);
   const [bar, setBar] = useState<{ x: number; w: number } | null>(null);
-  const [hover, setHover] = useState<string | null>(null);
-  const glide = useId();
+  const [hover, setHover] = useState<{ x: number; w: number; y: number; h: number } | null>(null);
+  const over = (li: HTMLElement) =>
+    setHover({ x: li.offsetLeft, w: li.offsetWidth, y: li.offsetTop, h: li.offsetHeight });
   useLayoutEffect(() => {
     // Measure the link's list item: the items are positioned (for the hover highlight), so the link's own
     // offsetLeft would be 0. Measure again once the web fonts have loaded, since they change every width.
@@ -39,20 +39,12 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
     // gives the space back), so the list overflows only sideways: otherwise overflow-x-auto makes it scroll vertically.
     <ul
       ref={list}
-      className="relative flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative isolate flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       style={{ paddingBottom: -offset, marginBottom: offset }}
       onPointerLeave={() => setHover(null)}
     >
       {items.map((i) => (
-        <li key={i.href} className="relative" onPointerEnter={() => setHover(i.href)}>
-          {hover === i.href && (
-            <motion.span
-              aria-hidden
-              layoutId={glide}
-              className="absolute inset-0 rounded-control bg-accent"
-              transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-            />
-          )}
+        <li key={i.href} className="relative" onPointerEnter={(e) => over(e.currentTarget)}>
           <Link
             href={i.href}
             aria-current={isActive(path, i) ? 'page' : undefined}
@@ -62,6 +54,16 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
           </Link>
         </li>
       ))}
+      <li
+        aria-hidden
+        className="pointer-events-none absolute left-0 -z-10 w-px origin-left rounded-control bg-accent transition-[transform,opacity] duration-(--dur-short) ease-out"
+        style={{
+          top: hover?.y ?? 0,
+          height: hover?.h ?? 0,
+          transform: `translateX(${hover?.x ?? 0}px) scaleX(${hover?.w ?? 0})`,
+          opacity: hover ? 1 : 0,
+        }}
+      />
       <li
         aria-hidden
         className="nav-marker pointer-events-none absolute left-0 h-0.5 w-px origin-left bg-primary transition-[transform,opacity] duration-(--dur-long) ease-out"
