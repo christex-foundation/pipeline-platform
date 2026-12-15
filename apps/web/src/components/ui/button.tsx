@@ -7,7 +7,8 @@ const variants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--color-signal),var(--color-ink)_12%)]',
+        default:
+          'bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--color-signal),var(--color-ink)_12%)]',
         outline:
           'border-field bg-transparent text-foreground hover:border-ink-3 hover:bg-accent aria-expanded:bg-accent',
         secondary:

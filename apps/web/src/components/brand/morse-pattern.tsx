@@ -2,11 +2,42 @@ import { Dit, type DitMood } from './dit';
 
 const U = 24; // one grid unit in SVG units, the same footprint the old pipe mosaic had
 const MORSE: Record<string, string> = {
-  A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-',
-  L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-',
-  W: '.--', X: '-..-', Y: '-.--', Z: '--..',
+  A: '.-',
+  B: '-...',
+  C: '-.-.',
+  D: '-..',
+  E: '.',
+  F: '..-.',
+  G: '--.',
+  H: '....',
+  I: '..',
+  J: '.---',
+  K: '-.-',
+  L: '.-..',
+  M: '--',
+  N: '-.',
+  O: '---',
+  P: '.--.',
+  Q: '--.-',
+  R: '.-.',
+  S: '...',
+  T: '-',
+  U: '..-',
+  V: '...-',
+  W: '.--',
+  X: '-..-',
+  Y: '-.--',
+  Z: '--..',
 };
-const PHRASES = ['RAYDR', 'OPEN SOURCE', 'SIGNAL OVER NOISE', 'FIND GROW FUND', 'BUILD IN THE OPEN', 'FREETOWN', 'READY'];
+const PHRASES = [
+  'RAYDR',
+  'OPEN SOURCE',
+  'SIGNAL OVER NOISE',
+  'FIND GROW FUND',
+  'BUILD IN THE OPEN',
+  'FREETOWN',
+  'READY',
+];
 
 /** Small seeded PRNG: the same seed draws the same pattern on the server and in every browser. */
 function rng(seed: number) {
@@ -23,7 +54,13 @@ function rng(seed: number) {
 type Mark = { x: number; y: number; w: number; lit: boolean; o: number };
 
 /** Lays phrases in Morse along each row; every R (dot, dash, dot) is lit, the rest fade toward the edges. */
-export function morseMarks(cols: number, rows: number, seed: number, density: number, hole?: { x: number; y: number; r: number }) {
+export function morseMarks(
+  cols: number,
+  rows: number,
+  seed: number,
+  density: number,
+  hole?: { x: number; y: number; r: number },
+) {
   const W = cols * U;
   const H = rows * U;
   const r = rng(seed);
@@ -92,7 +129,10 @@ export function MorsePattern({
     <svg
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio={cover ? 'xMidYMid slice' : undefined}
-      className={`text-foreground ${className}`} aria-hidden="true" focusable="false">
+      className={`text-foreground ${className}`}
+      aria-hidden="true"
+      focusable="false"
+    >
       <defs>
         {/* Displaced a little by noise, so the marks look dyed into cloth rather than drawn. */}
         <filter id={dye} x="-5%" y="-5%" width="110%" height="110%">

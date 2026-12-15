@@ -39,11 +39,23 @@ export function Dit({
       {crop === 'full' && <rect x="38" y="20" width="44" height="13" rx="6.5" className="fill-current" />}
       <circle cx="60" cy="72" r="32" className="fill-signal" />
       {mood === 'happy' && crop === 'full' && (
-        <circle cx="60" cy="64" r="57" fill="none" strokeWidth="1.5" opacity="0.6" className="stroke-signal" />
+        <circle
+          cx="60"
+          cy="64"
+          r="57"
+          fill="none"
+          strokeWidth="1.5"
+          opacity="0.6"
+          className="stroke-signal"
+        />
       )}
 
       {/* Face: the DitWatcher nudges this group toward the pointer. */}
-      <g data-dit-eyes className="fill-signal-ink stroke-signal-ink" style={{ transition: 'transform 180ms ease-out' }}>
+      <g
+        data-dit-eyes
+        className="fill-signal-ink stroke-signal-ink"
+        style={{ transition: 'transform 180ms ease-out' }}
+      >
         {mood === 'happy' ? (
           <g fill="none" strokeWidth="5.1" strokeLinecap="round">
             <path d="M46 72 Q51 64 56 72" />

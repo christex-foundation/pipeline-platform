@@ -23,14 +23,12 @@ export function PageHeader({
       >
         <div className="animate-rise">
           {note && (
-            <p className="mb-6 inline-block rounded-full border border-amber-300/30 bg-amber-300/[0.06] px-3 py-1 text-xs text-amber-200">
+            <p className="mb-6 inline-block border-l-2 border-signal bg-card py-2 pr-4 pl-3 text-sm text-ink-2">
               {note}
             </p>
           )}
-          <h1 className="max-w-4xl text-4xl leading-[1.05] font-medium tracking-[-0.03em] sm:text-6xl">
-            {title}
-          </h1>
-          <p className="mt-6 max-w-[60ch] text-lg text-muted-foreground sm:text-xl">{lede}</p>
+          <h1 className="max-w-4xl text-[length:var(--text-display-s)] leading-[1.06]">{title}</h1>
+          <p className="lead mt-6 text-muted-foreground">{lede}</p>
         </div>
         {pip && (
           <MorsePattern

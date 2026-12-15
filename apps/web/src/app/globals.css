@@ -123,7 +123,6 @@
     from {
       opacity: 0;
       transform: translateY(18px);
-      filter: blur(6px);
     }
   }
   --font-heading: var(--font-display);

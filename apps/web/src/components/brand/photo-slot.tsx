@@ -31,7 +31,11 @@ export function PhotoSlot({
   // Checked on the server at render: a file dropped into public/images shows on the next request.
   const has = existsSync(join(process.cwd(), 'public', 'images', file));
   return (
-    <div data-slot={file.replace(/\.\w+$/, '')} data-alt={hint} className={cn('relative overflow-hidden', className)}>
+    <div
+      data-slot={file.replace(/\.\w+$/, '')}
+      data-alt={hint}
+      className={cn('relative overflow-hidden', className)}
+    >
       {has ? (
         // eslint-disable-next-line @next/next/no-img-element -- owner-supplied photographs, sized by the slot
         <img

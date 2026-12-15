@@ -88,12 +88,18 @@ export default async function Home() {
           aria-hidden
           className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-scrim)_0%,color-mix(in_oklch,var(--color-scrim)_80%,transparent)_42%,transparent_85%),linear-gradient(to_right,color-mix(in_oklch,var(--color-scrim)_70%,transparent)_0%,transparent_60%)]"
         />
-        <div className={`${shell} grid gap-12 pt-32 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end`}>
+        <div
+          className={`${shell} grid gap-12 pt-32 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end`}
+        >
           <div className="animate-rise min-w-0">
             <h1 className="text-[length:var(--text-display-s)] leading-[1.04]">{t('headline')}</h1>
             <p className="lead mt-6 text-ink-2">{t('lede')}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/workspace/projects/new" prefetch={false} className={buttonVariants({ size: 'xl' })}>
+              <Link
+                href="/workspace/projects/new"
+                prefetch={false}
+                className={buttonVariants({ size: 'xl' })}
+              >
                 {t('register')}
               </Link>
               <Link href="/explore" className={buttonVariants({ size: 'xl', variant: 'outline' })}>
@@ -108,7 +114,9 @@ export default async function Home() {
           >
             <span className="flex items-baseline justify-between gap-4 text-sm text-ink-2">
               <span>{t('hero.project')}</span>
-              <span className="rounded-control border border-field px-2 py-0.5 text-xs">{t('hero.example')}</span>
+              <span className="rounded-control border border-field px-2 py-0.5 text-xs">
+                {t('hero.example')}
+              </span>
             </span>
             <ReadinessSignal met={EXAMPLE_MET} className="mt-5 h-4 gap-2.5" />
             <span className="mt-4 block font-display text-lg group-hover:underline group-hover:decoration-signal group-hover:underline-offset-4">
@@ -171,14 +179,26 @@ export default async function Home() {
       </section>
 
       {/* Contributors and funders, beside the people doing the work. */}
-      <section data-snap aria-labelledby="roles-h" className={`${shell} ${section} grid gap-14 lg:grid-cols-12 lg:items-center`}>
+      <section
+        data-snap
+        aria-labelledby="roles-h"
+        className={`${shell} ${section} grid gap-14 lg:grid-cols-12 lg:items-center`}
+      >
         <PhotoSlot
           file="contributors-pairing.jpg"
           alt={t('photos.contributors')}
           hint="Two developers pair-programming in a Freetown tech hub, window light from the left (docs/brand/image-prompts.md, 2)"
           className="aspect-[4/5] rounded-card bg-card lg:col-span-5"
         >
-          <MorsePattern cover seed={17} mood="happy" cols={10} rows={12} density={0.6} className="size-full" />
+          <MorsePattern
+            cover
+            seed={17}
+            mood="happy"
+            cols={10}
+            rows={12}
+            density={0.6}
+            className="size-full"
+          />
         </PhotoSlot>
         <div className="min-w-0 lg:col-span-6 lg:col-start-7">
           <h2 id="roles-h">{t('rolesTitle')}</h2>
@@ -197,7 +217,10 @@ export default async function Home() {
                   className="group mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
                 >
                   {t(`${k}.cta`)}
-                  <ArrowRight aria-hidden className="size-4 transition-transform duration-(--dur-short) group-hover:translate-x-0.5" />
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 transition-transform duration-(--dur-short) group-hover:translate-x-0.5"
+                  />
                 </Link>
               </div>
             ))}
@@ -308,7 +331,12 @@ export default async function Home() {
       </section>
 
       {/* Close: the hero's action again, on the hero's indigo, with Dit signing off. */}
-      <section data-snap data-flush aria-labelledby="close-h" className="night relative isolate overflow-hidden">
+      <section
+        data-snap
+        data-flush
+        aria-labelledby="close-h"
+        className="night relative isolate overflow-hidden"
+      >
         <MorsePattern
           dit={false}
           seed={29}
@@ -322,7 +350,11 @@ export default async function Home() {
             <h2 id="close-h">{t('closeTitle')}</h2>
             <p className="lead mt-5 text-ink-2">{t('closeBody')}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/workspace/projects/new" prefetch={false} className={buttonVariants({ size: 'xl' })}>
+              <Link
+                href="/workspace/projects/new"
+                prefetch={false}
+                className={buttonVariants({ size: 'xl' })}
+              >
                 {t('register')}
               </Link>
               <Link href="/explore" className={buttonVariants({ variant: 'outline', size: 'xl' })}>
@@ -331,7 +363,10 @@ export default async function Home() {
             </div>
           </div>
           {/* Dit signs off; its eyes follow the pointer. */}
-          <Dit mood="idle" className="hidden size-40 justify-self-end lg:col-span-4 lg:col-start-9 lg:block" />
+          <Dit
+            mood="idle"
+            className="hidden size-40 justify-self-end lg:col-span-4 lg:col-start-9 lg:block"
+          />
         </div>
       </section>
     </main>

@@ -66,7 +66,10 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
       <nav aria-label={t('main')} className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 sm:px-8">
-        <Link href="/" className="shrink-0 text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75">
+        <Link
+          href="/"
+          className="shrink-0 text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75"
+        >
           <Wordmark className="h-4 w-auto" />
         </Link>
         <div className="hidden md:block">
@@ -90,7 +93,11 @@ export async function SiteHeader() {
         >
           <div className="absolute right-0 mt-2 flex max-h-[calc(100dvh-5rem)] w-[min(16rem,calc(100vw-2.5rem))] flex-col gap-1 overflow-y-auto rounded-card border border-field bg-popover p-2">
             {main.map((i) => (
-              <Link key={i.href} href={i.href} className="flex min-h-11 items-center rounded-control px-3 text-sm hover:bg-accent">
+              <Link
+                key={i.href}
+                href={i.href}
+                className="flex min-h-11 items-center rounded-control px-3 text-sm hover:bg-accent"
+              >
                 {i.label}
               </Link>
             ))}
