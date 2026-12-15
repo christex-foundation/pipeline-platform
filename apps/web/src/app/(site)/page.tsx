@@ -9,7 +9,9 @@ import { getContainer } from '@/server/container';
 import { contributorsBySlug } from '@/server/contributors';
 import { HeroAssessment, type HeroRow } from './_landing/hero-assessment';
 import { SmoothScroll } from './_landing/smooth-scroll';
-import { PipelineStages } from './_landing/pipeline-stages';
+import { HeroScene } from './_landing/hero-scene';
+import { StepsPan } from './_landing/steps-pan';
+import { ZoomIn } from './_landing/zoom-in';
 import { MorsePattern } from '@/components/brand/morse-pattern';
 import { Dit } from '@/components/brand/dit';
 import { PhotoSlot } from '@/components/brand/photo-slot';
@@ -70,29 +72,34 @@ export default async function Home() {
       />
       <SmoothScroll />
 
-      {/* Hero: a poster. The maintainer's photograph fills the indigo field; the head rests low on its calm side,
-          beside the one object only Raydr has, a project's readiness as a line of Morse. */}
-      <section className="night relative isolate flex min-h-[min(100dvh-4rem,56rem)] items-end overflow-hidden">
-        <PhotoSlot
-          file="hero-maintainer.jpg"
-          alt={t('photos.hero')}
-          hint="A maintainer at work in Freetown at dusk, calm dark area lower left (docs/brand/image-prompts.md, 1)"
-          priority
-          className="absolute inset-0 -z-10"
-          imgClassName="object-[70%_40%]"
-        >
-          <MorsePattern dit={false} cover seed={3} cols={84} rows={36} density={0.55} className="size-full" />
-        </PhotoSlot>
-        {/* The scrim: the photograph darkens toward the head, so cotton type sits on it with no box. */}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-scrim)_0%,color-mix(in_oklch,var(--color-scrim)_80%,transparent)_42%,transparent_85%),linear-gradient(to_right,color-mix(in_oklch,var(--color-scrim)_70%,transparent)_0%,transparent_60%)]"
-        />
-        <div
-          className={`${shell} grid gap-12 pt-32 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end`}
-        >
-          <div className="animate-rise min-w-0">
-            <h1 className="text-[length:var(--text-display-s)] leading-[1.04]">{t('headline')}</h1>
+      {/* Hero: a poster that becomes a camera move. The maintainer's photograph fills the indigo field; as the reader
+          scrolls, the cloth eases closer, the headline lifts away and the readiness signal grows into the frame. */}
+      <HeroScene
+        background={
+          <PhotoSlot
+            file="hero-maintainer.jpg"
+            alt={t('photos.hero')}
+            hint="A maintainer at work in Freetown at dusk, calm dark area lower left (docs/brand/image-prompts.md, 1)"
+            priority
+            className="size-full"
+            imgClassName="object-[70%_40%]"
+          >
+            <MorsePattern
+              dit={false}
+              cover
+              seed={3}
+              cols={84}
+              rows={36}
+              density={0.55}
+              className="size-full"
+            />
+          </PhotoSlot>
+        }
+        content={
+          <div className="animate-rise">
+            <h1 id="hero-h" className="text-[length:var(--text-display-s)] leading-[1.04]">
+              {t('headline')}
+            </h1>
             <p className="lead mt-6 text-ink-2">{t('lede')}</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
@@ -108,9 +115,11 @@ export default async function Home() {
             </div>
             <p className="mt-7 text-sm text-ink-2">{t('trust')}</p>
           </div>
+        }
+        signal={
           <Link
             href="#checks"
-            className="group animate-rise min-w-0 border-t border-field pt-5 [animation-delay:120ms] lg:mb-2"
+            className="group block animate-rise border-t border-field pt-5 [animation-delay:120ms]"
           >
             <span className="flex items-baseline justify-between gap-4 text-sm text-ink-2">
               <span>{t('hero.project')}</span>
@@ -123,29 +132,27 @@ export default async function Home() {
               {t('signal', { met: EXAMPLE_MET, total: TOP.length })}
             </span>
           </Link>
-        </div>
-      </section>
+        }
+      />
 
-      {/* The five steps, along a line the reader fills by scrolling. */}
-      <section data-snap aria-labelledby="how-h" className={`${shell} ${section}`}>
-        <div className="grid gap-x-8 gap-y-4 lg:grid-cols-12 lg:items-end">
-          <h2 id="how-h" className="lg:col-span-7">
-            {t('howTitle')}
-          </h2>
-          <p className="lead text-muted-foreground lg:col-span-4 lg:col-start-9">{t('howLede')}</p>
-        </div>
-        <div className="mt-16">
-          <PipelineStages
-            stages={(['register', 'review', 'assess', 'improve', 'apply'] as const).map((k) => ({
-              title: t(`stages.${k}.title`),
-              body: t(`stages.${k}.body`),
-            }))}
-          />
-        </div>
+      {/* The five steps: pinned, panning across as the reader scrolls (a plain list on phones and for reduced motion). */}
+      <section aria-labelledby="how-h">
+        <StepsPan
+          head={
+            <div className="max-w-3xl">
+              <h2 id="how-h">{t('howTitle')}</h2>
+              <p className="lead mt-5 text-muted-foreground">{t('howLede')}</p>
+            </div>
+          }
+          stages={(['register', 'review', 'assess', 'improve', 'apply'] as const).map((k) => ({
+            title: t(`stages.${k}.title`),
+            body: t(`stages.${k}.body`),
+          }))}
+        />
       </section>
 
       {/* The nine checks: the product running them, each with what it asks for in plain words. */}
-      <section id="checks" data-snap aria-labelledby="std-h" className="border-y border-border bg-card">
+      <section id="checks" aria-labelledby="std-h" className="border-y border-border bg-card">
         <div className={`${shell} ${section} grid gap-14 lg:grid-cols-12`}>
           <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
             <h2 id="std-h">{t('standardTitle')}</h2>
@@ -180,7 +187,6 @@ export default async function Home() {
 
       {/* Contributors and funders, beside the people doing the work. */}
       <section
-        data-snap
         aria-labelledby="roles-h"
         className={`${shell} ${section} grid gap-14 lg:grid-cols-12 lg:items-center`}
       >
@@ -229,7 +235,7 @@ export default async function Home() {
       </section>
 
       {/* The real app, leading to the full tour. */}
-      <section data-snap aria-labelledby="tour-h" className={`${shell} pb-[var(--section-gap)]`}>
+      <section aria-labelledby="tour-h" className={`${shell} pb-[var(--section-gap)]`}>
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <h2 id="tour-h">{t('tourTitle')}</h2>
@@ -242,27 +248,29 @@ export default async function Home() {
             {t('tourCta')}
           </Link>
         </div>
-        <Link
-          href="/tour"
-          aria-label={t('tourCta')}
-          data-kind="product"
-          className="mt-12 block overflow-hidden rounded-card border border-border bg-card transition-colors duration-(--dur-short) hover:border-field"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot below the fold */}
-          <img
-            src="/tour/preview.webp"
-            width={1200}
-            height={750}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-auto w-full"
-          />
-        </Link>
+        <ZoomIn className="mt-12">
+          <Link
+            href="/tour"
+            aria-label={t('tourCta')}
+            data-kind="product"
+            className="block overflow-hidden rounded-card border border-border bg-card transition-colors duration-(--dur-short) hover:border-field"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot below the fold */}
+            <img
+              src="/tour/preview.webp"
+              width={1200}
+              height={750}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full"
+            />
+          </Link>
+        </ZoomIn>
       </section>
 
       {shown.length > 0 && (
-        <section data-snap aria-labelledby="latest-h" className="border-t border-border">
+        <section aria-labelledby="latest-h" className="border-t border-border">
           <div className={`${shell} ${section}`}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 id="latest-h">{t('latest')}</h2>
@@ -331,12 +339,7 @@ export default async function Home() {
       </section>
 
       {/* Close: the hero's action again, on the hero's indigo, with Dit signing off. */}
-      <section
-        data-snap
-        data-flush
-        aria-labelledby="close-h"
-        className="night relative isolate overflow-hidden"
-      >
+      <section data-flush aria-labelledby="close-h" className="night relative isolate overflow-hidden">
         <MorsePattern
           dit={false}
           seed={29}
