@@ -341,7 +341,7 @@ body:has([data-assistant-fab]) footer {
   animation: field-drift 60s linear infinite;
 }
 .signal-field-base {
-  background-color: color-mix(in oklch, var(--color-ink) 7%, transparent);
+  background-color: color-mix(in oklch, var(--color-dye) 9%, transparent);
   mask: var(--morse) 0 0 / 96px 48px repeat;
 }
 .signal-field-glow {

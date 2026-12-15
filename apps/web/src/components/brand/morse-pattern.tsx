@@ -141,7 +141,7 @@ export function MorsePattern({
     <svg
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio={cover ? 'xMidYMid slice' : undefined}
-      className={`text-foreground ${late ? 'transition-opacity duration-(--dur-long) ease-out' : ''} ${late && !drawn ? 'opacity-0' : ''} ${className}`}
+      className={`text-dye ${late ? 'transition-opacity duration-(--dur-long) ease-out' : ''} ${late && !drawn ? 'opacity-0' : ''} ${className}`}
       aria-hidden="true"
       focusable="false"
     >
@@ -167,7 +167,12 @@ export function MorsePattern({
           />
         ))}
       </g>
-      {dit && <Dit mood={mood} box={{ x: spot.x - size / 2, y: spot.y - size / 2, size }} />}
+      {/* Dit keeps its own ink; only the marks are dyed. */}
+      {dit && (
+        <g className="text-foreground">
+          <Dit mood={mood} box={{ x: spot.x - size / 2, y: spot.y - size / 2, size }} />
+        </g>
+      )}
     </svg>
   );
 }

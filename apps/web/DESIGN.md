@@ -24,6 +24,9 @@ set; they differ only in composition. Tokens live in `src/app/tokens.css`; shadc
 | Marigold text  | `text-signal-text`                                                                      | never `text-primary` for text                        |
 | States         | `text-warn`/`bg-warn/8`, `text-error`/`bg-error/15`, `text-success`, `text-destructive` | warn is rust, not marigold                           |
 | Indigo band    | add class `night` to a section                                                          | stays indigo in both modes; components inside follow |
+| Morse marks    | `text-dye` (MorsePattern, the margin field)                                             | indigo dye on cotton; cotton on indigo               |
+
+In dark mode the page is indigo, so `.night` bands go a step deeper (midnight) to keep the rhythm that light mode gets from indigo against cotton. Never set a band's colour by hand: add `night` and the tokens do it.
 
 ## Type
 
