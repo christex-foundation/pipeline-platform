@@ -21,8 +21,18 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
   const [hover, setHover] = useState<string | null>(null);
   const glide = useId();
   useLayoutEffect(() => {
-    const el = list.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    setBar(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    // Measure the link's list item: the items are positioned (for the hover highlight), so the link's own
+    // offsetLeft would be 0. Measure again once the web fonts have loaded, since they change every width.
+    const measure = () => {
+      const li = list.current?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
+      setBar(li ? { x: li.offsetLeft, w: li.offsetWidth } : null);
+    };
+    measure();
+    let live = true;
+    void document.fonts.ready.then(() => live && measure());
+    return () => {
+      live = false;
+    };
   }, [path]);
   return (
     // The underline sits `offset` px below the links. Padding takes the box down to it (and the negative margin
@@ -54,7 +64,7 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
       ))}
       <li
         aria-hidden
-        className="pointer-events-none absolute left-0 h-0.5 w-px origin-left bg-primary transition-[transform,opacity] duration-(--dur-long) ease-out"
+        className="nav-marker pointer-events-none absolute left-0 h-0.5 w-px origin-left bg-primary transition-[transform,opacity] duration-(--dur-long) ease-out"
         // A 1px bar scaled to the link's width: only transform moves, never width.
         style={{
           bottom: 0,

@@ -572,3 +572,8 @@ svg:is(.lucide-arrow-right, .lucide-arrow-up-right) {
     transform: translateX(1.5rem);
   }
 }
+
+/* Docked, the header is a shorter pill: lift the current-page marker onto its bottom edge. */
+[data-docked] .nav-marker {
+  translate: 0 -4px;
+}
