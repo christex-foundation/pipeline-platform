@@ -20,12 +20,27 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
   const [hover, setHover] = useState<{ x: number; w: number; y: number; h: number } | null>(null);
   const over = (li: HTMLElement) =>
     setHover({ x: li.offsetLeft, w: li.offsetWidth, y: li.offsetTop, h: li.offsetHeight });
+  // More tabs past the right edge: fade that edge, so it reads as "scroll for more".
+  const [more, setMore] = useState(false);
+  const edge = () => {
+    const l = list.current;
+    setMore(!!l && l.scrollLeft + l.clientWidth < l.scrollWidth - 2);
+  };
   useLayoutEffect(() => {
     // Measure the link's list item: the items are positioned (for the hover highlight), so the link's own
     // offsetLeft would be 0. Measure again once the web fonts have loaded, since they change every width.
     const measure = () => {
-      const li = list.current?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
+      const l = list.current;
+      const li = l?.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
       setBar(li ? { x: li.offsetLeft, w: li.offsetWidth } : null);
+      // On a narrow screen the tabs scroll sideways: bring the current one into view.
+      if (
+        l &&
+        li &&
+        (li.offsetLeft < l.scrollLeft || li.offsetLeft + li.offsetWidth > l.scrollLeft + l.clientWidth)
+      )
+        l.scrollLeft = li.offsetLeft - 16;
+      edge();
     };
     measure();
     let live = true;
@@ -40,7 +55,14 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
     <ul
       ref={list}
       className="relative isolate flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      style={{ paddingBottom: -offset, marginBottom: offset }}
+      style={{
+        paddingBottom: -offset,
+        marginBottom: offset,
+        maskImage: more
+          ? 'linear-gradient(to right, var(--color-ink) calc(100% - 3rem), transparent)'
+          : undefined,
+      }}
+      onScroll={edge}
       onPointerLeave={() => setHover(null)}
     >
       {items.map((i) => (

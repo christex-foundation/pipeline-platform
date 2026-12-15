@@ -133,10 +133,11 @@ export async function WorkspaceShell({
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b border-border bg-background/92 px-5 backdrop-blur-md sm:px-8">
-          <Link href="/" className="shrink-0 text-foreground lg:hidden">
+          {/* Phones: the logo leads back to the workspace, and the bar says where you are. */}
+          <Link href="/workspace" className="flex min-h-11 shrink-0 items-center text-foreground lg:hidden">
             <Wordmark animated className="h-3.5 w-auto" />
           </Link>
-          <p className="hidden min-w-0 text-sm font-semibold lg:block">
+          <p className="min-w-0 truncate border-l border-border pl-4 text-sm font-semibold lg:border-0 lg:pl-0">
             <SideNavCurrent groups={[...groups, ...account]} fallback={t('nav')} />
           </p>
           <nav aria-label={tn('main')} className="ml-auto hidden items-center gap-1 text-sm sm:flex">
@@ -165,7 +166,7 @@ export async function WorkspaceShell({
             {unread > 0 && (
               <span
                 aria-hidden
-                className="absolute top-1 right-0.5 min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] leading-5 font-semibold text-primary-foreground ring-2 ring-background"
+                className="absolute top-1 right-0.5 min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-semibold text-primary-foreground ring-2 ring-background"
                 data-num
               >
                 {count}
