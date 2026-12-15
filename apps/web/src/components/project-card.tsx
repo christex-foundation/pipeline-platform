@@ -98,7 +98,15 @@ export function ProjectCard({
       <div aria-hidden className="relative aspect-[16/7] overflow-hidden border-b border-border bg-paper">
         {/* The project's own Morse is always underneath: it stands in when there are no screenshots, and while a
             cover loads on a slow connection or fails to, so a card is never an empty box. */}
-        <MorsePattern dit={false} cover seed={seedOf(p.slug)} cols={16} rows={7} className="size-full" />
+        <MorsePattern
+          dit={false}
+          cover
+          late={!!cover}
+          seed={seedOf(p.slug)}
+          cols={16}
+          rows={7}
+          className="size-full"
+        />
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route
           <img
