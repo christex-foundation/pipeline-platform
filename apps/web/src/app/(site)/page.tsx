@@ -102,7 +102,7 @@ export default async function Home() {
               {t('headline')}
             </h1>
             <p className="lead mt-6 text-ink-2">{t('lede')}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-9 grid gap-3 sm:flex sm:flex-wrap">
               <Link
                 href="/workspace/projects/new"
                 prefetch={false}
@@ -358,7 +358,7 @@ export default async function Home() {
           <div className="lg:col-span-7">
             <h2 id="close-h">{t('closeTitle')}</h2>
             <p className="lead mt-5 text-ink-2">{t('closeBody')}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-9 grid gap-3 sm:flex sm:flex-wrap">
               <Link
                 href="/workspace/projects/new"
                 prefetch={false}

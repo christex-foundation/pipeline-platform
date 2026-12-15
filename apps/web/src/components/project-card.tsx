@@ -96,20 +96,20 @@ export function ProjectCard({
       className="card-fx group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-card hover:border-field"
     >
       <div aria-hidden className="relative aspect-[16/7] overflow-hidden border-b border-border bg-paper">
-        {cover ? (
+        {/* The project's own Morse is always underneath: it stands in when there are no screenshots, and while a
+            cover loads on a slow connection or fails to, so a card is never an empty box. */}
+        <MorsePattern dit={false} cover seed={seedOf(p.slug)} cols={16} rows={7} className="size-full" />
+        {cover && (
           // eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route
           <img
             src={`/api/v1/public/media/${cover.id}?size=thumb`}
             alt=""
             loading="lazy"
             decoding="async"
-            className={`h-full w-full transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03] ${
-              cover.kind === 'MOBILE' ? 'object-contain py-3' : 'object-cover object-top'
+            className={`absolute inset-0 h-full w-full transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03] ${
+              cover.kind === 'MOBILE' ? 'bg-paper object-contain py-3' : 'object-cover object-top'
             }`}
           />
-        ) : (
-          // No screenshots yet: the project's own Morse stands in, so every card keeps the same shape.
-          <MorsePattern dit={false} cover seed={seedOf(p.slug)} cols={16} rows={7} className="size-full" />
         )}
         {cover && (
           <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-control bg-scrim/80 px-2 py-1 text-xs text-paper">

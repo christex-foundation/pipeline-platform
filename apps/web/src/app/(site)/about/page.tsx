@@ -118,7 +118,7 @@ export default async function AboutPage() {
       </section>
 
       <section aria-labelledby="limits-h" className={`${shell} pb-[var(--section-gap-s)]`}>
-        <div className="rounded-card border-t-2 border-signal bg-card p-8 sm:p-12">
+        <div className="rounded-card border border-border bg-card p-8 sm:p-12">
           <h2 id="limits-h">{t('limitsTitle')}</h2>
           <p className="mt-5 max-w-[62ch] text-lg text-ink-2">{t('limits')}</p>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
