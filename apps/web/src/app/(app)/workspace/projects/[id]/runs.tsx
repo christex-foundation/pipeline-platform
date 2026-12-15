@@ -1,5 +1,6 @@
 import type { AssessmentService } from '@pipeline/domain';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { SettingsRow } from './settings-row';
 
 type Run = Awaited<ReturnType<AssessmentService['dashboard']>>['runs'][number];
 
@@ -12,10 +13,7 @@ export async function Runs({ runs }: { runs: Run[] }) {
     return t.has(key) ? t(key) : k.replace(/[._]/g, ' ');
   };
   return (
-    <section aria-labelledby="runs-h" className="space-y-3">
-      <h2 id="runs-h" className="text-lg font-semibold">
-        {t('runs')}
-      </h2>
+    <SettingsRow id="runs-h" title={t('runs')}>
       <div className="overflow-x-auto rounded-card border border-border">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <caption className="sr-only">{t('runsCaption')}</caption>
@@ -56,6 +54,6 @@ export async function Runs({ runs }: { runs: Run[] }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </SettingsRow>
   );
 }

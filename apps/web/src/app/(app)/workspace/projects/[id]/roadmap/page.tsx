@@ -25,7 +25,13 @@ const Badge = ({
   children: React.ReactNode;
   variant?: string;
   className?: string;
-}) => <span className={`rounded border px-1.5 py-0.5 text-xs ${className}`}>{children}</span>;
+}) => (
+  <span
+    className={`rounded-control border border-border px-1.5 py-0.5 text-xs text-muted-foreground ${className}`}
+  >
+    {children}
+  </span>
+);
 
 const COLUMNS = [
   'PROPOSED',
@@ -115,36 +121,48 @@ export default async function RoadmapPage({
   return (
     <div className="space-y-8">
       <header className="space-y-1">
-        <h2 className="text-xl font-semibold">{t('title')}</h2>
+        <h2 className="text-xl font-medium">{t('title')}</h2>
         <p className="max-w-[70ch] text-sm text-muted-foreground">{t('help')}</p>
       </header>
       <p id={LIVE_REGION_ID} role="status" className="sr-only" />
       <RefreshWhilePublishing active={anyPending} />
 
       {tasks.length > 0 && (
+        // One strip, three stages: what waits on the owner, what is in play, what is done.
         <nav aria-label={t('stagesLabel')}>
-          <ol className="grid gap-3 text-sm sm:grid-cols-3">
-            {STAGES.map((stage) => (
-              <li key={stage.key} className="rounded-lg border p-3">
-                <p className="font-medium">{t(`stages.${stage.key}`)}</p>
-                <p className="text-xs text-muted-foreground">{t(`stagesHelp.${stage.key}`)}</p>
-                <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-                  {stage.states.map((st) =>
-                    count(st) ? (
-                      <li key={st}>
-                        <a href={`#col-${st}`} className="underline-offset-4 hover:underline">
-                          {t(`states.${st}`)} <span className="font-semibold tabular-nums">{count(st)}</span>
-                        </a>
-                      </li>
-                    ) : (
-                      <li key={st} className="text-muted-foreground">
-                        {t(`states.${st}`)} <span className="tabular-nums">0</span>
-                      </li>
-                    ),
-                  )}
-                </ul>
-              </li>
-            ))}
+          <ol className="grid divide-y divide-border rounded-card border border-border bg-card text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            {STAGES.map((stage) => {
+              const total = stage.states.reduce((n, st) => n + count(st), 0);
+              return (
+                <li key={stage.key} className="space-y-2 p-4">
+                  <p className="flex items-baseline justify-between gap-3">
+                    <span className="font-medium">{t(`stages.${stage.key}`)}</span>
+                    <span className="font-heading text-lg tabular-nums" data-num>
+                      {total}
+                    </span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">{t(`stagesHelp.${stage.key}`)}</p>
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                    {stage.states.map((st) =>
+                      count(st) ? (
+                        <li key={st}>
+                          <a
+                            href={`#col-${st}`}
+                            className="underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                          >
+                            {t(`states.${st}`)} <span className="tabular-nums">{count(st)}</span>
+                          </a>
+                        </li>
+                      ) : (
+                        <li key={st} className="text-muted-foreground">
+                          {t(`states.${st}`)} <span className="tabular-nums">0</span>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </li>
+              );
+            })}
           </ol>
         </nav>
       )}
@@ -193,7 +211,7 @@ export default async function RoadmapPage({
       </form>
 
       {canManage && (
-        <div className="flex flex-wrap items-start gap-6">
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-4 border-y border-border py-5">
           <NewTask projectId={id} rules={rules} />
           <IssuePublishing projectId={id} enabled={publishing.enabled} />
         </div>
@@ -215,27 +233,29 @@ export default async function RoadmapPage({
         <EmptyState seed={17} title={t('emptyTitle')} body={t('empty')} />
       ) : (
         COLUMNS.filter((c) => tasks.some((x) => x.state === c)).map((col) => (
-          <section key={col} aria-labelledby={`col-${col}`} className="scroll-mt-24 space-y-2">
+          <section key={col} aria-labelledby={`col-${col}`} className="scroll-mt-24 space-y-3">
             <div>
-              <h3 id={`col-${col}`} className="font-semibold">
+              <h3 id={`col-${col}`} className="text-lg font-medium">
                 {t(`states.${col}`)}{' '}
                 <span className="text-muted-foreground tabular-nums">({count(col)})</span>
               </h3>
               <p className="text-xs text-muted-foreground">{t(`stateHelp.${col}`)}</p>
             </div>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-border rounded-card border border-border bg-card">
               {tasks
                 .filter((x) => x.state === col)
                 .map((task) => {
                   const g = (task.guidance ?? {}) as Guidance;
                   return (
-                    <li key={task.id} className="rounded-lg border p-3 text-sm">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="space-y-1">
-                          <h4 className="font-medium">{task.title}</h4>
+                    <li key={task.id} className="p-4 text-sm">
+                      <div className="grid gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
+                        <div className="min-w-0 space-y-2">
+                          <h4 className="font-sans text-base font-medium">{task.title}</h4>
                           <div className="flex flex-wrap gap-1">
                             {task.source === 'AI' && (
-                              <Badge className="bg-muted font-medium">{t('aiSuggested')}</Badge>
+                              <Badge className="bg-accent font-medium text-foreground">
+                                {t('aiSuggested')}
+                              </Badge>
                             )}
                             <Badge variant="outline">
                               {t('priorityBadge', { p: t(`priorities.${task.priority}`) })}
@@ -299,8 +319,10 @@ export default async function RoadmapPage({
                         />
                       )}
                       {(task.description || g.proposedChange) && (
-                        <details className="mt-2">
-                          <summary className="cursor-pointer text-muted-foreground">{t('guidance')}</summary>
+                        <details className="mt-3">
+                          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+                            {t('guidance')}
+                          </summary>
                           <div className="mt-2 space-y-2">
                             {task.description && <p className="whitespace-pre-wrap">{task.description}</p>}
                             {g.why && (

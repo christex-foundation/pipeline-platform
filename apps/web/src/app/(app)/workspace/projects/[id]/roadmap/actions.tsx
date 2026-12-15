@@ -98,7 +98,7 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
     );
   return (
     <form
-      className="max-w-xl space-y-2 rounded-lg border p-3 text-sm"
+      className="w-full max-w-xl space-y-3 rounded-card border border-border bg-card p-5 text-sm"
       onSubmit={(e) => {
         e.preventDefault();
         void run(
@@ -125,7 +125,7 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
         maxLength={140}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        className="w-full rounded-md border bg-background px-2 py-1"
+        className="field w-full"
       />
       <label htmlFor={`${id}-d`} className="block font-medium">
         {t('taskDescription')}
@@ -136,7 +136,7 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
         maxLength={4000}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
-        className="w-full rounded-md border bg-background px-2 py-1"
+        className="field w-full"
       />
       <label htmlFor={`${id}-r`} className="block font-medium">
         {t('linkedRule')}
@@ -145,7 +145,7 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
         id={`${id}-r`}
         value={ruleId}
         onChange={(e) => setRuleId(e.target.value)}
-        className="rounded-md border bg-background px-2 py-1"
+        className="field w-full"
       >
         <option value="">{t('none')}</option>
         {rules.map((r) => (

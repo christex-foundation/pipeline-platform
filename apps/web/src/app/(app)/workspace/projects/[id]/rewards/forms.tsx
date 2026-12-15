@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
 
-const input = 'w-full rounded-md border bg-background px-2 py-1';
+const input = 'field mt-1.5 w-full';
+const label = 'block text-sm font-medium';
 const codes = Object.keys(CURRENCIES) as Currency[];
 
 export function Budget({ projectId, currency }: { projectId: string; currency: string | null }) {
@@ -19,7 +20,7 @@ export function Budget({ projectId, currency }: { projectId: string; currency: s
   const minor = toMinor(amount, cur);
   return (
     <form
-      className="flex flex-wrap items-end gap-2"
+      className="flex flex-wrap items-end gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (minor)
@@ -31,7 +32,7 @@ export function Budget({ projectId, currency }: { projectId: string; currency: s
           );
       }}
     >
-      <label>
+      <label className={label}>
         {t('currency')}
         <select value={cur} onChange={(e) => setCur(e.target.value as Currency)} className={input}>
           {codes.map((c) => (
@@ -39,7 +40,7 @@ export function Budget({ projectId, currency }: { projectId: string; currency: s
           ))}
         </select>
       </label>
-      <label>
+      <label className={label}>
         {t('budget')}
         <input
           inputMode="decimal"
@@ -48,7 +49,7 @@ export function Budget({ projectId, currency }: { projectId: string; currency: s
           className={input}
         />
       </label>
-      <Button size="sm" type="submit" disabled={busy || !minor}>
+      <Button type="submit" variant="outline" disabled={busy || !minor}>
         {t('setBudget')}
       </Button>
       <FormError code={error} />
@@ -83,7 +84,7 @@ export function ProposeReward({
   return (
     <form
       aria-label={t('propose')}
-      className="space-y-2 rounded-md border p-4 text-sm"
+      className="space-y-5 rounded-card border border-border bg-card p-5 text-sm sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (minor && currency)
@@ -100,8 +101,8 @@ export function ProposeReward({
           );
       }}
     >
-      <h3 className="font-semibold">{t('propose')}</h3>
-      <label className="block">
+      <h3 className="text-lg font-medium">{t('propose')}</h3>
+      <label className={label}>
         {t('task')}
         <select value={taskId} onChange={(e) => setTaskId(e.target.value)} className={input}>
           {tasks.map((x) => (
@@ -111,10 +112,10 @@ export function ProposeReward({
           ))}
         </select>
       </label>
-      <fieldset className="flex gap-4">
-        <legend>{t('from')}</legend>
+      <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
+        <legend className="mb-2 font-medium">{t('from')}</legend>
         {milestones.length > 0 && (
-          <label>
+          <label className="flex min-h-8 items-center gap-2">
             <input
               type="radio"
               checked={source === 'AGREEMENT_RESERVE'}
@@ -124,7 +125,7 @@ export function ProposeReward({
           </label>
         )}
         {sponsorship && (
-          <label>
+          <label className="flex min-h-8 items-center gap-2">
             <input
               type="radio"
               checked={source === 'OWNER_SPONSORED'}
@@ -135,7 +136,7 @@ export function ProposeReward({
         )}
       </fieldset>
       {source === 'AGREEMENT_RESERVE' && (
-        <label className="block">
+        <label className={label}>
           {t('milestone')}
           <select value={milestoneId} onChange={(e) => setMilestoneId(e.target.value)} className={input}>
             {milestones.map((m) => (
@@ -146,7 +147,7 @@ export function ProposeReward({
           </select>
         </label>
       )}
-      <label className="block">
+      <label className={label}>
         {t('amount', { currency: currency ?? '' })}
         <input
           inputMode="decimal"
@@ -155,7 +156,7 @@ export function ProposeReward({
           className={input}
         />
       </label>
-      <Button size="sm" type="submit" disabled={busy || !minor}>
+      <Button type="submit" disabled={busy || !minor}>
         {t('propose')}
       </Button>
       <FormError code={error} />
@@ -170,22 +171,22 @@ export function CommitmentActions({ id, state }: { id: string; state: string }) 
   const act = (body: object) => run(() => api(`/api/v1/rewards/${id}`, { method: 'POST', body }));
   if (state !== 'PROPOSED' && state !== 'COMMITTED') return null;
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 pt-2">
       <input
         aria-label={t('noteOrReason')}
         placeholder={t('noteOrReason')}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="rounded border px-1"
+        className="field h-8 min-w-48 flex-1 py-0"
       />
       {state === 'PROPOSED' && (
-        <Button size="xs" disabled={busy} onClick={() => act({ action: 'commit' })}>
+        <Button size="sm" disabled={busy} onClick={() => act({ action: 'commit' })}>
           {t('commit')}
         </Button>
       )}
       {state === 'COMMITTED' && (
         <Button
-          size="xs"
+          size="sm"
           disabled={busy || !text.trim()}
           onClick={() => act({ action: 'record', note: text })}
         >
@@ -193,7 +194,7 @@ export function CommitmentActions({ id, state }: { id: string; state: string }) 
         </Button>
       )}
       <Button
-        size="xs"
+        size="sm"
         variant="outline"
         disabled={busy || text.trim().length < 10}
         onClick={() => act({ action: 'cancel', reason: text })}

@@ -37,7 +37,7 @@ export function Lifecycle({
   if (state === 'ARCHIVED')
     return (
       <section role="status" className="space-y-3 rounded-card border border-border bg-card p-5">
-        <h2 className="font-semibold">{t('archivedTitle')}</h2>
+        <h2 className="text-lg font-medium">{t('archivedTitle')}</h2>
         <p className="max-w-[70ch] text-sm text-muted-foreground">
           {t(archivedByAdmin ? 'archivedByAdmin' : 'archivedHelp')}
         </p>
@@ -80,7 +80,7 @@ export function Lifecycle({
 
   return (
     <section aria-labelledby={`${ids}-h`} className="space-y-3 rounded-card border border-destructive/30 p-5">
-      <h2 id={`${ids}-h`} className="font-semibold">
+      <h2 id={`${ids}-h`} className="text-lg font-medium">
         {t(`${kind}Title`)}
       </h2>
       <p className="max-w-[70ch] text-sm text-muted-foreground">{t(`${kind}Lede`)}</p>
@@ -102,9 +102,7 @@ export function Lifecycle({
           <div
             id={`${ids}-warn`}
             className={`space-y-2 rounded-card border p-4 text-sm ${
-              deletable
-                ? 'border-destructive/40 bg-destructive/[0.06]'
-                : 'border-warn/40 bg-warn/8'
+              deletable ? 'border-destructive/40 bg-destructive/[0.06]' : 'border-warn/40 bg-warn/8'
             }`}
           >
             <p

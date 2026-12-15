@@ -5,6 +5,7 @@ import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { QuestionCard, Refresh } from './question';
 import { ExternalStatus } from './status';
+import { buttonVariants } from '@/components/ui/button';
 
 export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -29,85 +30,105 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   const textOf = new Map(data.questions.map((q) => [q.id, q.text]));
   const kinds = ['missing_required', 'invalid', 'suggestion_pending', 'unconfirmed'] as const;
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-8">
       <header className="space-y-1">
-        <h2 className="text-xl font-semibold">{t('title')}</h2>
+        <h2 className="text-xl font-medium">{t('title')}</h2>
         <p className="max-w-[70ch] text-sm text-muted-foreground">
           {t('intro', { version: data.formVersion })}
         </p>
       </header>
 
-      <section aria-labelledby="chk-h" className="space-y-2 rounded-md border p-4 text-sm">
-        <h3 id="chk-h" className="font-semibold">
-          {t('checklist')}
-        </h3>
-        <p>{t('required', { done: check.requiredAnswered, total: check.requiredTotal })}</p>
-        <p>{t('confirmed', { done: check.confirmed, total: check.asked })}</p>
-        <p role="status" className="font-medium">
-          {check.complete ? t('complete') : t('incomplete')}
-        </p>
-        {kinds.map((k) => {
-          const list = check.issues.filter((i) => i.kind === k);
-          return list.length ? (
-            <details key={k}>
-              <summary className="cursor-pointer">{t(`issue.${k}`, { n: list.length })}</summary>
-              <ul className="list-disc pl-5">
-                {list.map((i) => (
-                  <li key={i.questionId}>
-                    <a href={`#q-${i.questionId}`} className="underline">
-                      {textOf.get(i.questionId)}
-                    </a>
-                  </li>
+      {/* The answers are the work; where they stand and how to send them stay beside it on wide screens. */}
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <aside className="contents space-y-8 lg:sticky lg:block lg:top-24 lg:order-2 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pb-4">
+          <section
+            aria-labelledby="chk-h"
+            className="order-1 space-y-3 rounded-card border border-border bg-card p-5 text-sm"
+          >
+            <h3 id="chk-h" className="text-lg font-medium">
+              {t('checklist')}
+            </h3>
+            <p>{t('required', { done: check.requiredAnswered, total: check.requiredTotal })}</p>
+            <p>{t('confirmed', { done: check.confirmed, total: check.asked })}</p>
+            <p role="status" className={`font-medium ${check.complete ? 'text-signal-text' : 'text-warn'}`}>
+              {check.complete ? t('complete') : t('incomplete')}
+            </p>
+            {kinds.map((k) => {
+              const list = check.issues.filter((i) => i.kind === k);
+              return list.length ? (
+                <details key={k} className="border-t border-border pt-3">
+                  <summary className="cursor-pointer font-medium">
+                    {t(`issue.${k}`, { n: list.length })}
+                  </summary>
+                  <ul className="mt-2 max-h-60 list-disc space-y-1 overflow-y-auto pl-5">
+                    {list.map((i) => (
+                      <li key={i.questionId}>
+                        <a
+                          href={`#q-${i.questionId}`}
+                          className="underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                        >
+                          {textOf.get(i.questionId)}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null;
+            })}
+            <div className="border-t border-border pt-3">
+              <Refresh projectId={id} />
+            </div>
+          </section>
+
+          <section aria-labelledby="exp-h" className="order-3 space-y-3 text-sm">
+            <h3 id="exp-h" className="text-lg font-medium">
+              {t('submitTitle')}
+            </h3>
+            <p className="text-muted-foreground">
+              {t.rich('portalGuide', {
+                portal: (chunks) => (
+                  <a
+                    href={ext.portalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                  >
+                    {chunks}
+                  </a>
+                ),
+              })}
+            </p>
+            {isOwner ? (
+              <p className="flex flex-wrap gap-2">
+                {(['md', 'txt', 'json'] as const).map((f) => (
+                  <a
+                    key={f}
+                    href={`/api/v1/projects/${id}/application/export?format=${f}`}
+                    download
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    {t(`export.${f}`)}
+                  </a>
                 ))}
-              </ul>
-            </details>
-          ) : null;
-        })}
-        <Refresh projectId={id} />
-      </section>
+              </p>
+            ) : (
+              <p className="text-muted-foreground">{t('ownerExports')}</p>
+            )}
+            <ExternalStatus
+              projectId={id}
+              canEdit={isOwner}
+              status={ext.status ? JSON.parse(JSON.stringify(ext.status)) : null}
+              verified={ext.verification ? { url: ext.verification.url } : null}
+            />
+          </section>
+        </aside>
 
-      <section aria-labelledby="exp-h" className="space-y-2 rounded-md border p-4 text-sm">
-        <h3 id="exp-h" className="font-semibold">
-          {t('submitTitle')}
-        </h3>
-        <p>
-          {t.rich('portalGuide', {
-            portal: (chunks) => (
-              <a href={ext.portalUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                {chunks}
-              </a>
-            ),
-          })}
-        </p>
-        {isOwner ? (
-          <p className="flex gap-3">
-            {(['md', 'txt', 'json'] as const).map((f) => (
-              <a
-                key={f}
-                href={`/api/v1/projects/${id}/application/export?format=${f}`}
-                download
-                className="font-medium underline"
-              >
-                {t(`export.${f}`)}
-              </a>
-            ))}
-          </p>
-        ) : (
-          <p className="text-muted-foreground">{t('ownerExports')}</p>
-        )}
-        <ExternalStatus
-          projectId={id}
-          canEdit={isOwner}
-          status={ext.status ? JSON.parse(JSON.stringify(ext.status)) : null}
-          verified={ext.verification ? { url: ext.verification.url } : null}
-        />
-      </section>
-
-      <ol className="space-y-4">
-        {asked.map((q) => (
-          <QuestionCard key={q.id} projectId={id} q={JSON.parse(JSON.stringify(q))} />
-        ))}
-      </ol>
+        <ol className="order-2 min-w-0 divide-y divide-border border-y border-border lg:order-1">
+          {asked.map((q) => (
+            <QuestionCard key={q.id} projectId={id} q={JSON.parse(JSON.stringify(q))} />
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }

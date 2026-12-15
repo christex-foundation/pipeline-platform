@@ -1,9 +1,12 @@
 import { DomainError } from '@pipeline/domain';
+import { ExternalLink } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { NavLinks } from '@/components/nav-links';
 import { ProjectState } from '@/components/project-state';
+import { ShareLink } from '@/components/share-link';
+import { buttonVariants } from '@/components/ui/button';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { AssistantDock } from './assistant/dock';
@@ -29,6 +32,7 @@ export default async function ProjectLayout({
   const base = `/workspace/projects/${id}`;
   const live = project.state === 'APPROVED' || project.state === 'SUSPENDED';
   const approved = project.state === 'APPROVED';
+  const isPublic = approved && project.visibility === 'PUBLIC';
   // Ordered by the owner's path: see the gaps, close them, then prepare the application.
   const tabs = [
     { href: base, label: t('overview'), exact: true },
@@ -50,10 +54,27 @@ export default async function ProjectLayout({
 
   return (
     <main className={`space-y-8 ${live ? 'pb-20' : ''}`}>
-      <header className="animate-rise space-y-4">
-        <div className="space-y-3">
-          <ProjectState state={project.state} />
-          <h1 className="text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">{project.name}</h1>
+      <header className="animate-rise space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <div className="min-w-0 space-y-2">
+            <h1 className="text-2xl font-medium tracking-[-0.02em] text-balance sm:text-3xl">
+              {project.name}
+            </h1>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <ProjectState state={project.state} />
+              {isPublic && <span>{t('publicTitle')}</span>}
+            </p>
+          </div>
+          {/* The public page sits with the name, not as a card between the tabs and the work. */}
+          {isPublic && (
+            <div className="flex flex-wrap items-center gap-2">
+              <a href={`/projects/${project.slug}`} className={buttonVariants({ variant: 'ghost' })}>
+                {t('publicView')}
+                <ExternalLink aria-hidden data-icon="inline-end" />
+              </a>
+              <ShareLink path={`/projects/${project.slug}`} title={project.name} />
+            </div>
+          )}
         </div>
         <nav aria-label={t('sections')} className="border-b border-border">
           <NavLinks offset={-1} items={tabs} />

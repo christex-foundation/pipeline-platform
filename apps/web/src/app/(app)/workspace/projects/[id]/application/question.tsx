@@ -25,7 +25,7 @@ type Q = {
     revision: number;
   };
 };
-const input = 'w-full rounded-md border bg-background px-2 py-1';
+const input = 'field w-full';
 const asText = (v: unknown) => (Array.isArray(v) ? v.join('\n') : v == null ? '' : String(v));
 const isList = (q: Q) => q.answerType === 'url_list' || q.answerType === 'multi_choice';
 
@@ -133,15 +133,25 @@ export function QuestionCard({ projectId, q }: { projectId: string; q: Q }) {
   const dirty = JSON.stringify(value) !== JSON.stringify(q.answer.value);
   const s = q.answer.suggestedUpdate;
   return (
-    <li id={`q-${q.id}`} className="space-y-2 rounded-md border p-3 text-sm">
-      <div className="flex items-start justify-between gap-2">
-        <p className="font-medium">
-          {q.text}
-          {q.required && <span aria-label={t('requiredMark')}> *</span>}
-        </p>
-        <span className="shrink-0 rounded border px-1 text-xs">{t(`state.${q.answer.state}`)}</span>
+    <li id={`q-${q.id}`} className="scroll-mt-24 space-y-3 py-6 text-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          <p className="max-w-[65ch] font-medium">
+            {q.text}
+            {q.required && <span aria-label={t('requiredMark')}> *</span>}
+          </p>
+          {q.help && <p className="max-w-[65ch] text-xs text-muted-foreground">{q.help}</p>}
+        </div>
+        <span
+          className={`shrink-0 rounded-control border px-2 py-0.5 text-xs ${
+            q.answer.state === 'OWNER_CONFIRMED'
+              ? 'border-primary/30 text-signal-text'
+              : 'border-field text-muted-foreground'
+          }`}
+        >
+          {t(`state.${q.answer.state}`)}
+        </span>
       </div>
-      {q.help && <p className="text-xs text-muted-foreground">{q.help}</p>}
       <Editor q={q} value={value} onChange={setValue} />
       {q.answer.sources.length > 0 && (
         <p className="text-xs text-muted-foreground">
@@ -149,7 +159,7 @@ export function QuestionCard({ projectId, q }: { projectId: string; q: Q }) {
         </p>
       )}
       {s && (
-        <div className="space-y-1 rounded bg-muted/40 p-2">
+        <div className="space-y-2 rounded-card border border-border bg-card p-3">
           <p className="text-xs font-medium">{t('suggestion')}</p>
           <pre className="whitespace-pre-wrap text-xs">
             {lineDiff(asText(q.answer.value), asText(s.value)).map((l, i) => (
@@ -157,7 +167,7 @@ export function QuestionCard({ projectId, q }: { projectId: string; q: Q }) {
                 key={i}
                 className={
                   l.kind === 'add'
-                    ? 'block bg-green-500/15'
+                    ? 'block bg-success/15'
                     : l.kind === 'del'
                       ? 'block bg-error/15 line-through'
                       : 'block'
@@ -192,6 +202,8 @@ export function QuestionCard({ projectId, q }: { projectId: string; q: Q }) {
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
+          // Marigold only where confirming is the step left; an empty or confirmed answer stays quiet.
+          variant={asText(value) && (dirty || q.answer.state !== 'OWNER_CONFIRMED') ? 'default' : 'outline'}
           disabled={busy || (q.answer.state === 'OWNER_CONFIRMED' && !dirty)}
           aria-label={t('confirmFor', { question: q.text })}
           onClick={() => post({ action: 'confirm', value, revision: q.answer.revision })}

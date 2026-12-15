@@ -1,4 +1,5 @@
 import { Download } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
@@ -6,6 +7,7 @@ import { Lifecycle } from '../lifecycle';
 import { Members } from '../members';
 import { Repositories } from '../repositories';
 import { Runs } from '../runs';
+import { SettingsRow } from '../settings-row';
 
 /** Everything an owner sets up once or rarely: team, repositories, history, data and the project's lifecycle. */
 export default async function ProjectSettings({ params }: { params: Promise<{ id: string }> }) {
@@ -29,11 +31,8 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
   const editable = project.state === 'DRAFT' || project.state === 'CHANGES_REQUESTED';
 
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="repos-h" className="space-y-3">
-        <h2 id="repos-h" className="text-lg font-semibold">
-          {t('repositories')}
-        </h2>
+    <div className="space-y-10 [&>:first-child]:border-t-0 [&>:first-child]:pt-0">
+      <SettingsRow id="repos-h" title={t('repositories')}>
         {editable && canEdit ? (
           <p className="max-w-[70ch] text-sm text-muted-foreground">{t('reposInSetup')}</p>
         ) : (
@@ -45,20 +44,17 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
             locked={['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state)}
           />
         )}
-      </section>
+      </SettingsRow>
 
       <Members projectId={project.id} team={team} myRole={me ?? null} />
 
       {runs.length > 0 && <Runs runs={runs} />}
 
       {history.reviews.length > 0 && (
-        <section aria-labelledby="hist-h" className="space-y-3">
-          <h2 id="hist-h" className="text-lg font-semibold">
-            {t('history')}
-          </h2>
-          <ol className="space-y-2 text-sm">
+        <SettingsRow id="hist-h" title={t('history')}>
+          <ol className="divide-y divide-border border-y border-border text-sm">
             {history.reviews.map((r, i) => (
-              <li key={i} className="rounded-card border border-border bg-card p-4">
+              <li key={i} className="py-3">
                 <span className="font-medium">{t(`decision.${r.decision}`)}</span>
                 <span className="text-muted-foreground">
                   {' '}
@@ -68,34 +64,32 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
               </li>
             ))}
           </ol>
-        </section>
+        </SettingsRow>
       )}
 
       {me === 'OWNER' && (
-        <section aria-labelledby="data-h" className="space-y-2">
-          <h2 id="data-h" className="text-lg font-semibold">
-            {t('dataTitle')}
-          </h2>
-          <p className="max-w-[70ch] text-sm text-muted-foreground">{t('dataHelp')}</p>
+        <SettingsRow id="data-h" title={t('dataTitle')} help={t('dataHelp')}>
           <a
             href={`/api/v1/projects/${id}/export`}
             download
-            className="inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
+            className={buttonVariants({ variant: 'outline' })}
           >
             <Download aria-hidden className="size-4" />
             {t('exportProject')}
           </a>
-        </section>
+        </SettingsRow>
       )}
 
-      {me === 'OWNER' && (
-        <Lifecycle
-          projectId={project.id}
-          projectName={project.name}
-          state={project.state}
-          archivedByAdmin={project.archivedByAdmin}
-          deletable={project.state === 'DRAFT' && !project.attestation}
-        />
+      {me === 'OWNER' && project.state !== 'SUBMITTED' && project.state !== 'SCREENING' && (
+        <div className="border-t border-border pt-8 md:pl-[17rem]">
+          <Lifecycle
+            projectId={project.id}
+            projectName={project.name}
+            state={project.state}
+            archivedByAdmin={project.archivedByAdmin}
+            deletable={project.state === 'DRAFT' && !project.attestation}
+          />
+        </div>
       )}
     </div>
   );

@@ -20,7 +20,7 @@ type Status = {
   registryUrl: string | null;
   note: string | null;
 };
-const input = 'w-full rounded-md border bg-background px-2 py-1';
+const input = 'field mt-1.5 w-full';
 
 export function ExternalStatus({
   projectId,
@@ -41,7 +41,7 @@ export function ExternalStatus({
   const [note, setNote] = useState(status?.note ?? '');
   const recognized = state === 'RECOGNIZED_PENDING_VERIFICATION';
   return (
-    <div className="space-y-2 border-t pt-2">
+    <div className="space-y-3 border-t border-border pt-4">
       <h4 className="font-medium">{t('externalTitle')}</h4>
       {status ? (
         <p>
@@ -64,7 +64,7 @@ export function ExternalStatus({
       )}
       {canEdit && (
         <form
-          className="space-y-2"
+          className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             void run(() =>
@@ -80,7 +80,7 @@ export function ExternalStatus({
             );
           }}
         >
-          <label className="block">
+          <label className="block font-medium">
             {t('externalState')}
             <select
               value={state}
@@ -95,7 +95,7 @@ export function ExternalStatus({
               ))}
             </select>
           </label>
-          <label className="block">
+          <label className="block font-medium">
             {t('submittedDate')}
             <input
               type="date"
@@ -105,7 +105,7 @@ export function ExternalStatus({
             />
           </label>
           {recognized && (
-            <label className="block">
+            <label className="block font-medium">
               {t('registryUrl')}
               <input
                 type="url"
@@ -115,15 +115,11 @@ export function ExternalStatus({
               />
             </label>
           )}
-          <label className="block">
+          <label className="block font-medium">
             {t('note')}
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={input} />
           </label>
-          <Button
-            size="sm"
-            type="submit"
-            disabled={busy || !state || !submittedOn || (recognized && !registryUrl)}
-          >
+          <Button type="submit" disabled={busy || !state || !submittedOn || (recognized && !registryUrl)}>
             {t('saveStatus')}
           </Button>
           <FormError code={error} />

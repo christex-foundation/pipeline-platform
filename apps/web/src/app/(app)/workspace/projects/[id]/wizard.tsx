@@ -155,10 +155,11 @@ export function Wizard(props: {
   );
 
   return (
-    <section aria-labelledby="wizard-h" className="space-y-8">
-      <div className="space-y-3">
+    // Steps down the side on wide screens, so the step in hand gets the width and the path stays in view.
+    <section aria-labelledby="wizard-h" className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+      <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="wizard-h" className="text-lg font-semibold">
+          <h2 id="wizard-h" className="text-lg font-medium">
             {t('title')}
           </h2>
           <p className="text-sm text-muted-foreground tabular-nums">
@@ -172,14 +173,14 @@ export function Wizard(props: {
           />
         </div>
         <nav aria-label={t('stepsLabel')}>
-          <ol className="grid gap-1 sm:grid-cols-5">
+          <ol className="grid gap-1 sm:grid-cols-5 lg:grid-cols-1">
             {STEPS.map((x, i) => (
               <li key={x}>
                 <button
                   type="button"
                   onClick={() => go(i)}
                   aria-current={i === step ? 'step' : undefined}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground aria-[current=step]:bg-muted aria-[current=step]:text-foreground"
+                  className="flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground aria-[current=step]:bg-accent aria-[current=step]:text-foreground"
                 >
                   <span
                     aria-hidden
@@ -208,7 +209,7 @@ export function Wizard(props: {
         </nav>
       </div>
 
-      <div className="space-y-6 rounded-card border border-border bg-card p-5 sm:p-6">
+      <div className="min-w-0 space-y-6 rounded-card border border-border bg-card p-5 sm:p-7">
         <header className="space-y-1">
           <p className="text-xs text-muted-foreground tabular-nums">
             {t('stepOf', { n: step + 1, total: STEPS.length })}
@@ -346,7 +347,7 @@ export function Wizard(props: {
                   return (
                     <label
                       key={o.id}
-                      className="flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm hover:bg-muted/60 has-disabled:opacity-50"
+                      className="flex min-h-9 items-center gap-2.5 rounded-control px-2 text-sm hover:bg-accent/60 has-disabled:opacity-50"
                     >
                       <input
                         type="checkbox"
@@ -498,7 +499,7 @@ function Attestation({
   const [error, setError] = useState<string | null>(null);
   return (
     <div className="space-y-3">
-      <blockquote className="max-w-[70ch] rounded-lg border border-border bg-background/60 p-4 text-sm leading-relaxed whitespace-pre-wrap">
+      <blockquote className="max-w-[70ch] rounded-card border border-border bg-background p-4 text-sm leading-relaxed whitespace-pre-wrap">
         {attestation.text}
       </blockquote>
       {attested ? (

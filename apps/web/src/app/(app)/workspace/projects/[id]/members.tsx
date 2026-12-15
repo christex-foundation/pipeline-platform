@@ -6,6 +6,7 @@ import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
+import { SettingsRow } from './settings-row';
 
 type Team = {
   members: { userId: string; role: string; name: string | null; email: string | null }[];
@@ -29,13 +30,10 @@ export function Members({
   const [sent, setSent] = useState<{ email: string; emailSent: boolean } | null>(null);
   const owner = myRole === 'OWNER';
   return (
-    <section aria-labelledby="members-h" className="space-y-3">
-      <h2 id="members-h" className="text-lg font-semibold">
-        {t('members')}
-      </h2>
-      <ul className="divide-y rounded-md border text-sm">
+    <SettingsRow id="members-h" title={t('members')}>
+      <ul className="divide-y divide-border rounded-card border border-border bg-card text-sm">
         {team.members.map((m) => (
-          <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 p-3">
+          <li key={m.userId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <span>
               {m.name} <span className="text-muted-foreground">{m.email}</span>
             </span>
@@ -53,7 +51,7 @@ export function Members({
                       }),
                     )
                   }
-                  className="rounded-md border bg-background px-1 py-0.5"
+                  className="field h-8 py-0"
                 >
                   {['OWNER', 'MAINTAINER', 'COLLABORATOR'].map((r) => (
                     <option key={r} value={r}>
@@ -147,6 +145,6 @@ export function Members({
         </>
       )}
       <FormError code={error} />
-    </section>
+    </SettingsRow>
   );
 }

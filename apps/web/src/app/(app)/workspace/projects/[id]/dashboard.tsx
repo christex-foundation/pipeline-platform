@@ -3,12 +3,12 @@ import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { Readiness } from '@/components/readiness';
+import { ReadinessSignal } from '@/components/brand/readiness-signal';
+import { CountUp } from '@/components/motion';
 import { StatusBadge } from '@/components/status';
 import { buttonVariants } from '@/components/ui/button';
 import { IndicatorAnswers } from './answers';
 import { Reassess } from './reassess';
-import { MorsePattern } from '@/components/brand/morse-pattern';
 
 type Data = Awaited<ReturnType<AssessmentService['dashboard']>>;
 const TOP = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -29,6 +29,7 @@ export async function Dashboard({
   openIndicator?: string;
 }) {
   const t = await getTranslations('Dashboard');
+  const tr = await getTranslations('Readiness');
   const format = await getFormatter();
   const { current, previous } = data;
   const base = `/workspace/projects/${data.project.id}`;
@@ -84,31 +85,69 @@ export async function Dashboard({
               cta: t('next.applyCta'),
             };
 
+  const met = current?.metCount ?? 0;
+  const assessed = current?.readiness != null;
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <section
         aria-labelledby="overview-h"
-        className="grid gap-8 rounded-card border border-border bg-card p-5 sm:p-6 md:grid-cols-[1.2fr_1fr]"
+        className={`grid overflow-hidden rounded-card border border-border bg-card ${next || canEdit ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : ''}`}
       >
         <h2 id="overview-h" className="sr-only">
           {t('overview')}
         </h2>
-        <div className="space-y-3">
-          {current?.readiness != null ? (
-            <Readiness metCount={current.metCount ?? 0} readiness={current.readiness} />
-          ) : (
-            <div className="space-y-3">
-              <p className="text-sm">{pending ? t('firstRunning') : t('notAssessed')}</p>
-              <MorsePattern
-                seed={9}
-                mood={pending ? 'thinking' : 'idle'}
-                cols={9}
-                rows={4}
-                className="w-full max-w-sm"
-              />
+        {/* Next step first in reading order on small screens: it is what the owner came to do. */}
+        {(next || canEdit) && (
+          <div className="flex flex-col justify-between gap-6 border-b border-border p-5 sm:p-7 md:order-2 md:border-b-0 md:border-l">
+            {next ? (
+              <div className="space-y-2">
+                <h3 className="font-sans text-sm font-normal text-muted-foreground">{t('next.label')}</h3>
+                <p className="font-heading text-lg font-medium text-balance">{next.title}</p>
+                <p className="max-w-[48ch] text-sm text-muted-foreground">{next.body}</p>
+                <Link href={next.href} className={`${buttonVariants({ size: 'lg' })} mt-3`}>
+                  {next.cta}
+                  <ArrowRight aria-hidden data-icon="inline-end" className="size-4" />
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <h3 className="font-sans text-sm font-normal text-muted-foreground">{t('next.label')}</h3>
+                <p className="font-heading text-lg font-medium text-balance">
+                  {pending ? t('firstRunning') : t('next.first')}
+                </p>
+                <p className="max-w-[48ch] text-sm text-muted-foreground">{t('next.firstHelp')}</p>
+              </div>
+            )}
+            {canEdit && (
+              <div className={next ? 'border-t border-border pt-5' : ''}>
+                <Reassess
+                  projectId={data.project.id}
+                  cooldownUntil={data.reassess.cooldownUntil?.toISOString() ?? null}
+                  running={data.reassess.running}
+                  primary={!next}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-col gap-5 p-5 sm:p-7 md:order-1">
+          {assessed ? (
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <p className="font-heading text-5xl font-medium tracking-tight text-signal-text" data-num>
+                <CountUp value={current!.readiness!} suffix="%" />
+              </p>
+              <p className="text-sm">{tr('count', { met, total: 9 })}</p>
             </div>
+          ) : (
+            <p className="font-heading text-xl font-medium text-muted-foreground">
+              {pending ? t('firstRunning') : t('notAssessed')}
+            </p>
           )}
-          <div className="space-y-1 text-xs text-muted-foreground">
+          <ReadinessSignal met={met} className="h-2.5 gap-2" />
+          <div className="mt-auto space-y-1 pt-2 text-xs text-muted-foreground">
+            <p>{tr('label')}</p>
             {current?.completedAt && (
               <p>
                 {t('assessedOn', {
@@ -129,43 +168,35 @@ export async function Dashboard({
             </p>
           )}
         </div>
-
-        <div className="flex flex-col gap-5 md:border-l md:border-border md:pl-8">
-          {next && (
-            <div className="space-y-2">
-              <h3 className="text-sm text-muted-foreground">{t('next.label')}</h3>
-              <p className="text-lg font-medium text-balance">{next.title}</p>
-              <p className="max-w-[48ch] text-sm text-muted-foreground">{next.body}</p>
-              <Link href={next.href} className={`${buttonVariants()} mt-2`}>
-                {next.cta}
-                <ArrowRight aria-hidden data-icon="inline-end" className="size-4" />
-              </Link>
-            </div>
-          )}
-          {canEdit && (
-            <div className={next ? 'border-t border-border pt-4' : ''}>
-              <Reassess
-                projectId={data.project.id}
-                cooldownUntil={data.reassess.cooldownUntil?.toISOString() ?? null}
-                running={data.reassess.running}
-                primary={!next}
-              />
-            </div>
-          )}
-        </div>
       </section>
 
-      <section aria-labelledby="ind-h" className="space-y-3">
+      <section aria-labelledby="ind-h" className="space-y-4">
         <div className="space-y-1">
-          <h2 id="ind-h" className="text-lg font-semibold">
+          <h2 id="ind-h" className="text-lg font-medium">
             {t('indicators')}
           </h2>
-          <p className="max-w-[70ch] text-sm text-muted-foreground">{t('indicatorsHelp')}</p>
+          <p className="max-w-[70ch] text-sm text-muted-foreground">
+            {current ? t('indicatorsHelp') : t('noIndicators')}
+          </p>
         </div>
         {!current ? (
-          <p className="text-sm text-muted-foreground">{t('noIndicators')}</p>
+          // Before the first check the nine indicators still show, so the owner sees what will be assessed.
+          <ol className="divide-y divide-border rounded-card border border-border bg-card">
+            {TOP.map((id) => (
+              <li
+                key={id}
+                className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[1rem_minmax(0,1fr)_auto]"
+              >
+                <span className="text-right text-sm text-muted-foreground tabular-nums">{id}</span>
+                <span>{indicatorName(id)}</span>
+                <span className="col-start-2 sm:col-start-auto">
+                  <StatusBadge status="NOT_ASSESSED" />
+                </span>
+              </li>
+            ))}
+          </ol>
         ) : (
-          <div className="grid gap-2">
+          <div className="divide-y divide-border rounded-card border border-border bg-card">
             {TOP.map((id) => {
               const status = statusOf(id);
               const before = previous?.indicators.find((i) => i.indicator === id)?.status;
@@ -179,9 +210,9 @@ export async function Dashboard({
                   key={id}
                   id={`indicator-${id}`}
                   open={openIndicator === id}
-                  className="faq group scroll-mt-28 rounded-card border border-border bg-card transition-colors open:border-field"
+                  className="faq group scroll-mt-28"
                 >
-                  <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-accent/50 [&::-webkit-details-marker]:hidden">
                     <span className="flex min-w-0 items-center gap-3 font-medium">
                       <ChevronRight
                         aria-hidden
@@ -206,7 +237,7 @@ export async function Dashboard({
                       <StatusBadge status={status} />
                     </span>
                   </summary>
-                  <div className="space-y-6 px-4 pb-5">
+                  <div className="space-y-6 px-4 pb-6 sm:pl-15">
                     {questions.length > 0 && (
                       <IndicatorAnswers
                         projectId={data.project.id}
@@ -221,14 +252,11 @@ export async function Dashboard({
                     {rules.length > 0 && (
                       <div className="space-y-2">
                         <h3 className="text-sm font-medium">{t('checks')}</h3>
-                        <ul className="space-y-2">
+                        <ul className="divide-y divide-border border-y border-border">
                           {rules.map((r) => {
                             const ov = r.overrideId ? overrideById.get(r.overrideId) : undefined;
                             return (
-                              <li
-                                key={r.id}
-                                className="space-y-1.5 rounded-lg border border-border bg-background/60 p-4 text-sm"
-                              >
+                              <li key={r.id} className="space-y-1.5 py-4 text-sm">
                                 <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                                   <span className="max-w-[60ch]" title={r.ruleId}>
                                     {ruleLabel.get(r.ruleId) ?? r.ruleId}

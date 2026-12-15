@@ -38,14 +38,51 @@ export default async function RewardsPage({ params }: { params: Promise<{ id: st
   const titleOf = (taskId: string) => tasks.find((x) => x.id === taskId)?.title ?? taskId;
   const sp = data.sponsorship;
   return (
-    <div className="max-w-3xl space-y-6">
-      <header className="space-y-1">
-        <h2 className="text-xl font-semibold">{t('title')}</h2>
-        <p className="max-w-[70ch] text-sm text-muted-foreground">{t('label')}</p>
-      </header>
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0 space-y-10">
+        <header className="space-y-1">
+          <h2 className="text-xl font-medium">{t('title')}</h2>
+          <p className="max-w-[70ch] text-sm text-muted-foreground">{t('label')}</p>
+        </header>
 
-      <section aria-labelledby="sp-h" className="space-y-2 rounded-md border p-4 text-sm">
-        <h3 id="sp-h" className="font-semibold">
+        <ProposeReward
+          tasks={open}
+          milestones={milestones}
+          sponsorship={sp.enabled}
+          sponsorCurrency={sp.currency}
+        />
+
+        <section aria-labelledby="c-h" className="space-y-4">
+          <h3 id="c-h" className="text-lg font-medium">
+            {t('commitments')}
+          </h3>
+          {data.commitments.length === 0 ? (
+            <EmptyState size="sm" seed={29} title={t('none')} />
+          ) : (
+            <ul className="divide-y divide-border border-y border-border">
+              {data.commitments.map((c) => (
+                <li key={c.id} className="space-y-1 py-4 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <p className="font-medium">{titleOf(c.taskId)}</p>
+                    <p className="font-heading tabular-nums" data-num>
+                      {fromMinor(c.amountMinor, c.currency as Currency)} {c.currency}
+                    </p>
+                  </div>
+                  <p className="text-muted-foreground">
+                    {t(`state.${c.state}`)}, {t(`source.${c.source}`)}
+                    {c.note && `: ${c.note}`}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{c.label}</p>
+                  <CommitmentActions id={c.id} state={c.state} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      <aside aria-labelledby="sp-h" className="space-y-3 text-sm lg:border-l lg:border-border lg:pl-8">
+        <h3 id="sp-h" className="text-lg font-medium">
           {t('sponsorship')}
         </h3>
         {sp.enabled ? (
@@ -64,36 +101,7 @@ export default async function RewardsPage({ params }: { params: Promise<{ id: st
         ) : (
           <p className="text-muted-foreground">{t('sponsorshipOff')}</p>
         )}
-      </section>
-
-      <ProposeReward
-        tasks={open}
-        milestones={milestones}
-        sponsorship={sp.enabled}
-        sponsorCurrency={sp.currency}
-      />
-
-      <section aria-labelledby="c-h" className="space-y-2">
-        <h3 id="c-h" className="text-lg font-semibold">
-          {t('commitments')}
-        </h3>
-        {data.commitments.length === 0 && <EmptyState size="sm" seed={29} title={t('none')} />}
-        <ul className="space-y-2">
-          {data.commitments.map((c) => (
-            <li key={c.id} className="space-y-1 rounded-md border p-3 text-sm">
-              <p className="font-medium">
-                {titleOf(c.taskId)} · {fromMinor(c.amountMinor, c.currency as Currency)} {c.currency}
-              </p>
-              <p>
-                {t(`state.${c.state}`)} · {t(`source.${c.source}`)}
-                {c.note && ` · ${c.note}`}
-              </p>
-              <p className="text-xs text-muted-foreground">{c.label}</p>
-              <CommitmentActions id={c.id} state={c.state} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      </aside>
     </div>
   );
 }

@@ -73,7 +73,7 @@ export function ShowcaseEditor({
             {KINDS.map((k) => (
               <label
                 key={k}
-                className="cursor-pointer rounded-full border border-field px-3.5 py-1.5 text-sm text-muted-foreground transition-colors has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-primary"
+                className="cursor-pointer rounded-control border border-field px-3.5 py-1.5 text-sm text-muted-foreground transition-colors has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-primary"
               >
                 <input
                   type="radio"

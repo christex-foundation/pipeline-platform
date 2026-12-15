@@ -13,7 +13,7 @@ export function NewProjectForm({ orgs }: { orgs: { id: string; name: string }[] 
   const { run, busy, error } = useAction();
   return (
     <form
-      className="space-y-5 rounded-card border border-border bg-card p-5 sm:p-6"
+      className="space-y-6 self-start rounded-card border border-border bg-card p-5 sm:p-7"
       onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -57,7 +57,7 @@ export function NewProjectForm({ orgs }: { orgs: { id: string; name: string }[] 
         </label>
       )}
       <FormError code={error} />
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" size="lg" disabled={busy}>
         {busy ? t('creating') : t('createDraft')}
       </Button>
     </form>

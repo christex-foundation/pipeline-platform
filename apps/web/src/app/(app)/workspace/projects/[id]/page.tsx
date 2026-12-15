@@ -7,9 +7,8 @@ import { Dashboard } from './dashboard';
 import { Lifecycle } from './lifecycle';
 import { Repositories } from './repositories';
 import { Wizard } from './wizard';
-import { ActivityFeed } from '@/components/activity-feed';
+import { ProjectActivity } from './activity';
 import { FundingList } from '@/components/funding-list';
-import { ShareLink } from '@/components/share-link';
 
 export default async function ProjectPage({
   params,
@@ -30,7 +29,7 @@ export default async function ProjectPage({
     if (e instanceof DomainError && e.code === 'project.not_found') notFound();
     throw e;
   }
-  const [history, sdgs, repos, activity, funding, requested] = await Promise.all([
+  const [admission, sdgs, repos, activity, funding, requested] = await Promise.all([
     s.admission.history(actor, id),
     s.sdgs.list(ANONYMOUS),
     s.github.listRepositories(actor, id).catch(() => []),
@@ -41,99 +40,94 @@ export default async function ProjectPage({
   const me = actor.kind === 'user' ? project.members.find((m) => m.userId === actor.userId)?.role : undefined;
   const editable = project.state === 'DRAFT' || project.state === 'CHANGES_REQUESTED';
   const canEdit = me === 'OWNER' || me === 'MAINTAINER';
-  const lastReview = history.reviews.at(-1);
+  const lastReview = admission.reviews.at(-1);
+
+  const live = project.state === 'APPROVED' || project.state === 'SUSPENDED';
+  const history =
+    funding.length > 0 || (activity && project.state !== 'DRAFT') ? (
+      <>
+        <FundingList rows={funding} />
+        {activity && project.state !== 'DRAFT' && <ProjectActivity feed={activity} />}
+      </>
+    ) : null;
 
   return (
-    <div className="space-y-10">
-      {project.state === 'ARCHIVED' && me === 'OWNER' && (
-        <Lifecycle
-          projectId={project.id}
-          projectName={project.name}
-          state={project.state}
-          archivedByAdmin={project.archivedByAdmin}
-          deletable={false}
-        />
-      )}
-
-      {project.state === 'CHANGES_REQUESTED' && lastReview?.rationale && (
-        <section role="status" className="rounded-card border border-warn/40 bg-warn/8 p-5">
-          <h2 className="font-semibold">{t('changesRequested')}</h2>
-          <p className="mt-1 max-w-[70ch] text-sm whitespace-pre-wrap">{lastReview.rationale}</p>
-        </section>
-      )}
-
-      {editable && canEdit ? (
-        <Wizard
-          project={{
-            id: project.id,
-            revision: project.revision,
-            name: project.name,
-            summary: project.summary,
-            problem: project.problem,
-            intendedUsers: project.intendedUsers,
-            category: project.category,
-            maturity: project.maturity,
-            license: project.license,
-            links: (project.links ?? {}) as Record<string, string>,
-            sdgs: project.sdgs,
-          }}
-          sdgOptions={sdgs.map((x) => ({ id: x.id, label: `${x.code} ${x.title}` }))}
-          attested={project.attestation?.textVersion === project.attestationRequired.version}
-          attestation={project.attestationRequired}
-          isOwner={me === 'OWNER'}
-          hasRepository={repos.length > 0}
-          repositories={
-            <Repositories
-              projectId={project.id}
-              repos={repos}
-              canManage={me === 'OWNER' || me === 'MAINTAINER'}
-              requested={requested}
-            />
-          }
-        />
-      ) : ['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state) ? (
-        <section className="rounded-card border border-field bg-paper-3 p-5">
-          <h2 className="font-semibold">{t('inReview')}</h2>
-          <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{t('inReviewHelp')}</p>
-        </section>
-      ) : project.state === 'REJECTED' ? (
-        <section className="rounded-card border border-border bg-card p-5">
-          <h2 className="font-semibold">{t('rejected')}</h2>
-          {lastReview?.rationale && (
-            <p className="mt-1 max-w-[70ch] text-sm whitespace-pre-wrap">{lastReview.rationale}</p>
-          )}
-        </section>
-      ) : project.state === 'APPROVED' || project.state === 'SUSPENDED' ? (
-        <>
-          {project.state === 'APPROVED' && project.visibility === 'PUBLIC' && (
-            <section
-              aria-labelledby="public-h"
-              className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-card px-5 py-4"
-            >
-              <div className="min-w-0 space-y-0.5">
-                <h2 id="public-h" className="font-medium">
-                  {t('publicTitle')}
-                </h2>
-                <p className="text-sm text-muted-foreground">{t('publicBody')}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <a href={`/projects/${project.slug}`} className="text-sm underline-offset-4 hover:underline">
-                  {t('publicView')}
-                </a>
-                <ShareLink path={`/projects/${project.slug}`} title={project.name} />
-              </div>
-            </section>
-          )}
-          <Dashboard
-            data={await s.assessment.dashboard(actor, id)}
-            canEdit={canEdit}
-            openIndicator={indicator}
+    // A live project reads as work on the left and its history beside it; every other state is one column.
+    <div className={live ? 'grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]' : 'space-y-10'}>
+      <div className="min-w-0 space-y-10">
+        {project.state === 'ARCHIVED' && me === 'OWNER' && (
+          <Lifecycle
+            projectId={project.id}
+            projectName={project.name}
+            state={project.state}
+            archivedByAdmin={project.archivedByAdmin}
+            deletable={false}
           />
-        </>
-      ) : null}
+        )}
 
-      <FundingList rows={funding} />
-      {activity && project.state !== 'DRAFT' && <ActivityFeed feed={activity} />}
+        {project.state === 'CHANGES_REQUESTED' && lastReview?.rationale && (
+          <section role="status" className="rounded-card border border-warn/40 bg-warn/8 p-5">
+            <h2 className="text-lg font-medium">{t('changesRequested')}</h2>
+            <p className="mt-1 max-w-[70ch] text-sm whitespace-pre-wrap">{lastReview.rationale}</p>
+          </section>
+        )}
+
+        {editable && canEdit ? (
+          <Wizard
+            project={{
+              id: project.id,
+              revision: project.revision,
+              name: project.name,
+              summary: project.summary,
+              problem: project.problem,
+              intendedUsers: project.intendedUsers,
+              category: project.category,
+              maturity: project.maturity,
+              license: project.license,
+              links: (project.links ?? {}) as Record<string, string>,
+              sdgs: project.sdgs,
+            }}
+            sdgOptions={sdgs.map((x) => ({ id: x.id, label: `${x.code} ${x.title}` }))}
+            attested={project.attestation?.textVersion === project.attestationRequired.version}
+            attestation={project.attestationRequired}
+            isOwner={me === 'OWNER'}
+            hasRepository={repos.length > 0}
+            repositories={
+              <Repositories
+                projectId={project.id}
+                repos={repos}
+                canManage={me === 'OWNER' || me === 'MAINTAINER'}
+                requested={requested}
+              />
+            }
+          />
+        ) : ['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state) ? (
+          <section className="rounded-card border border-field bg-paper-3 p-5">
+            <h2 className="text-lg font-medium">{t('inReview')}</h2>
+            <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{t('inReviewHelp')}</p>
+          </section>
+        ) : project.state === 'REJECTED' ? (
+          <section className="rounded-card border border-border bg-card p-5">
+            <h2 className="text-lg font-medium">{t('rejected')}</h2>
+            {lastReview?.rationale && (
+              <p className="mt-1 max-w-[70ch] text-sm whitespace-pre-wrap">{lastReview.rationale}</p>
+            )}
+          </section>
+        ) : project.state === 'APPROVED' || project.state === 'SUSPENDED' ? (
+          <>
+            <Dashboard
+              data={await s.assessment.dashboard(actor, id)}
+              canEdit={canEdit}
+              openIndicator={indicator}
+            />
+          </>
+        ) : null}
+      </div>
+      {history && (
+        <aside className={live ? 'space-y-10 lg:border-l lg:border-border lg:pl-8' : 'space-y-10'}>
+          {history}
+        </aside>
+      )}
     </div>
   );
 }

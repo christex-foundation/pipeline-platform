@@ -19,7 +19,7 @@ export function AcceptWork({ taskId }: { taskId: string }) {
         aria-label={t('contributionType')}
         value={type}
         onChange={(e) => setType(e.target.value as typeof type)}
-        className="rounded-md border bg-background px-1 py-0.5 text-xs"
+        className="field h-8 py-0 text-xs"
       >
         {TYPES.map((x) => (
           <option key={x} value={x}>
@@ -52,7 +52,7 @@ export function Requests({ items }: { items: Req[] }) {
   const t = useTranslations('Roadmap');
   const { run, busy, error } = useAction();
   return (
-    <div className="mt-2 space-y-1 rounded-md bg-muted/40 p-2 text-xs">
+    <div className="mt-3 space-y-1 rounded-card border border-border bg-accent/40 p-3 text-xs">
       {items.map((a) => (
         <div key={a.id} className="flex flex-wrap items-center justify-between gap-2">
           <span>
@@ -124,7 +124,7 @@ function Decide({ id }: { id: string }) {
         minLength={3}
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        className="w-full rounded-md border bg-background px-2 py-1"
+        className="field w-full"
       />
       <div className="flex gap-1">
         <Button size="xs" disabled={busy || note.trim().length < 3} onClick={() => decide(true)}>
@@ -147,8 +147,11 @@ function Decide({ id }: { id: string }) {
 export function Corrections({ items }: { items: Corr[] }) {
   const t = useTranslations('Roadmap');
   return (
-    <section aria-labelledby="corr-h" className="space-y-2 rounded-lg border p-3 text-sm">
-      <h3 id="corr-h" className="font-semibold">
+    <section
+      aria-labelledby="corr-h"
+      className="space-y-3 rounded-card border border-border bg-card p-5 text-sm"
+    >
+      <h3 id="corr-h" className="text-lg font-medium">
         {t('corrections')}
       </h3>
       <ul className="space-y-3">
