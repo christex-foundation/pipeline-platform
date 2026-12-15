@@ -1,11 +1,10 @@
 import { BadgeCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Avatar } from './avatar';
-import { MorsePattern } from './brand/morse-pattern';
 
 /**
- * The top of a public owner page, for a person or an organization: who they are, a few counts, and how to share
- * them. The Morse pattern fills the space on the right on wide screens.
+ * The top of a public owner page, for a person or an organization: who they are and how to share them on the left,
+ * their counts as a column on the right.
  */
 export function OwnerHeader({
   eyebrow,
@@ -17,10 +16,10 @@ export function OwnerHeader({
   person,
   stats,
   actions,
-  seed,
 }: {
+  /** Names the header for assistive tech, e.g. "Organization". */
   eyebrow: string;
-  /** Shown as a marigold badge in the eyebrow, e.g. "Verified organization". */
+  /** Shown as a marigold mark beside the name line, e.g. "Verified organization". */
   verified?: string;
   name: string;
   sub?: ReactNode;
@@ -30,51 +29,51 @@ export function OwnerHeader({
   person?: boolean;
   stats: { label: string; value: number }[];
   actions: ReactNode;
-  seed: number;
+  /** Kept for callers; the header no longer draws a pattern. */
+  seed?: number;
 }) {
   return (
-    <header className="border-b border-border">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="min-w-0 animate-rise">
-          <p
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${verified ? 'border-primary/30 bg-primary/10 text-signal-text' : 'border-border text-muted-foreground'}`}
-          >
-            {verified && <BadgeCheck aria-hidden className="size-3.5" />}
-            {verified ?? eyebrow}
-          </p>
-          <div className="mt-6 flex items-center gap-5">
+    <header aria-label={eyebrow} className="border-b border-border">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-12 lg:items-end">
+        <div className="min-w-0 animate-rise lg:col-span-8">
+          <div className="flex items-center gap-5 sm:gap-6">
             {person ? (
-              <Avatar src={avatar} size={80} className="size-16! ring-1 ring-border sm:size-20!" />
+              <Avatar src={avatar} size={96} className="size-16! ring-1 ring-border sm:size-24!" />
             ) : (
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-rule text-2xl font-medium text-signal-text ring-1 ring-border sm:size-20">
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-foreground font-display text-2xl text-background sm:size-24 sm:text-4xl">
                 <span aria-hidden>{name.charAt(0).toUpperCase()}</span>
               </span>
             )}
             <div className="min-w-0">
-              <h1 className="text-4xl leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-5xl">
-                {name}
-              </h1>
-              {sub && <p className="mt-2 text-muted-foreground">{sub}</p>}
+              <h1 className="text-[length:var(--text-display-s)] leading-[1.05]">{name}</h1>
+              {(sub || verified) && (
+                <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+                  {sub && <span>{sub}</span>}
+                  {verified && (
+                    <span className="inline-flex items-center gap-1.5 text-sm text-signal-text">
+                      <BadgeCheck aria-hidden className="size-4" />
+                      {verified}
+                    </span>
+                  )}
+                </p>
+              )}
             </div>
           </div>
-          {about && <p className="mt-6 max-w-[60ch] text-lg text-muted-foreground">{about}</p>}
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+          {about && <p className="lead mt-8 max-w-[60ch] text-ink-2">{about}</p>}
+          <div className="mt-8 flex flex-wrap items-center gap-2">{actions}</div>
+        </div>
+        {stats.length > 0 && (
+          <dl className="flex animate-rise gap-10 [animation-delay:120ms] lg:col-span-4 lg:justify-end">
             {stats.map((s) => (
-              <div key={s.label}>
-                <dt className="text-sm text-muted-foreground">{s.label}</dt>
-                <dd className="mt-1 text-3xl font-medium tracking-[-0.02em] tabular-nums">{s.value}</dd>
+              <div key={s.label} className="flex flex-col-reverse border-l-2 border-signal pl-4">
+                <dt className="mt-2 text-sm text-muted-foreground">{s.label}</dt>
+                <dd className="font-display text-4xl leading-none sm:text-5xl" data-num>
+                  {s.value}
+                </dd>
               </div>
             ))}
           </dl>
-          <div className="mt-8 flex flex-wrap items-center gap-2">{actions}</div>
-        </div>
-        <MorsePattern
-          seed={seed}
-          mood="happy"
-          cols={9}
-          rows={6}
-          className="hidden w-full animate-rise [animation-delay:120ms] lg:block"
-        />
+        )}
       </div>
     </header>
   );

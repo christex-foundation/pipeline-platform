@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { AvatarStack } from '@/components/avatar-stack';
 import { NavLinks } from '@/components/nav-links';
 import { ShareLink } from '@/components/share-link';
-import { SdgTile } from '@/components/sdg-tile';
+import { Readiness } from '@/components/readiness';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
 import { loadProject, loadShowcase } from './_data';
@@ -34,10 +34,26 @@ export default async function ProjectLayout({
     /^https?:\/\//.test(v),
   );
   const hasShowcase = !!showcase && (showcase.media.length > 0 || !!showcase.demoVideoUrl);
+  const meta = [
+    owner &&
+      t.rich('by', {
+        org: owner.kind === 'org' ? owner.name : (owner.name ?? `@${owner.handle}`),
+        link: (chunks) => (
+          <Link
+            href={owner.kind === 'org' ? `/orgs/${owner.slug}` : `/contributors/${owner.handle}`}
+            className="text-foreground underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+          >
+            {chunks}
+          </Link>
+        ),
+      }),
+    p.category && t(`categories.${p.category}`),
+    p.license,
+  ].filter(Boolean);
   return (
     <main>
-      <header className={`relative overflow-hidden ${hasShowcase ? '' : 'border-b border-border'}`}>
-        <div className="relative mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+      <header className="border-b border-border">
+        <div className="mx-auto max-w-7xl px-5 pt-8 pb-10 sm:px-8 sm:pb-14">
           <nav aria-label={t('breadcrumb')} className="text-sm text-muted-foreground">
             <Link href="/explore" className="hover:text-foreground">
               {t('exploreTitle')}
@@ -47,41 +63,23 @@ export default async function ProjectLayout({
               {p.name}
             </span>
           </nav>
-          <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div className="min-w-0 animate-rise">
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-signal-text">
-                <BadgeCheck aria-hidden className="size-3.5" />
-                {t('acceptedLabel')}
+          <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
+            {/* Who and what: name, one line on what it does, who runs it, then the ways in. */}
+            <div className="min-w-0 animate-rise lg:col-span-7">
+              <h1 className="text-[length:var(--text-display-s)] leading-[1.05]">{p.name}</h1>
+              {p.summary && <p className="lead mt-5 max-w-[60ch] text-ink-2">{p.summary}</p>}
+              <p className="mt-5 flex flex-wrap items-center gap-y-2 text-sm text-muted-foreground">
+                <span className="mr-3 inline-flex items-center gap-1.5 text-signal-text">
+                  <BadgeCheck aria-hidden className="size-4" />
+                  {t('acceptedLabel')}
+                </span>
+                {meta.map((x, i) => (
+                  <span key={i} className="border-l border-border px-3">
+                    {x}
+                  </span>
+                ))}
               </p>
-              <h1 className="mt-4 text-4xl font-medium tracking-[-0.03em] sm:text-6xl">{p.name}</h1>
-              {p.summary && <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">{p.summary}</p>}
-              <p className="mt-4 flex flex-wrap gap-y-1 text-sm text-muted-foreground">
-                {[
-                  owner &&
-                    t.rich('by', {
-                      org: owner.kind === 'org' ? owner.name : (owner.name ?? `@${owner.handle}`),
-                      link: (chunks) => (
-                        <Link
-                          href={
-                            owner.kind === 'org' ? `/orgs/${owner.slug}` : `/contributors/${owner.handle}`
-                          }
-                          className="text-foreground underline-offset-4 hover:text-signal-text hover:underline"
-                        >
-                          {chunks}
-                        </Link>
-                      ),
-                    }),
-                  p.category && t(`categories.${p.category}`),
-                  p.license,
-                ]
-                  .filter(Boolean)
-                  .map((x, i) => (
-                    <span key={i} className={i > 0 ? 'ml-3 border-l border-rule pl-3' : ''}>
-                      {x}
-                    </span>
-                  ))}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-2">
+              <div className="mt-8 flex flex-wrap items-center gap-2">
                 <Link href={`/tasks?project=${p.slug}`} className={buttonVariants({ size: 'lg' })}>
                   {t('contribute')}
                   <ArrowRight aria-hidden />
@@ -104,16 +102,27 @@ export default async function ProjectLayout({
                 <AvatarStack people={contributors.people} others={contributors.others} />
               </div>
             </div>
-            <div className="flex animate-rise flex-wrap items-end gap-8 [animation-delay:120ms]">
-              {p.sdgs.length > 0 && (
-                <ul aria-label={t('sdgs')} className="flex flex-wrap gap-2">
-                  {p.sdgs.map((s) => (
-                    <li key={s.id}>
-                      <SdgTile id={s.id} title={s.title} />
-                    </li>
-                  ))}
-                </ul>
-              )}
+            {/* The centrepiece: where the project stands against the nine checks. */}
+            <div className="min-w-0 animate-rise [animation-delay:120ms] lg:col-span-5">
+              <div className="rounded-card border border-border bg-card p-6 sm:p-7">
+                <h2 className="text-sm font-normal text-muted-foreground">{t('readinessTitle')}</h2>
+                <div className="mt-5">
+                  {p.assessment ? (
+                    <Readiness metCount={p.assessment.metCount} readiness={p.assessment.readiness} />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t('notAssessed')}</p>
+                  )}
+                </div>
+                {p.assessment && (
+                  <Link
+                    href={`/projects/${slug}#checks`}
+                    className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                  >
+                    {t('seeChecks')}
+                    <ArrowRight aria-hidden className="size-4" />
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
         </div>

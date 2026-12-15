@@ -11,8 +11,7 @@ import { ProjectUpdates } from '@/components/updates/project-updates';
 import { JsonLd } from '@/components/json-ld';
 import { FundingInterest } from '@/components/funding-interest';
 import { currentActor } from '@/server/actor';
-import { Readiness } from '@/components/readiness';
-import { MorsePattern } from '@/components/brand/morse-pattern';
+import { buttonVariants } from '@/components/ui/button';
 import { Report } from '@/components/report';
 import { Reveal } from '@/components/motion';
 import { SdgTile } from '@/components/sdg-tile';
@@ -51,14 +50,13 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
       : [];
   const name = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
   const top = p.assessment?.indicators.filter((i) => !['9a', '9b', '9c'].includes(i.indicator)) ?? [];
-  const tally = (st: string[]) => top.filter((i) => st.includes(i.status)).length;
-  const counts = [
-    { key: 'MET', n: tally(['MET']) },
-    { key: 'PARTIAL', n: tally(['PARTIAL']) },
-    { key: 'NOT_MET', n: tally(['NOT_MET']) },
-    { key: 'HUMAN_VERIFICATION_REQUIRED', n: tally(['HUMAN_VERIFICATION_REQUIRED']) },
-  ] as const;
-  const card = 'rounded-card border border-border bg-card p-6';
+  // The checks grouped by where they stand: what is met first, then what still needs work.
+  const groups = (
+    ['MET', 'PARTIAL', 'NOT_MET', 'HUMAN_VERIFICATION_REQUIRED', 'NOT_ASSESSED', 'NOT_APPLICABLE'] as const
+  )
+    .map((key) => ({ key, items: top.filter((i) => i.status === key) }))
+    .filter((g) => g.items.length > 0);
+  const section = 'border-t border-border pt-10';
   const source = (p.links as { source?: string } | null)?.source;
   return (
     <>
@@ -73,17 +71,79 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           ...(p.ownerOrg && { author: { '@type': 'Organization', name: p.ownerOrg.name } }),
         }}
       />
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_22rem]">
-        <div className="min-w-0 space-y-8">
+      <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-5 py-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-14">
+          <section id="checks" aria-labelledby="readiness-h" className="scroll-mt-24">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <h2 id="readiness-h" className="text-lg">
+                {t('checksTitle')}
+              </h2>
+              {p.assessment?.assessedAt && (
+                <p className="text-sm text-muted-foreground">
+                  {t('assessedOn', {
+                    date: format.dateTime(p.assessment.assessedAt, { dateStyle: 'medium' }),
+                    version: p.assessment.standardVersion,
+                  })}
+                </p>
+              )}
+            </div>
+            {p.assessment ? (
+              <div className="mt-6 gap-x-10 sm:columns-2">
+                {groups.map((g) => (
+                  <div key={g.key} className="mb-8 min-w-0 break-inside-avoid">
+                    <h3 className="flex max-w-none items-center justify-between gap-3 border-b border-foreground pb-2 font-sans text-base">
+                      <StatusBadge status={g.key} />
+                      <span className="font-display text-sm text-muted-foreground" data-num>
+                        {g.items.length}
+                      </span>
+                    </h3>
+                    <ol className="divide-y divide-border">
+                      {g.items.map((i) => (
+                        <li key={i.indicator} className="flex gap-3 py-2.5 text-sm">
+                          <span
+                            className="w-4 shrink-0 text-right font-display text-muted-foreground"
+                            data-num
+                          >
+                            {i.indicator}
+                          </span>
+                          <span className="min-w-0">{name(i.indicator)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-muted-foreground">{t('notAssessed')}</p>
+            )}
+          </section>
+
+          {/* Gaps turn into tasks: the way to help sits right under them. */}
+          <section
+            aria-labelledby="help-h"
+            className="flex flex-wrap items-center justify-between gap-6 rounded-card border border-border bg-secondary p-6 sm:p-8"
+          >
+            <div className="max-w-[52ch]">
+              <h2 id="help-h" className="text-lg">
+                {t('helpTitle')}
+              </h2>
+              <p className="mt-2 text-ink-2">{t('helpBody')}</p>
+            </div>
+            <Link href={`/tasks?project=${p.slug}`} className={buttonVariants({ size: 'lg' })}>
+              {t('helpCta')}
+              <ArrowRight aria-hidden />
+            </Link>
+          </section>
+
           {showcase && showcase.media.length > 0 && (
-            <section aria-labelledby="showcase-h" className="space-y-4">
+            <section aria-labelledby="showcase-h" className={`${section} space-y-5`}>
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 id="showcase-h" className="text-lg font-medium">
+                <h2 id="showcase-h" className="text-lg">
                   {ts('title')}
                 </h2>
                 <Link
                   href={`/projects/${p.slug}/showcase`}
-                  className="group inline-flex items-center gap-1 text-sm font-medium text-signal-text"
+                  className="group inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
                 >
                   {t('seeAllImages', { n: showcase.media.length })}
                   <ArrowRight
@@ -97,7 +157,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                   <Reveal as="li" key={m.id} delay={n * 0.05}>
                     <Link
                       href={`/projects/${p.slug}/showcase`}
-                      className="group block aspect-[16/10] overflow-hidden rounded-card border border-border bg-paper hover:border-field"
+                      className="group block aspect-[16/10] overflow-hidden rounded-card border border-border bg-card hover:border-field"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
                       <img
@@ -105,7 +165,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                         alt={m.caption || ts('alt', { project: p.name, n: n + 1 })}
                         loading="lazy"
                         decoding="async"
-                        className={`h-full w-full transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.03] ${
+                        className={`h-full w-full transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03] ${
                           m.kind === 'MOBILE' ? 'object-contain py-2' : 'object-cover object-top'
                         }`}
                       />
@@ -115,102 +175,57 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
               </ul>
             </section>
           )}
-          <section aria-labelledby="readiness-h" className={card}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="readiness-h" className="text-lg font-medium">
-                {t('readinessTitle')}
-              </h2>
-              {p.assessment?.assessedAt && (
-                <p className="text-xs text-muted-foreground">
-                  {t('assessedOn', {
-                    date: format.dateTime(p.assessment.assessedAt, { dateStyle: 'medium' }),
-                    version: p.assessment.standardVersion,
-                  })}
-                </p>
-              )}
-            </div>
-            {p.assessment ? (
-              <>
-                <div className="mt-5">
-                  <Readiness metCount={p.assessment.metCount} readiness={p.assessment.readiness} />
-                </div>
-                <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-4">
-                  {counts.map((c) => (
-                    <li key={c.key} className="bg-card px-4 py-3">
-                      <p className="text-2xl font-medium" data-num>
-                        {c.n}
-                      </p>
-                      <StatusBadge status={c.key} />
-                    </li>
-                  ))}
-                </ul>
-                <ol className="mt-6 divide-y divide-border">
-                  {top.map((i) => (
-                    <li key={i.indicator} className="flex items-center justify-between gap-4 py-3">
-                      <span className="flex min-w-0 gap-3 text-sm">
-                        <span className="w-4 shrink-0 text-right text-muted-foreground" data-num>
-                          {i.indicator}
-                        </span>
-                        <span className="min-w-0">{name(i.indicator)}</span>
-                      </span>
-                      <StatusBadge status={i.status} />
-                    </li>
-                  ))}
-                </ol>
-              </>
-            ) : (
-              <p className="mt-3 text-sm text-muted-foreground">{t('notAssessed')}</p>
-            )}
-          </section>
 
           {/* GitHub is the lead progress signal (PRD v2 FR 15): right after readiness, above other updates. */}
           {repo && (
-            <Reveal className={card}>
+            <Reveal className={section}>
               <GitHubActivitySection repo={repo} />
             </Reveal>
           )}
 
           {/* The team's own updates rank below GitHub activity (PRD v2). Renders nothing while there are none. */}
-          <ProjectUpdates slug={p.slug} className={card} />
+          <ProjectUpdates slug={p.slug} className={section} />
 
           {(p.problem || p.intendedUsers) && (
-            <Reveal as="section" className={card}>
-              <h2 className="text-lg font-medium">{t('aboutProject')}</h2>
-              <div className="mt-4 grid gap-6 sm:grid-cols-2">
+            <Reveal as="section" className={section}>
+              <h2 className="text-lg">{t('aboutProject')}</h2>
+              <div className="mt-6 grid gap-8 md:grid-cols-2">
                 {p.problem && (
                   <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">{t('problem')}</h3>
-                    <p className="mt-1.5 whitespace-pre-wrap">{p.problem}</p>
+                    <h3 className="font-sans text-sm font-semibold text-muted-foreground">{t('problem')}</h3>
+                    <p className="mt-2 max-w-[65ch] whitespace-pre-wrap">{p.problem}</p>
                   </div>
                 )}
                 {p.intendedUsers && (
                   <div>
-                    <h3 className="text-sm font-medium text-muted-foreground">{t('intendedUsers')}</h3>
-                    <p className="mt-1.5 whitespace-pre-wrap">{p.intendedUsers}</p>
+                    <h3 className="font-sans text-sm font-semibold text-muted-foreground">
+                      {t('intendedUsers')}
+                    </h3>
+                    <p className="mt-2 max-w-[65ch] whitespace-pre-wrap">{p.intendedUsers}</p>
                   </div>
                 )}
               </div>
             </Reveal>
           )}
 
-          <Reveal className={card}>
+          <Reveal className={section}>
             <ActivityFeed feed={await getContainer().services.activity.publicFeed(p.slug)} />
           </Reveal>
 
-          <Reveal className={card}>
+          <Reveal className={section}>
             <Discussion slug={p.slug} />
           </Reveal>
         </div>
 
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
           {recognition && (
-            <p role="status" className="rounded-card border border-primary/30 bg-primary/10 p-5 text-sm">
+            <p role="status" className="rounded-card border border-border bg-card p-5 text-sm">
               {t('recognized')}{' '}
               <a
                 href={recognition.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-signal-text underline"
+                className="font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
               >
                 {t('registryEntry')}
               </a>
@@ -218,18 +233,18 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           )}
           {/* Official DPG Registry status is a separate field, shown only once verified (P3.8). */}
           {p.dpgRegistryStatus && (
-            <section aria-labelledby="registry-h" className={card}>
-              <h2 id="registry-h" className="font-medium">
+            <section aria-labelledby="registry-h">
+              <h2 id="registry-h" className="font-sans text-sm text-muted-foreground">
                 {t('registryTitle')}
               </h2>
-              <p className="mt-1 text-sm">{String(p.dpgRegistryStatus)}</p>
+              <p className="mt-1">{String(p.dpgRegistryStatus)}</p>
             </section>
           )}
-          <section aria-labelledby="glance-h" className={card}>
-            <h2 id="glance-h" className="font-medium">
+          <section aria-labelledby="glance-h">
+            <h2 id="glance-h" className="text-base">
               {t('atAGlance')}
             </h2>
-            <dl className="mt-4 space-y-3 text-sm">
+            <dl className="mt-3 divide-y divide-border border-y border-border text-sm">
               {(
                 [
                   [t('owner'), p.ownerOrg?.name],
@@ -239,59 +254,42 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
               )
                 .filter(([, v]) => v)
                 .map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4">
+                  <div key={k} className="flex justify-between gap-4 py-2.5">
                     <dt className="text-muted-foreground">{k}</dt>
                     <dd className="text-right">{v}</dd>
                   </div>
                 ))}
             </dl>
             {p.sdgs.length > 0 && (
-              <ul className="mt-5 space-y-1.5 border-t border-border pt-4 text-sm">
+              <ul aria-label={t('sdgs')} className="mt-4 space-y-2 text-sm">
                 {p.sdgs.map((s) => (
-                  <li key={s.id} className="flex gap-2">
+                  <li key={s.id} className="flex items-start gap-2">
                     <SdgTile id={s.id} title={s.title} size="sm" />
-                    <span className="text-muted-foreground">{s.title}</span>
+                    <span className="pt-0.5 text-ink-2">{s.title}</span>
                   </li>
                 ))}
               </ul>
             )}
           </section>
           {publicMilestones.length > 0 && (
-            <section aria-labelledby="ms-h" className={card}>
-              <h2 id="ms-h" className="font-medium">
+            <section aria-labelledby="ms-h">
+              <h2 id="ms-h" className="text-base">
                 {t('fundedMilestones')}
               </h2>
-              <ol className="mt-4 space-y-3">
+              <ol className="mt-3 divide-y divide-border border-y border-border">
                 {publicMilestones.map((m) => (
-                  <li key={m.id} className="flex items-start justify-between gap-3 text-sm">
+                  <li key={m.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
                     <span>{m.title}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">{tm(`state.${m.state}`)}</span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-4 text-xs text-muted-foreground">{t('fundedNote')}</p>
+              <p className="mt-3 text-xs text-muted-foreground">{t('fundedNote')}</p>
             </section>
           )}
-          <section
-            aria-labelledby="help-h"
-            className="rounded-card border border-field bg-paper-3 p-6"
-          >
-            <h2 id="help-h" className="font-medium">
-              {t('helpTitle')}
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">{t('helpBody')}</p>
-            <Link
-              href={`/tasks?project=${p.slug}`}
-              className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-2"
-            >
-              {t('helpCta')}
-              <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </section>
-          <div className="flex flex-wrap gap-3 px-1 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             {funderOrgs.length > 0 && <FundingInterest slug={p.slug} orgs={funderOrgs} />}
             <Report targetType="PROJECT" targetId={p.slug} />
-            <MorsePattern seed={52} cols={7} rows={5} className="hidden w-full max-w-xs pt-4 lg:block" />
           </div>
         </aside>
       </div>

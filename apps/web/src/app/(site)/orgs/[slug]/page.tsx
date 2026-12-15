@@ -61,14 +61,17 @@ export default async function OrganizationPage({ params }: { params: Promise<{ s
           </>
         }
       />
-      <section aria-labelledby="projects-h" className="mx-auto max-w-7xl space-y-6 px-5 py-14 sm:px-8">
-        <h2 id="projects-h" className="text-2xl font-medium tracking-[-0.02em]">
+      <section
+        aria-labelledby="projects-h"
+        className="mx-auto max-w-7xl space-y-8 px-5 pt-12 pb-[var(--section-gap-s)] sm:px-8"
+      >
+        <h2 id="projects-h" className="text-lg">
           {t('projects')}
         </h2>
         {o.projects.length === 0 ? (
-          <EmptyState seed={59} title={t('noProjects')} body={t('noProjectsBody')} />
+          <EmptyState size="sm" seed={59} title={t('noProjects')} body={t('noProjectsBody')} />
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {o.projects.map((p) => (
               <li key={p.slug}>
                 <ProjectCard p={p} contributors={people[p.slug]} />
