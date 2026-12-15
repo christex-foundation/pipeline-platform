@@ -63,7 +63,8 @@ export function ChecksTimeline({
     >
       <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         {intro}
-        <div className="mt-12 rounded-card border border-border bg-background p-6">
+        {/* The tally follows the reader only where it can stay pinned beside the list; on phones the hero already shows it. */}
+        <div className="mt-12 hidden rounded-card border border-border bg-background p-6 lg:block">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-display text-base">{labels.project}</p>

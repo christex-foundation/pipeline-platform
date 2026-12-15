@@ -198,7 +198,7 @@ export default async function Home() {
           file="contributors-pairing.jpg"
           alt={t('photos.contributors')}
           hint="Two developers pair-programming in a Freetown tech hub, window light from the left (docs/brand/image-prompts.md, 2)"
-          className="aspect-[4/5] rounded-card bg-card lg:col-span-5"
+          className="aspect-[3/2] rounded-card bg-card sm:aspect-[4/5] lg:col-span-5"
         >
           <MorsePattern
             cover
@@ -286,7 +286,8 @@ export default async function Home() {
                 {t('seeAll')}
               </Link>
             </div>
-            <ul className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Phones show two; the rest are one tap away in Explore. */}
+            <ul className="mt-12 grid gap-8 max-sm:[&>li:nth-child(n+3)]:hidden sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((p, i) => (
                 <Reveal as="li" key={p.slug} delay={i * 0.06}>
                   <ProjectCard p={p} contributors={people[p.slug]} />

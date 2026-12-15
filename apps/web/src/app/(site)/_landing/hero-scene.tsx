@@ -18,12 +18,17 @@ export function HeroScene({
   return (
     <section aria-labelledby="hero-h" data-spotlight className="hero-scene night relative isolate">
       <div className="sticky top-16 flex h-[calc(100dvh-4rem)] max-h-[60rem] min-h-[36rem] items-end overflow-hidden">
-        <div aria-hidden className="hero-scene-bg absolute inset-0 -z-10">
+        <div aria-hidden className="hero-scene-bg absolute inset-0 -z-10 max-lg:opacity-45">
           {background}
         </div>
         <div
           aria-hidden
           className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-scrim)_0%,color-mix(in_oklch,var(--color-scrim)_80%,transparent)_42%,transparent_85%),linear-gradient(to_right,color-mix(in_oklch,var(--color-scrim)_70%,transparent)_0%,transparent_60%)]"
+        />
+        {/* Phones: the text column covers most of the frame, so the cloth recedes further behind it. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-scrim)_0%,color-mix(in_oklch,var(--color-scrim)_88%,transparent)_55%,transparent_92%)] lg:hidden"
         />
         {/* A faint warm light that follows the pointer across the cloth (mouse only; PointerFx sets --sx/--sy). */}
         <div aria-hidden className="cursor-glow absolute inset-0 -z-10" />
