@@ -1,3 +1,6 @@
+'use client';
+
+// A client component so its thousands of marks are sent once, as HTML, and not repeated in the page's RSC payload.
 import { Dit, type DitMood } from './dit';
 
 const U = 24; // one grid unit in SVG units, the same footprint the old pipe mosaic had

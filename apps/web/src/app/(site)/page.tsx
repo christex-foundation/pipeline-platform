@@ -88,8 +88,8 @@ export default async function Home() {
               dit={false}
               cover
               seed={3}
-              cols={84}
-              rows={36}
+              cols={60}
+              rows={26}
               density={0.55}
               className="size-full"
             />
