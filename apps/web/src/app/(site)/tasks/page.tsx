@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
-import { Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { Reveal } from '@/components/motion';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { RequestTask } from './request';
@@ -26,14 +26,19 @@ const indicatorName = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.
 /** One open task as a board row: what it is, the indicator it moves, how big it is, and the ask. */
 function TaskRow({ task, signedIn, t }: { task: Card; signedIn: boolean; t: T }) {
   return (
-    <article className="grid gap-x-8 gap-y-3 py-6 lg:grid-cols-[minmax(0,1fr)_14rem_9rem_13rem] lg:items-start">
+    // The whole row opens the task (the title link stretches over it); the ask button sits above that layer.
+    <article className="group relative grid gap-x-8 gap-y-3 py-6 lg:grid-cols-[minmax(0,1fr)_14rem_9rem_13rem] lg:items-start">
       <div className="min-w-0">
         <h4 className="font-display text-base leading-snug">
           <Link
             href={`/tasks/${task.id}`}
-            className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-signal"
+            className="underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover:decoration-signal after:absolute after:inset-0"
           >
             {task.title}
+            <ArrowRight
+              aria-hidden
+              className="ml-1.5 inline size-4 align-[-2px] text-muted-foreground transition-transform group-hover:translate-x-0.5"
+            />
           </Link>
         </h4>
         {task.description && (
@@ -64,7 +69,7 @@ function TaskRow({ task, signedIn, t }: { task: Card; signedIn: boolean; t: T })
         {task.complexity && <TaskSize n={task.complexity} label={t('size', { n: task.complexity })} />}
         <span className="text-xs text-muted-foreground">{t(`detail.priority.${task.priority}`)}</span>
       </div>
-      <div className="lg:justify-self-end">{signedIn && <RequestTask taskId={task.id} />}</div>
+      <div className="relative lg:justify-self-end">{signedIn && <RequestTask taskId={task.id} />}</div>
     </article>
   );
 }
@@ -254,7 +259,7 @@ export default async function TasksPage({
                 <h3 className="text-base">
                   <Link
                     href={`/projects/${g.project.slug}`}
-                    className="font-display underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                    className="inline-flex min-h-11 items-center font-display underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
                   >
                     {g.project.name}
                   </Link>

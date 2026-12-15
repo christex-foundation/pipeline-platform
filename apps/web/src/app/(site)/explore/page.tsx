@@ -52,7 +52,8 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
     return qs ? `/explore?${qs}` : '/explore';
   };
   const filtered = Object.keys(raw).some((k) => k !== 'page');
-  const label = 'flex min-w-0 items-center gap-2 text-sm text-muted-foreground';
+  // Phones: labels above full-width fields, as on /tasks. Wider screens: one row, labels beside.
+  const label = 'grid min-w-0 gap-1.5 text-sm text-muted-foreground sm:flex sm:items-center sm:gap-2';
   return (
     <main>
       <header className="mx-auto max-w-7xl px-5 pt-14 pb-8 sm:px-8 sm:pt-20">
@@ -69,7 +70,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
         <form
           role="search"
           action="/explore"
-          className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-5 py-3 sm:px-8"
+          className="mx-auto grid max-w-7xl gap-3 px-5 py-4 sm:flex sm:flex-wrap sm:items-center sm:px-8 sm:py-3"
         >
           <label className="relative min-w-0 flex-[1_1_18rem]">
             <span className="sr-only">{t('search')}</span>
@@ -87,7 +88,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           </label>
           <label className={label}>
             {t('sdg')}
-            <select name="sdg" defaultValue={q.sdg ?? ''} className="field w-full max-w-56 min-w-0">
+            <select name="sdg" defaultValue={q.sdg ?? ''} className="field w-full min-w-0 sm:max-w-56">
               <option value="">{t('any')}</option>
               {sdgs.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -98,7 +99,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           </label>
           <label className={label}>
             {t('category')}
-            <select name="category" defaultValue={q.category ?? ''} className="field">
+            <select name="category" defaultValue={q.category ?? ''} className="field w-full sm:w-auto">
               <option value="">{t('any')}</option>
               {CATEGORIES.map((k) => (
                 <option key={k} value={k}>
@@ -110,7 +111,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <label className={label}>
             {te('sortBy')}
             {/* Unset means best match for a search, newest otherwise. */}
-            <select name="sort" defaultValue={q.sort ?? ''} className="field">
+            <select name="sort" defaultValue={q.sort ?? ''} className="field w-full sm:w-auto">
               <option value="">{te(q.q ? 'sort.relevance' : 'sort.recent')}</option>
               {(q.q ? (['recent', 'readiness', 'active'] as const) : (['readiness', 'active'] as const)).map(
                 (k) => (
@@ -122,11 +123,13 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
             </select>
           </label>
           {ready !== 'any' && ready in READINESS && <input type="hidden" name="ready" value={ready} />}
-          <Button type="submit">{t('apply')}</Button>
+          <Button type="submit" className="w-full sm:w-auto">
+            {t('apply')}
+          </Button>
           {filtered && (
             <Link
               href="/explore"
-              className="px-1 text-sm text-muted-foreground underline decoration-signal decoration-2 underline-offset-4 hover:text-foreground"
+              className="inline-flex min-h-11 items-center justify-center px-1 text-sm text-muted-foreground underline decoration-signal decoration-2 underline-offset-4 hover:text-foreground"
             >
               {t('clear')}
             </Link>
@@ -146,7 +149,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
                     <Link
                       href={readyHref(k)}
                       aria-current={on ? 'true' : undefined}
-                      className={`inline-flex h-9 items-center gap-2.5 rounded-control border px-3 text-sm transition-colors duration-(--dur-micro) ${
+                      className={`inline-flex h-9 items-center gap-2.5 rounded-control border px-3 text-sm transition-colors duration-(--dur-micro) pointer-coarse:h-11 ${
                         on
                           ? 'border-foreground bg-foreground text-background'
                           : 'border-field text-ink-2 hover:border-foreground hover:text-foreground'
