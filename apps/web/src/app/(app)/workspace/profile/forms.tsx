@@ -27,6 +27,8 @@ const PUBLIC = ['headline', 'skills', 'interests', 'sdgInterests', 'portfolioLin
 const chip = (on: boolean) =>
   `flex cursor-pointer items-center gap-2 rounded-control border px-2.5 py-1.5 pointer-coarse:min-h-11 transition-colors duration-(--dur-micro) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${on ? 'border-signal bg-paper-3 text-foreground' : 'border-border text-muted-foreground hover:border-ink-3 hover:text-foreground'}`;
 const label = 'block text-sm font-medium';
+/** Skills listed before "Show all". */
+const SKILLS_SHOWN = 8;
 const help = 'text-sm text-muted-foreground';
 
 export function ProfileForm({
@@ -73,6 +75,7 @@ export function ProfileForm({
   );
   const [baseline, setBaseline] = useState(() => JSON.stringify([p, name, bio]));
   const dirty = JSON.stringify([p, name, bio]) !== baseline;
+  const [allSkills, setAllSkills] = useState(false);
   const toggle = <K extends 'skills' | 'publicFields'>(k: K, v: string) =>
     setP({ ...p, [k]: p[k].includes(v) ? p[k].filter((x) => x !== v) : [...p[k], v] });
   const shows = (f: string) => p.publicFields.includes(f);
@@ -191,18 +194,26 @@ export function ProfileForm({
           <fieldset className="space-y-2.5">
             <legend className={`${label} mb-2.5`}>{t('skills')}</legend>
             <div className="flex flex-wrap gap-2 text-sm">
-              {skills.map((k) => (
-                <label key={k.slug} className={chip(p.skills.includes(k.slug))}>
-                  <input
-                    type="checkbox"
-                    className="sr-only"
-                    checked={p.skills.includes(k.slug)}
-                    onChange={() => toggle('skills', k.slug)}
-                  />
-                  {p.skills.includes(k.slug) && <Check aria-hidden className="size-3.5 text-signal-text" />}
-                  {k.name}
-                </label>
-              ))}
+              {/* The first few, plus any already picked; the rest behind "Show all" to keep the form short. */}
+              {skills
+                .filter((k, n) => allSkills || n < SKILLS_SHOWN || p.skills.includes(k.slug))
+                .map((k) => (
+                  <label key={k.slug} className={chip(p.skills.includes(k.slug))}>
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={p.skills.includes(k.slug)}
+                      onChange={() => toggle('skills', k.slug)}
+                    />
+                    {p.skills.includes(k.slug) && <Check aria-hidden className="size-3.5 text-signal-text" />}
+                    {k.name}
+                  </label>
+                ))}
+              {!allSkills && skills.length > SKILLS_SHOWN && (
+                <Button type="button" variant="link" size="sm" onClick={() => setAllSkills(true)}>
+                  {t('allSkills', { n: skills.length })}
+                </Button>
+              )}
             </div>
           </fieldset>
           <div className="space-y-1.5">

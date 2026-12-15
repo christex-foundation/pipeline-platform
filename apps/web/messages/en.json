@@ -1412,7 +1412,8 @@
     "previewNoHandle": "Pick a handle to get a public page.",
     "previewEmpty": "Nothing is public yet. Tick what to show.",
     "previewUnsaved": "Save to publish these changes.",
-    "levelNone": "Not set"
+    "levelNone": "Not set",
+    "allSkills": "Show all {n} skills"
   },
   "Inbox": {
     "title": "Inbox ({n} unread)",
