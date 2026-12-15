@@ -74,7 +74,7 @@ export default async function ContributorPage({ params }: { params: Promise<{ ha
                 href={l.url}
                 rel="noreferrer nofollow"
                 target="_blank"
-                className="inline-flex h-10 items-center rounded-lg px-3 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                className="inline-flex min-h-10 items-center px-2 text-sm font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
               >
                 {l.label}
               </a>
@@ -82,84 +82,99 @@ export default async function ContributorPage({ params }: { params: Promise<{ ha
           </>
         }
       />
-      <div className="mx-auto max-w-7xl space-y-16 px-5 py-14 sm:px-8">
-        {p.about && (
-          <section aria-labelledby="bio-h" className="space-y-3">
-            <h2 id="bio-h" className="text-sm text-muted-foreground">
-              {t('bio')}
-            </h2>
-            <p className="max-w-[68ch] text-lg leading-relaxed whitespace-pre-line text-pretty">{p.about}</p>
-          </section>
-        )}
-        {(tags.length > 0 || p.sdgInterests.length > 0) && (
-          <section aria-labelledby="about-h" className="space-y-3">
-            <h2 id="about-h" className="text-sm text-muted-foreground">
-              {t('about')}
-            </h2>
-            <ul className="flex flex-wrap gap-2">
-              {tags.map((x) => (
-                <li key={x} className="rounded-full border border-border px-3 py-1 text-sm">
-                  {x}
-                </li>
-              ))}
-              {p.sdgInterests.map((n) => (
-                <li
-                  key={`sdg-${n}`}
-                  className="rounded-full border border-violet/40 px-3 py-1 text-sm text-violet"
-                >
-                  <span className="tabular-nums">{n}</span> {goal.get(n) ?? t('sdg', { n })}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {projects.shown && (
-          <section aria-labelledby="projects-h" className="space-y-6">
-            <h2 id="projects-h" className="text-2xl font-medium tracking-[-0.02em]">
-              {t('projects')}
-            </h2>
-            {projects.items.length === 0 ? (
-              <EmptyState size="sm" seed={34} title={t('noProjects')} />
+      <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-14 px-5 pt-12 pb-[var(--section-gap-s)] sm:px-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        {/* The work: what they run, then what they have done, newest first. */}
+        <div className="min-w-0 space-y-14">
+          {projects.shown && (
+            <section aria-labelledby="projects-h" className="space-y-6">
+              <h2 id="projects-h" className="text-lg">
+                {t('projects')}
+              </h2>
+              {projects.items.length === 0 ? (
+                <EmptyState size="sm" seed={34} title={t('noProjects')} />
+              ) : (
+                <ul className="grid gap-5 sm:grid-cols-2">
+                  {projects.items.map((x) => (
+                    <li key={x.slug}>
+                      <ProjectCard p={x} contributors={people[x.slug]} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+          <section aria-labelledby="work-h" className="space-y-5">
+            <div>
+              <h2 id="work-h" className="text-lg">
+                {t('verified')}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">{t('verifiedHelp')}</p>
+            </div>
+            {p.contributions.length === 0 ? (
+              <EmptyState size="sm" seed={19} title={t('none')} />
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {projects.items.map((x) => (
-                  <li key={x.slug}>
-                    <ProjectCard p={x} contributors={people[x.slug]} />
+              <ol className="divide-y divide-border border-y border-border">
+                {p.contributions.map((c) => (
+                  <li
+                    key={c.id}
+                    className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium">{c.title}</p>
+                      <Link
+                        href={`/projects/${c.project.slug}`}
+                        className="mt-0.5 inline-block text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                      >
+                        {c.project.name}
+                      </Link>
+                    </div>
+                    <p className="flex gap-3 text-sm text-muted-foreground tabular-nums">
+                      <span>{t(`types.${c.type}`)}</span>
+                      <span className="border-l border-border pl-3">
+                        {format.dateTime(c.verifiedAt, { dateStyle: 'medium' })}
+                      </span>
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </div>
+
+        {/* Who they are, beside the work. */}
+        <aside className="space-y-10 lg:sticky lg:top-24 lg:self-start">
+          {p.about && (
+            <section aria-labelledby="bio-h">
+              <h2 id="bio-h" className="text-base">
+                {t('bio')}
+              </h2>
+              <p className="mt-3 leading-relaxed whitespace-pre-line text-pretty text-ink-2">{p.about}</p>
+            </section>
+          )}
+          {(tags.length > 0 || p.sdgInterests.length > 0) && (
+            <section aria-labelledby="about-h">
+              <h2 id="about-h" className="text-base">
+                {t('about')}
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {tags.map((x) => (
+                  <li key={x} className="rounded-control border border-border bg-card px-2.5 py-1 text-sm">
+                    {x}
+                  </li>
+                ))}
+                {p.sdgInterests.map((n) => (
+                  <li
+                    key={`sdg-${n}`}
+                    className="rounded-control border border-field px-2.5 py-1 text-sm text-ink-2"
+                  >
+                    <span className="font-display tabular-nums">{n}</span> {goal.get(n) ?? t('sdg', { n })}
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
-        )}
-        <section aria-labelledby="work-h" className="space-y-4">
-          <div className="space-y-1">
-            <h2 id="work-h" className="text-2xl font-medium tracking-[-0.02em]">
-              {t('verified')}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t('verifiedHelp')}</p>
-          </div>
-          {p.contributions.length === 0 ? (
-            <EmptyState size="sm" seed={19} title={t('none')} />
-          ) : (
-            <ul className="divide-y divide-border rounded-2xl border border-border text-sm">
-              {p.contributions.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-4">
-                  <span>
-                    <span className="font-medium">{c.title}</span>
-                    <span className="text-muted-foreground"> · </span>
-                    <Link href={`/projects/${c.project.slug}`} className="text-primary hover:underline">
-                      {c.project.name}
-                    </Link>
-                  </span>
-                  <span className="text-muted-foreground tabular-nums">
-                    {t(`types.${c.type}`)} · {format.dateTime(c.verifiedAt, { dateStyle: 'medium' })}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            </section>
           )}
-        </section>
-        <Report targetType="CONTRIBUTOR" targetId={p.handle} />
+          <Report targetType="CONTRIBUTOR" targetId={p.handle} />
+        </aside>
       </div>
     </main>
   );

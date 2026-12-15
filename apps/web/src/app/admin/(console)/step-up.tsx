@@ -31,7 +31,7 @@ export function StepUp({ onDone }: { onDone?: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-md space-y-4 rounded-2xl border border-border bg-card p-6">
+    <form onSubmit={submit} className="max-w-md space-y-4 rounded-card border border-border bg-card p-6">
       <p className="text-sm">{t('stepUpPrompt')}</p>
       <label htmlFor={id} className="block text-sm font-medium">
         {t('stepUpCode')}

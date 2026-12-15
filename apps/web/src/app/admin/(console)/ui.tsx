@@ -1,5 +1,5 @@
 import { DomainError } from '@pipeline/domain';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -38,20 +38,20 @@ export function AdminPage({
   children: ReactNode;
 }) {
   return (
-    <main className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+    <main className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-border pb-5">
         <div className="min-w-0">
           {back && (
             <Link
               href={back.href}
-              className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+              className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
             >
-              <ArrowRight aria-hidden className="size-3.5 rotate-180" />
+              <ArrowLeft aria-hidden className="size-3.5" />
               {back.label}
             </Link>
           )}
-          <h1 className="text-3xl font-medium tracking-[-0.02em]">{title}</h1>
-          {lede && <p className="mt-2 max-w-[65ch] text-muted-foreground">{lede}</p>}
+          <h1 className="max-w-none text-2xl sm:text-3xl">{title}</h1>
+          {lede && <div className="mt-2 max-w-[70ch] text-sm leading-6 text-muted-foreground">{lede}</div>}
         </div>
         {meta}
       </header>
@@ -83,17 +83,20 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={`min-w-0 rounded-2xl border border-border bg-card ${className}`}>
+    <section
+      aria-labelledby={id}
+      className={`min-w-0 rounded-card border border-border bg-card ${className}`}
+    >
       {title && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 pt-5 pb-4">
-          <h2 id={id} className="font-medium">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5">
+          <h2 id={id} className="max-w-none text-base">
             {title}
           </h2>
           {aside}
           {more && (
             <Link
               href={more.href}
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
             >
               {more.label}
               <ArrowRight aria-hidden className="size-3.5" />
@@ -106,56 +109,76 @@ export function Panel({
   );
 }
 
+/** A queue section's own heading with its count, above the rows. */
+export const SectionHead = ({ id, title, count }: { id: string; title: string; count?: number }) => (
+  <h2 id={id} className="flex max-w-none items-center gap-2.5 text-lg">
+    {title}
+    {count !== undefined && (
+      <span
+        data-num
+        className={`rounded-full px-2 font-sans text-xs leading-5 ${count ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'}`}
+      >
+        {count}
+      </span>
+    )}
+  </h2>
+);
+
 export const Empty = ({ children }: { children: ReactNode }) => (
-  <p className="rounded-2xl border border-dashed border-line px-6 py-12 text-center text-sm text-muted-foreground">
+  <p className="rounded-card border border-border bg-card px-5 py-6 text-sm text-muted-foreground">
     {children}
   </p>
 );
 
 const TONES = {
   neutral: 'border-line text-muted-foreground',
-  violet: 'border-violet/40 bg-violet/10 text-violet',
-  lime: 'border-primary/40 bg-primary/10 text-primary',
+  ink: 'border-field bg-paper-3 text-ink-2',
+  signal: 'border-primary/40 bg-primary/10 text-signal-text',
   danger: 'border-destructive/40 bg-destructive/10 text-destructive',
-  amber: 'border-amber-300/40 bg-amber-300/10 text-amber-300',
+  amber: 'border-warn/40 bg-warn/8 text-warn',
 } as const;
 
 export const Pill = ({ tone = 'neutral', children }: { tone?: keyof typeof TONES; children: ReactNode }) => (
   <span
-    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap ${TONES[tone]}`}
+    className={`inline-flex items-center gap-1 rounded-control border px-1.5 py-px text-xs whitespace-nowrap ${TONES[tone]}`}
   >
     {children}
   </span>
 );
 
-/** Label and value pairs for a record. */
-export const Facts = ({ items, cols = 2 }: { items: [ReactNode, ReactNode][]; cols?: 1 | 2 | 3 }) => (
-  <dl
-    className={`grid gap-x-8 gap-y-4 ${cols === 3 ? 'sm:grid-cols-3' : cols === 2 ? 'sm:grid-cols-2' : ''}`}
-  >
-    {items.map(([k, v], i) => (
-      <div key={i} className="min-w-0">
-        <dt className="text-xs text-muted-foreground">{k}</dt>
-        <dd className="mt-1 text-sm break-words whitespace-pre-wrap">{v || '—'}</dd>
-      </div>
-    ))}
-  </dl>
-);
+/** Label and value pairs for a record; a missing value says so in words. */
+export async function Facts({ items, cols = 2 }: { items: [ReactNode, ReactNode][]; cols?: 1 | 2 | 3 }) {
+  const t = await getTranslations('AdminPages');
+  return (
+    <dl
+      className={`grid gap-x-8 gap-y-4 ${cols === 3 ? 'sm:grid-cols-3' : cols === 2 ? 'sm:grid-cols-2' : ''}`}
+    >
+      {items.map(([k, v], i) => (
+        <div key={i} className="min-w-0">
+          <dt className="text-xs text-muted-foreground">{k}</dt>
+          <dd className={`mt-1 text-sm break-words whitespace-pre-wrap ${v ? '' : 'text-muted-foreground'}`}>
+            {v || t('none')}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 /** Table cell classes, shared so every console table lines up with the overview queue. */
 export const tbl = {
   table: 'w-full text-left text-sm',
-  head: 'text-muted-foreground',
+  head: 'text-xs text-muted-foreground',
   headRow: 'border-b border-border',
-  th: 'py-2.5 font-normal first:pl-6 last:pr-6',
+  th: 'py-2 pr-4 font-normal whitespace-nowrap first:pl-5 last:pr-5',
   body: 'divide-y divide-border',
-  row: 'transition-colors hover:bg-white/[0.02]',
-  td: 'py-3.5 align-top first:pl-6 last:pr-6',
+  row: 'transition-colors hover:bg-secondary/50',
+  td: 'py-2.5 pr-4 align-top first:pl-5 last:pr-5',
 };
 
 const STATE_TONE: Record<string, keyof typeof TONES> = {
-  UNDER_REVIEW: 'violet',
-  APPROVED: 'lime',
+  UNDER_REVIEW: 'ink',
+  APPROVED: 'signal',
   CHANGES_REQUESTED: 'amber',
   SUSPENDED: 'danger',
   REJECTED: 'danger',

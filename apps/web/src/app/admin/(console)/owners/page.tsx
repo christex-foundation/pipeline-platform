@@ -17,26 +17,28 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
 
   return (
     <AdminPage title={title} lede={tp('ownersLede')}>
-      <form
-        role="search"
-        className="flex max-w-md items-center gap-2 rounded-xl border border-line bg-card px-3 focus-within:border-primary/60"
-      >
-        <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <label htmlFor="owners-q" className="sr-only">
-          {tp('ownersSearch')}
-        </label>
-        <input
-          id="owners-q"
-          name="q"
-          type="search"
-          defaultValue={q}
-          placeholder={tp('ownersSearch')}
-          className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-        />
-      </form>
-      <p className="text-sm text-muted-foreground" aria-live="polite">
-        {tp('ownersCount', { count: rows.length })}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <form
+          role="search"
+          className="flex w-full max-w-md items-center gap-2 rounded-control border border-field bg-card px-3 focus-within:border-primary"
+        >
+          <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <label htmlFor="owners-q" className="sr-only">
+            {tp('ownersSearch')}
+          </label>
+          <input
+            id="owners-q"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder={tp('ownersSearch')}
+            className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          />
+        </form>
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {tp('ownersCount', { count: rows.length })}
+        </p>
+      </div>
       {rows.length === 0 ? (
         <Empty>{tp('ownersEmpty')}</Empty>
       ) : (
@@ -72,7 +74,7 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
                               href={`${site}${r.href}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-medium hover:text-primary"
+                              className="inline-flex items-center gap-1 font-medium hover:text-signal-text"
                             >
                               {r.name}
                               <ArrowUpRight aria-hidden className="size-3.5 text-muted-foreground" />
@@ -83,7 +85,7 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
                           <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                             <span>{r.kind === 'org' ? tp('ownersOrg') : tp('ownersPerson')}</span>
                             {r.detail && <span>· {r.detail}</span>}
-                            {r.verified && <Pill tone="lime">{tp('ownersVerified')}</Pill>}
+                            {r.verified && <Pill tone="signal">{tp('ownersVerified')}</Pill>}
                             {!r.href && <Pill>{tp('ownersNoProfile')}</Pill>}
                           </p>
                         </div>
@@ -93,7 +95,7 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
                       <ul className="space-y-1.5">
                         {r.projects.map((p) => (
                           <li key={p.id} className="flex flex-wrap items-center gap-2">
-                            <Link href={`/admin/admissions/${p.id}`} className="hover:text-primary">
+                            <Link href={`/admin/admissions/${p.id}`} className="hover:text-signal-text">
                               {p.name}
                             </Link>
                             <StatePill state={p.state} />

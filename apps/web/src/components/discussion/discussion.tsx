@@ -16,7 +16,7 @@ export async function Discussion({ slug }: { slug: string }) {
   const t = await getTranslations('Discussion');
   const format = await getFormatter();
   const gate = (text: string, cta: string, href: string) => (
-    <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-3 rounded-xl border border-border bg-background px-4 py-3 sm:grid-cols-[auto_1fr_auto]">
+    <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-3 rounded-card border border-border bg-background px-4 py-3 sm:grid-cols-[auto_1fr_auto]">
       <Avatar size={36} />
       <p className="text-sm text-muted-foreground">{text}</p>
       <Link
@@ -80,18 +80,16 @@ export async function Discussion({ slug }: { slug: string }) {
                   </Link>
                   {c.author.name && <span className="text-muted-foreground">@{c.author.handle}</span>}
                   {c.author.team && (
-                    <span className="rounded-full border border-violet/40 bg-violet/10 px-1.5 text-[11px] leading-4 text-violet">
+                    <span className="rounded-full border border-field bg-paper-3 px-1.5 text-[11px] leading-4 text-ink-2">
                       {t('team')}
                     </span>
                   )}
                   {c.mine && (
-                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 text-[11px] leading-4 text-primary">
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-1.5 text-[11px] leading-4 text-signal-text">
                       {t('you')}
                     </span>
                   )}
-                  {/* The dot travels with the time, so it never dangles at the end of a wrapped line. */}
                   <span className="whitespace-nowrap text-muted-foreground">
-                    <span aria-hidden>· </span>
                     <time
                       dateTime={c.createdAt.toISOString()}
                       title={format.dateTime(c.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}

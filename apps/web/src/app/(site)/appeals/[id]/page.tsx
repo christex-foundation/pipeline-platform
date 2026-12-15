@@ -5,6 +5,7 @@ import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { AppealForm } from './form';
 import { PRIVATE } from '@/lib/seo';
+import { Notice, noticeLink } from '../../notice';
 
 export const metadata = PRIVATE;
 
@@ -19,29 +20,33 @@ export default async function AppealPage({ params }: { params: Promise<{ id: str
     if (e instanceof DomainError && e.code === 'moderation.not_found') notFound();
     throw e;
   }
+  const settled = a.reversedAt || a.appeal?.status === 'REVERSED';
   return (
-    <main id="main" className="mx-auto max-w-2xl space-y-4 px-6 py-10">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p>{t(`action.${a.action}`)}</p>
-      <p className="rounded-md border p-3 text-sm">
-        <span className="font-medium">{t('reason')}: </span>
-        {a.reason}
-      </p>
-      {a.reversedAt ? (
-        <p>{t('reversed')}</p>
-      ) : a.appeal ? (
-        <p>
-          {t(`status.${a.appeal.status}`)}
-          {a.appeal.note && <span className="block text-sm text-muted-foreground">{a.appeal.note}</span>}
-        </p>
-      ) : (
-        <AppealForm actionId={id} />
-      )}
-      <p className="text-sm">
-        <a href="/guidelines" className="underline">
+    <Notice mood={settled ? 'happy' : 'concerned'} title={t('title')} wide>
+      <p className="mt-3 text-lg text-pretty">{t(`action.${a.action}`)}</p>
+      <dl className="mt-6 border-y border-border py-4 text-sm">
+        <dt className="text-muted-foreground">{t('reason')}</dt>
+        <dd className="mt-1 whitespace-pre-wrap">{a.reason}</dd>
+      </dl>
+      <div className="mt-6">
+        {a.reversedAt ? (
+          <p role="status" className="text-success">
+            {t('reversed')}
+          </p>
+        ) : a.appeal ? (
+          <div role="status" className="space-y-1">
+            <p className="font-medium">{t(`status.${a.appeal.status}`)}</p>
+            {a.appeal.note && <p className="text-sm text-muted-foreground">{a.appeal.note}</p>}
+          </div>
+        ) : (
+          <AppealForm actionId={id} />
+        )}
+      </div>
+      <p className="mt-6">
+        <a href="/guidelines" className={noticeLink}>
           {t('policy')}
         </a>
       </p>
-    </main>
+    </Notice>
   );
 }

@@ -1,10 +1,10 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { PipeMosaic } from '@/components/brand/pipe-mosaic';
+import { MorsePattern } from '@/components/brand/morse-pattern';
 import { buttonVariants } from '@/components/ui/button';
 
-/** Pip, looking puzzled in its pipes, and two ways back. The page around it supplies the header and footer. */
+/** Dit, looking puzzled in its pipes, and two ways back. The page around it supplies the header and footer. */
 export async function NotFoundBody() {
   const t = await getTranslations('NotFound');
   return (
@@ -23,7 +23,7 @@ export async function NotFoundBody() {
           </Link>
         </div>
       </div>
-      <PipeMosaic
+      <MorsePattern
         seed={404}
         mood="concerned"
         cols={10}

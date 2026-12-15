@@ -1,24 +1,21 @@
 {
   "Home": {
-    "headline": "Get your open-source project ready to be a <em>digital public good</em>",
-    "lede": "Pipeline checks your repository against the nine indicators of the Digital Public Goods Standard, tells you in plain words what's missing, and helps you find people to fix it.",
+    "headline": "Get your open-source project ready to grow",
+    "lede": "Raydr runs nine checks on your repository, then finds help for each gap.",
     "register": "Register a project",
     "explore": "Explore projects",
-    "trust": "Free to use. Built by Christex Foundation.",
+    "trust": "Built by Christex Foundation in Freetown.",
     "hero": {
       "example": "Example",
       "project": "Community clinic records",
-      "checking": "Checking the repository against the DPG Standard…",
       "done": "Assessment finished",
-      "replay": "Run again",
-      "met": "met",
       "footnote": "Internal readiness, not DPG certification",
       "MET": "Met",
       "PARTIAL": "Partly met",
       "HUMAN": "Needs a person"
     },
-    "howTitle": "How a project moves through Pipeline",
-    "howLede": "Five steps. Your dashboard shows which one you're on and what to do next.",
+    "howTitle": "From first check to funded",
+    "howLede": "Five steps. Your dashboard shows which one you're on and what comes next.",
     "stages": {
       "register": {
         "title": "Register",
@@ -26,11 +23,11 @@
       },
       "review": {
         "title": "Review",
-        "body": "Someone on the Pipeline team checks that it fits. You get a decision with reasons."
+        "body": "Someone on the Raydr team checks that it fits. You get a decision with reasons."
       },
       "assess": {
         "title": "Assess",
-        "body": "Pipeline reads the repository and scores it against all nine indicators."
+        "body": "Raydr reads the repository and runs all nine checks on it."
       },
       "improve": {
         "title": "Improve",
@@ -38,11 +35,11 @@
       },
       "apply": {
         "title": "Apply",
-        "body": "Pipeline drafts the application from your evidence. You review it and send it."
+        "body": "If you want the DPG Registry, Raydr drafts the application from your evidence. You send it."
       }
     },
-    "standardTitle": "What the DPG Standard asks for",
-    "standardBody": "The Digital Public Goods Alliance keeps a registry of open projects that help reach the Sustainable Development Goals. To get listed, a project has to meet nine indicators. None of them is hard on its own, but they're spread across licenses, docs and policies, and it's easy to miss one. Pipeline checks each against your repository.",
+    "standardTitle": "The nine checks",
+    "standardBody": "The checks come from the Digital Public Goods Standard. None of them is hard alone, but they sit across licenses, docs and policies, so one is easy to miss. Raydr reads your repository and checks each.",
     "standardLink": "Read the full standard",
     "indicators": {
       "1": "Say which Sustainable Development Goals the project helps with, and how.",
@@ -55,20 +52,20 @@
       "8": "Follow open standards and good engineering practice.",
       "9": "Think ahead about misuse: keep data safe, deal with harmful content and protect people from harassment."
     },
-    "rolesTitle": "Not a maintainer? There's work here for you too.",
+    "rolesTitle": "Not a maintainer? There's work for you",
     "contributors": {
-      "title": "For contributors: find work that counts",
+      "title": "Contributors: work that counts",
       "body": "Every task comes from a real gap in a project's readiness: a missing license file, setup docs nobody can follow, a privacy policy that was never written. Pick one that fits your skills. When the maintainer accepts your work, it goes on your public profile.",
       "cta": "Browse open tasks"
     },
     "funders": {
-      "title": "For funders: back progress you can check",
-      "body": "Verified organizations can back a project in milestones tied to the indicators. A milestone is approved only when the evidence is there. Pipeline records the commitment; the money moves outside the platform.",
+      "title": "Funders: progress you can check",
+      "body": "Verified organizations back a project in milestones tied to the checks. A milestone is approved only when the evidence is there. Raydr records the commitment; the money moves outside it.",
       "cta": "Find projects to fund"
     },
-    "latest": "Projects on Pipeline",
+    "latest": "Projects on Raydr",
     "seeAll": "See all projects",
-    "limitsTitle": "What Pipeline won't do",
+    "limitsTitle": "What Raydr won't do",
     "limits": {
       "certify": {
         "title": "It won't certify you",
@@ -80,23 +77,23 @@
       },
       "submit": {
         "title": "It won't apply for you",
-        "body": "Pipeline drafts the application. You read it, change what you like and submit it yourself."
+        "body": "Raydr drafts the application. You read it, change what you like and submit it yourself."
       }
     },
-    "openSource": "Pipeline's code is public, and we hold it to the same standard it checks. <link>See how it measures up</link>.",
+    "openSource": "Raydr's own code is public, and it has to pass the same nine checks. <link>See how it does</link>.",
     "faqTitle": "Questions",
     "faq": {
       "what": {
-        "q": "What is Pipeline?",
-        "a": "A free tool that helps open-source projects get ready to apply to the Digital Public Goods Registry. It checks your project against the DPG Standard, explains what is missing and connects you with contributors and funders who can help."
+        "q": "What is Raydr?",
+        "a": "A free accelerator for open-source projects that serve the public. It checks your project against the nine indicators of the Digital Public Goods Standard, says what's missing in plain words, and connects you with contributors and funders who can help."
       },
       "who": {
         "q": "Who is it for?",
         "a": "People who run open projects that serve the public: software, data, content or AI models. Also developers, designers and writers looking for useful work, and organizations that want to fund it."
       },
       "certify": {
-        "q": "Does Pipeline certify my project?",
-        "a": "No. Pipeline gives you an internal readiness score. Only the Digital Public Goods Alliance decides whether a project is recognized. Pipeline prepares a draft application, and you submit it yourself."
+        "q": "Does Raydr certify my project?",
+        "a": "No. Raydr gives you an internal readiness score. Only the Digital Public Goods Alliance decides whether a project is recognized. Raydr prepares a draft application, and you submit it yourself."
       },
       "contribute": {
         "q": "How can I contribute?",
@@ -112,11 +109,16 @@
       }
     },
     "closeTitle": "Start with your repository",
-    "closeBody": "Register your project. Once it's accepted, you get a first assessment and a list of what to do next.",
-    "tourTitle": "See the product",
-    "tourBody": "Screens from the real app: the owner dashboard, the task board, funding and review.",
+    "closeBody": "Register your project. Once it's accepted, you get a first check and a list of what to do next.",
+    "tourTitle": "Real screens from the app",
+    "tourBody": "Demo data: the owner dashboard, the task board, funding and review.",
     "tourCta": "Take the tour",
-    "partners": "Supported by"
+    "partners": "Supported by",
+    "signal": "{met} of {total} checks met",
+    "photos": {
+      "hero": "A developer at work on a laptop on a veranda in Freetown, with the hills behind her",
+      "contributors": "Two developers pairing at a shared table in a Freetown tech hub"
+    }
   },
   "Demo": {
     "title": "Job flow demo",
@@ -151,7 +153,7 @@
       "SCREENING": "Screening",
       "UNDER_REVIEW": "Under review",
       "CHANGES_REQUESTED": "Changes requested",
-      "APPROVED": "Accepted into Pipeline",
+      "APPROVED": "Accepted into Raydr",
       "REJECTED": "Not accepted",
       "SUSPENDED": "Suspended",
       "ARCHIVED": "Archived"
@@ -201,7 +203,7 @@
     "decide": "Decision",
     "rationaleRequired": "Rationale (required, shared with the owner)",
     "rationaleOptional": "Note to the owner (optional)",
-    "approveNote": "Accepting means \"Accepted into Pipeline\". It is not DPG recognition or certification.",
+    "approveNote": "Accepting means \"Accepted into Raydr\". It is not DPG recognition or certification.",
     "submitDecision": "Record decision",
     "moderation": "Moderation",
     "moderationReason": "Reason (required, shared with the owner)",
@@ -302,9 +304,11 @@
     "prev": "Previous",
     "next": "Next",
     "pageOf": "Page {page} of {pages}",
-    "acceptedLabel": "Accepted into Pipeline",
+    "acceptedLabel": "Accepted into Raydr",
     "by": "By <link>{org}</link>",
     "readinessTitle": "Readiness",
+    "checksTitle": "The nine checks",
+    "seeChecks": "See the nine checks",
     "assessedOn": "Assessed {date} against DPG Standard {version}",
     "registryTitle": "DPG Registry status",
     "aboutProject": "About the project",
@@ -319,7 +323,7 @@
     },
     "fundedMilestones": "Funded milestones",
     "fundedNote": "Shown with both parties' consent. Amounts and terms are private.",
-    "recognized": "Officially recognized digital public good (registry entry checked by Pipeline staff).",
+    "recognized": "Officially recognized digital public good (registry entry checked by Raydr staff).",
     "registryEntry": "View registry entry",
     "breadcrumb": "Breadcrumb",
     "contribute": "Help with this project",
@@ -329,7 +333,7 @@
     "helpTitle": "Want to help?",
     "helpBody": "Open tasks on this project come from gaps in its readiness. Pick one that fits what you're good at.",
     "helpCta": "See open tasks",
-    "exploreLede": "Open projects accepted into Pipeline, with their readiness against the DPG Standard. Filter by goal, type or how close they are.",
+    "exploreLede": "Open projects accepted into Raydr, with their readiness against the DPG Standard. Filter by goal, type or how close they are.",
     "searchPlaceholder": "Search by name or what it does",
     "clear": "Clear filters",
     "emptyTitle": "No projects match these filters",
@@ -343,8 +347,8 @@
     "contributorsMore": "and {n} more",
     "contributorsCount": "{count, plural, one {# contributor} other {# contributors}}",
     "contributorAria": "{name}: {count, plural, one {# contribution} other {# contributions}} to this project, the last on {date}",
-    "contributorOnGithub": "On GitHub · not on Pipeline yet",
-    "contributorOnPipeline": "Pipeline contributor",
+    "contributorOnGithub": "On GitHub · not on Raydr yet",
+    "contributorOnPipeline": "Raydr contributor",
     "contributorWork": "Contributions",
     "contributorLast": "Last one",
     "contributorOpenGithub": "Open GitHub profile",
@@ -416,12 +420,12 @@
   "Static": {
     "privacy": {
       "title": "Privacy",
-      "body": "Pipeline collects the account details you sign in with (name, email, avatar), the project information you submit, and the repository files needed for assessment. Secrets, keys and binary files are never read.\n\nYou can see and revoke your sessions, and request deletion of your account from your account settings.\n\nAI providers process project text for screening and assessment; secrets and contact details are removed before anything is sent.",
+      "body": "Raydr collects the account details you sign in with (name, email, avatar), the project information you submit, and the repository files needed for assessment. Secrets, keys and binary files are never read.\n\nYou can see and revoke your sessions, and request deletion of your account from your account settings.\n\nAI providers process project text for screening and assessment; secrets and contact details are removed before anything is sent.",
       "note": "Draft text pending legal review."
     },
     "terms": {
       "title": "Terms of use",
-      "body": "By registering a project you confirm you are authorized to represent it and that the information you submit is accurate.\n\nPipeline may suspend or archive projects that break the community guidelines, with a stated reason.\n\nAssessments are advisory and provided as is.",
+      "body": "By registering a project you confirm you are authorized to represent it and that the information you submit is accurate.\n\nRaydr may suspend or archive projects that break the community guidelines, with a stated reason.\n\nAssessments are advisory and provided as is.",
       "note": "Draft text pending legal review."
     },
     "guidelines": {
@@ -431,7 +435,7 @@
     }
   },
   "SignIn": {
-    "title": "Sign in to Pipeline",
+    "title": "Sign in to Raydr",
     "github": "Continue with GitHub",
     "google": "Continue with Google",
     "email": "Email address",
@@ -465,7 +469,7 @@
     "assessment_cooldown": "Please wait a few minutes before reassessing again.",
     "assessment_daily_quota": "You have reached today’s reassessment limit.",
     "assessment_already_running": "An assessment is already running.",
-    "github_not_configured": "GitHub is not set up on this Pipeline instance yet.",
+    "github_not_configured": "GitHub is not set up on this Raydr instance yet.",
     "github_no_accessible_repositories": "You don’t have access to any repository in this installation.",
     "github_invalid_state": "This GitHub link has expired. Start again from your project.",
     "github_repository_linked_elsewhere": "One of these repositories is already linked to another project.",
@@ -605,7 +609,7 @@
     "media_not_found": "That image no longer exists.",
     "project_funding_active": "This project has agreed or active funding. Finish or cancel it before archiving.",
     "project_not_archived": "This project is not archived.",
-    "project_archived_by_admin": "The Pipeline team archived this project, so only they can restore it.",
+    "project_archived_by_admin": "The Raydr team archived this project, so only they can restore it.",
     "project_not_deletable": "Only a draft that was never submitted or attested can be deleted. Archive it instead.",
     "project_state_changed": "This project changed in the meantime. Reload the page and try again.",
     "repository_locked_in_review": "This repository stays connected while the project is in review. You can disconnect it after the decision.",
@@ -652,7 +656,7 @@
     "deletionPending": "Your deletion request is being processed.",
     "yourData": "Your data",
     "downloadData": "Download all my data (JSON)",
-    "downloadHelp": "Everything Pipeline holds about you, ready to keep or move elsewhere.",
+    "downloadHelp": "Everything Raydr holds about you, ready to keep or move elsewhere.",
     "requestTitle": "Ask us to correct something, or object to how we use your data",
     "requestType": "Request",
     "requestNote": "What should change, and why",
@@ -669,7 +673,21 @@
       "COMPLETED": "Done",
       "REJECTED": "Declined"
     },
-    "publicMoved": "Your name, bio and photo are on your <link>public profile</link> now."
+    "publicMoved": "Your name, bio and photo are on your <link>public profile</link> now.",
+    "tabAccount": "Account",
+    "tabNotifications": "Notifications",
+    "tabsLabel": "Settings sections",
+    "emailLabel": "Email",
+    "emailHelp": "You sign in with this address. It never appears on public pages.",
+    "detailsHelp": "Dates and times across Raydr use your time zone.",
+    "linkedSection": "How you can sign in. Each method uses the same verified email.",
+    "sessionsHelp": "Browsers and devices signed in to your account. Sign out of any you don't recognise.",
+    "showMore": "{n, plural, one {Show # more session} other {Show # more sessions}}",
+    "totpHelp": "Needed for admin actions.",
+    "dataHelp": "Take a copy of your data, or ask us to change how we hold it.",
+    "requestsSent": "Your requests",
+    "requestDue": "Answer due {date}",
+    "deletionHelp": "This removes your account for good."
   },
   "Workspace": {
     "projects": "Your projects",
@@ -718,7 +736,7 @@
     "noProjectsTitle": "No projects yet",
     "noProjectsBody": "Register an open-source project and we’ll review it, then assess it against the Digital Public Goods Standard.",
     "shareCreateTitle": "{count, plural, one {Your project is live. Give it a profile you can share} other {Your # projects are live. Give them a profile you can share}}",
-    "shareCreateBody": "A public Pipeline profile is one link that shows the projects you run. You pick what it shows, and your email never appears.",
+    "shareCreateBody": "A public Raydr profile is one link that shows the projects you run. You pick what it shows, and your email never appears.",
     "shareCreateAction": "Set up profile",
     "shareProjectsTitle": "{count, plural, one {Your profile doesn’t show your live project yet} other {Your profile doesn’t show your # live projects yet}}",
     "shareProjectsBody": "Tick “Projects I own” on your profile, then share one link with funders and contributors.",
@@ -731,7 +749,7 @@
     "changesRequested": "A reviewer asked for changes",
     "inReview": "In review",
     "inReviewHelp": "Your project is being screened and reviewed. You will get an email when there is a decision.",
-    "rejected": "Not accepted into Pipeline",
+    "rejected": "Not accepted into Raydr",
     "repositories": "Repositories",
     "members": "Members",
     "history": "Review history",
@@ -781,12 +799,12 @@
     "cancel": "Cancel",
     "archivedTitle": "This project is archived",
     "archivedHelp": "It is hidden from the public and frozen. Restore it to return it to where it was.",
-    "archivedByAdmin": "The Pipeline team archived this project. Contact them if you think this was a mistake.",
+    "archivedByAdmin": "The Raydr team archived this project. Contact them if you think this was a mistake.",
     "restore": "Restore project",
     "settings": "Settings",
     "reposInSetup": "Connect repositories in the setup steps on the Overview tab. They appear here once the project is submitted.",
     "dataTitle": "Your project data",
-    "dataHelp": "Download everything Pipeline holds about this project as one JSON file.",
+    "dataHelp": "Download everything Raydr holds about this project as one JSON file.",
     "archiveLede": "Hide the project from the public and freeze it. You can restore it at any time.",
     "deleteLede": "This draft was never submitted, so it can be deleted for good.",
     "archiveWarnTitle": "Before you archive",
@@ -806,9 +824,9 @@
     "deleteWorking": "Deleting…",
     "unlinkWarnTitle": "Disconnect {repo}?",
     "unlinkWhat": {
-      "a": "Pipeline stops reading this repository, and its saved copy of the files is removed.",
+      "a": "Raydr stops reading this repository, and its saved copy of the files is removed.",
       "b": "Past assessment results stay. New checks will not see this code until you connect it again.",
-      "c": "The Pipeline app stays installed on GitHub. Remove it there if you want to revoke access completely."
+      "c": "The Raydr app stays installed on GitHub. Remove it there if you want to revoke access completely."
     },
     "unlinkConfirm": "Disconnect repository",
     "unlinking": "Disconnecting…",
@@ -860,7 +878,7 @@
     "sdgs": "Sustainable Development Goals",
     "sdgsHelp": "Pick up to five goals your project most directly advances.",
     "sdgRationale": "How does it advance {sdg}?",
-    "repositoryHelp": "Optional for a draft. Connecting GitHub lets Pipeline check your repository after acceptance.",
+    "repositoryHelp": "Optional for a draft. Connecting GitHub lets Raydr check your repository after acceptance.",
     "agree": "I confirm the statement above",
     "attest": "Accept attestation",
     "attested": "Attestation accepted.",
@@ -887,7 +905,7 @@
     "intro": {
       "basics": "Reviewers see this first. Plain words work best.",
       "purpose": "Explain the problem and who benefits. This is what decides whether the project serves a public purpose.",
-      "repository": "Optional for now. Once accepted, Pipeline checks your code against the DPG standard and suggests what to fix.",
+      "repository": "Optional for now. Once accepted, Raydr checks your code against the DPG standard and suggests what to fix.",
       "attestation": "Confirm you have the right to register this project. Only the owner can do this.",
       "review": "Check what is left, then send the project for review."
     },
@@ -898,7 +916,7 @@
     "intendedUsersHelp": "For example: community health workers in rural clinics.",
     "sdgCount": "{n} of 5 chosen",
     "whatNextTitle": "What happens after you submit",
-    "whatNext": "Pipeline screens the project automatically, then a reviewer reads it. You will get an email with the decision. You cannot edit the project while it is in review.",
+    "whatNext": "Raydr screens the project automatically, then a reviewer reads it. You will get an email with the decision. You cannot edit the project while it is in review.",
     "submitting": "Submitting…",
     "nextTo": "Next: {step}"
   },
@@ -971,7 +989,7 @@
     "next": {
       "label": "Next step",
       "reconnect": "Reconnect your repository",
-      "reconnectHelp": "Pipeline cannot read your repository, so results may be out of date.",
+      "reconnectHelp": "Raydr cannot read your repository, so results may be out of date.",
       "reconnectCta": "Open settings",
       "answer": "Answer {n, plural, one {# question} other {# questions}} about {name}",
       "answerHelp": "Only you know these answers. Reviewers check them before they count.",
@@ -981,7 +999,9 @@
       "tasksCta": "Open roadmap",
       "apply": "Prepare your DPG application",
       "applyHelp": "Every indicator is met or waiting on a reviewer. Draft the answers for the registry form.",
-      "applyCta": "Open application"
+      "applyCta": "Open application",
+      "first": "Run the first assessment",
+      "firstHelp": "Raydr reads your connected repository and checks it against the nine indicators."
     },
     "lastFailedKept": "The last check failed. The results below are from the check before it.",
     "indicatorsHelp": "Open an indicator to see what was checked and to give the answers only you can give.",
@@ -995,11 +1015,12 @@
     "savedAll": "Saved",
     "choose": "Choose…",
     "required": "required",
-    "reassessHelp": "Check again after you push changes or update your answers."
+    "reassessHelp": "Check again after you push changes or update your answers.",
+    "runFirst": "Run assessment"
   },
   "GitHubSetup": {
     "title": "Connect GitHub",
-    "missing": "This page is opened by GitHub after installing the Pipeline app. Start from your project’s Repositories section.",
+    "missing": "This page is opened by GitHub after installing the Raydr app. Start from your project’s Repositories section.",
     "requested": "Your request was sent to the owners of that GitHub organization. Nothing is connected yet. Once an owner approves it, go back to your project and connect GitHub again to choose the repositories.",
     "backToWorkspace": "Back to workspace",
     "backToProject": "Back to your project",
@@ -1048,7 +1069,15 @@
     "revoke": "Revoke",
     "inviteEmail": "Invite by email",
     "role": "Role",
-    "invite": "Invite"
+    "invite": "Invite",
+    "newHelp": "An organization is the people who build or fund projects together. Once it exists you can invite members and ask for verification.",
+    "verifyNext": "Verify this organization to propose funding and approve agreements.",
+    "verifyCta": "Start verification",
+    "pendingNext": "Verification is with a reviewer. You will hear back in your inbox.",
+    "membersHelp": "People who act for this organization.",
+    "settingsHelp": "How the organization appears to projects and funders.",
+    "pendingInvites": "Waiting to accept",
+    "you": "You"
   },
   "Invitation": {
     "accept": "Accept invitation",
@@ -1062,7 +1091,7 @@
       "MAINTAINER": "Maintainers can edit the project and manage its team.",
       "COLLABORATOR": "Collaborators are part of the team. They cannot open the project’s private workspace."
     },
-    "noAccount": "There is no Pipeline account for {email} yet. Accept and we will set one up with that address, then add you.",
+    "noAccount": "There is no Raydr account for {email} yet. Accept and we will set one up with that address, then add you.",
     "hasAccount": "Accept, then sign in as {email}. We will add you as soon as you are signed in.",
     "acceptCreate": "Accept and create account",
     "acceptSignIn": "Accept and sign in",
@@ -1228,6 +1257,7 @@
     "size": "Size {n}/5",
     "indicator": "Indicator {n}",
     "signInToHelp": "Sign in to help",
+    "signInLead": "Want one of these? Ask the maintainers once you are signed in.",
     "request": "I'd like to work on this",
     "message": "Message to the maintainers (optional)",
     "send": "Send request",
@@ -1236,6 +1266,10 @@
     "detail": {
       "breadcrumb": "Breadcrumb",
       "posted": "Posted {date}",
+      "postedLabel": "Posted",
+      "project": "Project",
+      "priorityLabel": "Priority",
+      "sizeLabel": "Size",
       "priority": {
         "HIGH": "High priority",
         "MEDIUM": "Medium priority",
@@ -1276,7 +1310,7 @@
       "COMMUNITY": "Community",
       "OTHER": "Other"
     },
-    "eyebrow": "Pipeline profile",
+    "eyebrow": "Raydr profile",
     "share": "Share profile",
     "about": "Skills, topics and goals",
     "sdg": "SDG {n}",
@@ -1288,7 +1322,7 @@
   },
   "Profile": {
     "title": "Public profile",
-    "help": "This is your public page on Pipeline. Nothing shows until you tick it, and your email never appears.",
+    "help": "This is your public page on Raydr. Nothing shows until you tick it, and your email never appears.",
     "viewPublic": "View public profile",
     "profile": "About you",
     "handle": "Handle",
@@ -1361,16 +1395,25 @@
     "correctionReason": "What is wrong? (this asks to hide it from your public page)",
     "requestHide": "Send request",
     "shareHelp": "Share your public profile. It shows only the fields you publish, and projects only if you tick \"Projects I own\".",
-    "sdgInterestsHelp": "The 17 UN goals projects on Pipeline work toward. Pick as many as you like; we use them to suggest projects.",
+    "sdgInterestsHelp": "The 17 UN goals projects on Raydr work toward. Pick as many as you like; we use them to suggest projects.",
     "photo": "Profile photo",
     "photoUpload": "Upload photo",
     "photoChange": "Change photo",
     "photoRemove": "Remove",
     "photoHelp": "Shown on your public profile and next to your contributions. PNG, JPEG or WebP; we strip location and camera details.",
-    "photoPip": "No photo yet, so Pip stands in for you. Upload one to show your own face: PNG, JPEG or WebP, and we strip location and camera details.",
+    "photoPip": "No photo yet, so Dit stands in for you. Upload one to show your own face: PNG, JPEG or WebP, and we strip location and camera details.",
     "name": "Name",
     "about": "About",
-    "showOnPage": "Show on my public page"
+    "showOnPage": "Show on my public page",
+    "sectionIdentity": "Who you are",
+    "sectionWork": "What you work on",
+    "previewTitle": "Your public page",
+    "previewHelp": "A live preview. It changes as you edit and shows only what you publish.",
+    "previewNoHandle": "Pick a handle to get a public page.",
+    "previewEmpty": "Nothing is public yet. Tick what to show.",
+    "previewUnsaved": "Save to publish these changes.",
+    "levelNone": "Not set",
+    "allSkills": "Show all {n} skills"
   },
   "Inbox": {
     "title": "Inbox ({n} unread)",
@@ -1379,7 +1422,26 @@
     "unread": "Unread:",
     "markRead": "Mark read",
     "markAll": "Mark all read",
-    "emptyBody": "Review decisions, task requests and new assessments will show up here."
+    "emptyBody": "Review decisions, task requests and new assessments will show up here.",
+    "heading": "Inbox",
+    "summary": "{n, plural, =0 {You are all caught up.} one {# notice needs a look.} other {# notices need a look.}}",
+    "newGroup": "New",
+    "earlier": "Earlier",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "showOlder": "{n, plural, one {Show # older notice} other {Show # older notices}}",
+    "kinds": {
+      "project": "Project",
+      "assessment": "Assessment",
+      "task": "Task",
+      "contribution": "Contribution",
+      "org": "Organization",
+      "funding": "Funding",
+      "profile": "Profile",
+      "moderation": "Moderation",
+      "security": "Security",
+      "other": "Notice"
+    }
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -1410,7 +1472,14 @@
       "profile_share": "Reminders to set up and share my profile"
     },
     "suppressed": "Emails to your address stopped because of a {reason}. Check the address on your account, then turn email back on.",
-    "resume": "Turn email back on"
+    "resume": "Turn email back on",
+    "lede": "Choose where each kind of notice reaches you. Changes save as you make them.",
+    "groups": {
+      "projects": "Your projects",
+      "tasks": "Tasks and contributions",
+      "funding": "Funding and organizations",
+      "account": "Account and safety"
+    }
   },
   "Unsubscribe": {
     "title": "Unsubscribe",
@@ -1418,7 +1487,9 @@
     "confirm": "Unsubscribe",
     "done": "Done. You won’t get this kind of email any more.",
     "invalid": "This link is invalid.",
-    "manage": "Manage notification settings"
+    "manage": "Manage notification settings",
+    "doneTitle": "You are unsubscribed",
+    "invalidTitle": "This link does not work"
   },
   "Assistant": {
     "title": "Project assistant",
@@ -1528,7 +1599,34 @@
       "task": "Task “{text}”: {detail}",
       "assessment": "Assessment finished: {text} ready",
       "contribution": "Verified contribution by {who}: {text}"
-    }
+    },
+    "taskMoved": "Moved to {state}",
+    "times": "{n} times",
+    "showMore": "Show {n} more",
+    "events": {
+      "edited": "Edited",
+      "merged_in": "Another task was merged into it",
+      "assignment_requested": "Someone asked to take it",
+      "github_issue_published": "Published as a GitHub issue",
+      "github_pr_merged": "Pull request merged",
+      "github_publish_blocked": "Could not publish to GitHub",
+      "github_publish_requested": "Sent to GitHub to publish"
+    },
+    "box": {
+      "tasks": "Accepted tasks",
+      "noTasks": "No accepted tasks yet.",
+      "checks": "Check runs",
+      "noChecks": "Not checked yet.",
+      "contributions": "Verified contributions",
+      "noContributions": "No verified contributions yet."
+    },
+    "row": {
+      "task": "Accepted {when}",
+      "checkTitle": "{text} ready",
+      "check": "Checked {when}",
+      "contribution": "By {who}, verified {when}"
+    },
+    "onRaydr": "Activity on Raydr"
   },
   "Jobs": {
     "title": "Job monitor",
@@ -1583,7 +1681,7 @@
     "reject": "Reject"
   },
   "Funding": {
-    "notPayment": "Funding commitment, not a payment. Pipeline never moves money.",
+    "notPayment": "Funding commitment, not a payment. Raydr never moves money.",
     "state": {
       "INTEREST": "Interest expressed",
       "PROPOSED": "Proposed",
@@ -1641,11 +1739,18 @@
     "diffTitle": "Changes from version {a} to {b}",
     "diffTotal": "Total: {a} → {b}",
     "added": "added:",
-    "removed": "removed:"
+    "removed": "removed:",
+    "from": "Funding from {funder}",
+    "progress": "Where this stands",
+    "agreement": "Agreement",
+    "earlier": "{n, plural, one {# earlier version} other {# earlier versions}}",
+    "waitingFor": "Waiting for {party} to approve version {v}.",
+    "nothingYet": "No agreement yet. The funder proposes the first version.",
+    "endTitle": "Cancel this funding"
   },
   "Milestones": {
     "title": "Milestones",
-    "help": "The team submits evidence; the AI writes a recommendation; a person on the funder side decides. Payments happen outside Pipeline and are recorded here.",
+    "help": "The team submits evidence; the AI writes a recommendation; a person on the funder side decides. Payments happen outside Raydr and are recorded here.",
     "state": {
       "PLANNED": "Planned",
       "IN_PROGRESS": "In progress",
@@ -1696,7 +1801,7 @@
   "Rewards": {
     "back": "Project",
     "title": "Task rewards",
-    "label": "Reward commitments are funding commitments, not payments. Any payment happens outside Pipeline.",
+    "label": "Reward commitments are funding commitments, not payments. Any payment happens outside Raydr.",
     "sponsorship": "Owner sponsorship",
     "sponsorshipOff": "Off. A platform admin can turn it on for this project.",
     "noBudget": "No budget set yet.",
@@ -1718,7 +1823,7 @@
     "state": {
       "PROPOSED": "Proposed",
       "COMMITTED": "Committed",
-      "EXTERNALLY_RECORDED": "Paid outside Pipeline",
+      "EXTERNALLY_RECORDED": "Paid outside Raydr",
       "CANCELLED": "Cancelled"
     },
     "source": {
@@ -1729,7 +1834,7 @@
   "Application": {
     "back": "Project",
     "title": "DPG application draft",
-    "intro": "Drafted from your verified project data (standard {version}). Review every answer, confirm it, then copy it into the official DPG application portal. Pipeline never submits anything for you.",
+    "intro": "Drafted from your verified project data (standard {version}). Review every answer, confirm it, then copy it into the official DPG application portal. Raydr never submits anything for you.",
     "checklist": "Completeness",
     "required": "{done} of {total} required answers filled",
     "confirmed": "{done} of {total} answers confirmed by you",
@@ -1770,7 +1875,7 @@
     "copy": "Copy",
     "copied": "Copied",
     "submitTitle": "Submit on the official portal",
-    "portalGuide": "Pipeline never submits for you. Copy each answer, or download the draft, and submit it on the <portal>official DPG application portal</portal>.",
+    "portalGuide": "Raydr never submits for you. Copy each answer, or download the draft, and submit it on the <portal>official DPG application portal</portal>.",
     "export": {
       "md": "Download Markdown",
       "txt": "Download text",
@@ -1780,9 +1885,9 @@
     "externalTitle": "Application status",
     "notSubmitted": "Not reported as submitted yet.",
     "submittedOn": "submitted {date}",
-    "verified": "Officially recognized: registry entry verified by Pipeline staff.",
+    "verified": "Officially recognized: registry entry verified by Raydr staff.",
     "registryEntry": "View registry entry",
-    "pendingVerification": "Pipeline staff will check the registry entry before the project is shown as recognized.",
+    "pendingVerification": "Raydr staff will check the registry entry before the project is shown as recognized.",
     "externalState": "Status on the portal",
     "submittedDate": "Submitted on",
     "registryUrl": "Registry entry URL",
@@ -1803,7 +1908,7 @@
   },
   "Recognition": {
     "queue": "{n, plural, =0 {No recognition claims to check} one {# recognition claim to check} other {# recognition claims to check}}",
-    "help": "Open each registry entry yourself. Verify only when it is this project. Pipeline never contacts the DPGA.",
+    "help": "Open each registry entry yourself. Verify only when it is this project. Raydr never contacts the DPGA.",
     "verify": "Verify registry entry"
   },
   "PrivacyQueue": {
@@ -1830,22 +1935,22 @@
     "reject": "Decline"
   },
   "Footer": {
-    "blurb": "Helping open-source projects meet the Digital Public Goods Standard.",
+    "blurb": "An accelerator for open-source projects, built in Freetown.",
     "product": "Product",
     "explore": "Browse projects",
     "tasks": "Open tasks",
     "register": "Register a project",
     "about": "About",
-    "aboutPipeline": "About Pipeline",
+    "aboutPipeline": "About Raydr",
     "guidelines": "Community guidelines",
     "source": "Source code",
     "legal": "Legal",
     "privacy": "Privacy",
     "terms": "Terms",
     "owner": "© Christex Foundation",
-    "notCertified": "Pipeline readiness is an internal estimate, not DPG certification.",
+    "notCertified": "Raydr readiness is an internal estimate, not DPG certification.",
     "dpg": "What is a DPG?",
-    "compliance": "Pipeline against the standard",
+    "compliance": "Raydr against the standard",
     "tour": "Product tour",
     "cookies": "Cookies",
     "dpa": "Data processing",
@@ -1853,6 +1958,7 @@
   },
   "Pages": {
     "draft": "Draft. Christex Foundation hasn't reviewed this page yet, so it isn't final.",
+    "onThisPage": "On this page",
     "dpg": {
       "title": "What is a digital public good?",
       "lede": "Digital public goods are open-source software, open data, open AI models, open standards and open content that anyone can use for free, and that help reach the Sustainable Development Goals.",
@@ -1910,20 +2016,24 @@
       "standardTitle": "The DPG Standard",
       "standardBody": "The Digital Public Goods Alliance maintains the standard. It comes out of the UN Secretary-General's Roadmap for Digital Cooperation and has nine indicators. A project that meets all nine can be listed in the DPG Registry.",
       "ctaTitle": "Want to know where your project stands?",
-      "ctaBody": "Register it on Pipeline. Once it is accepted, you get an assessment against all nine indicators and a list of what to fix."
+      "ctaBody": "Register it on Raydr. Once it is accepted, you get an assessment against all nine indicators and a list of what to fix."
     },
     "compliance": {
-      "title": "Pipeline against the DPG Standard",
-      "lede": "Pipeline asks projects to meet the nine indicators, so it should meet them too. This is our own register, updated with each release. It is a self-assessment: only the Digital Public Goods Alliance can recognize a digital public good.",
+      "title": "Raydr against the DPG Standard",
+      "lede": "Raydr asks projects to meet the nine indicators, so it should meet them too. This is our own register, updated with each release. It is a self-assessment: only the Digital Public Goods Alliance can recognize a digital public good.",
       "done": "In place",
       "open": "Open items",
       "none": "Nothing open",
       "evidence": "Read the evidence",
       "summary": "{open, plural, =0 {Every indicator is in place} one {# indicator has open items} other {# indicators have open items}}",
+      "clear": "{met, plural, =0 {None of the nine has} one {# of the nine has} other {# of the nine have}} nothing open",
+      "openCount": "{count, plural, one {# open item} other {# open items}}",
+      "jump": "Jump to an indicator",
+      "register": "Read the full register on GitHub",
       "items": {
         "1": {
           "done": "Projects pick their SDGs and explain each choice, and the assessment checks that explanation.",
-          "open": ["Pipeline's own SDG mapping isn't written yet. SDG 9 and SDG 17 are the likely goals."]
+          "open": ["Raydr's own SDG mapping isn't written yet. SDG 9 and SDG 17 are the likely goals."]
         },
         "2": {
           "done": "All of the code is public on GitHub.",
@@ -1969,7 +2079,7 @@
     },
     "cookies": {
       "title": "Cookie policy",
-      "lede": "Pipeline sets only the cookies it needs to sign you in and keep forms safe. There are no analytics, advertising or tracking cookies, and none from third parties.",
+      "lede": "Raydr sets only the cookies it needs to sign you in and keep forms safe. There are no analytics, advertising or tracking cookies, and none from third parties.",
       "name": "Cookie",
       "purpose": "What it does",
       "lasts": "How long it lasts",
@@ -1990,6 +2100,7 @@
           "l": "Until you close the browser"
         }
       },
+      "tableTitle": "The cookies Raydr sets",
       "secureNote": "On HTTPS the session cookie is named __Host-authjs.session-token, which stops other sites from setting or reading it.",
       "sections": {
         "consent": {
@@ -2006,13 +2117,13 @@
         },
         "local": {
           "t": "Nothing else in your browser",
-          "b": "Pipeline doesn't use local storage or other browser storage to track you."
+          "b": "Raydr doesn't use local storage or other browser storage to track you."
         }
       }
     },
     "dpa": {
       "title": "Data processing",
-      "lede": "Who handles personal data for Pipeline, what they receive and how it's protected. Self-hosted instances replace these services with their own and keep their own record.",
+      "lede": "Who handles personal data for Raydr, what they receive and how it's protected. Self-hosted instances replace these services with their own and keep their own record.",
       "processorsTitle": "Services that process data",
       "service": "Service",
       "role": "Role",
@@ -2031,7 +2142,7 @@
         "postgres": {
           "s": "PostgreSQL host",
           "r": "Database",
-          "d": "Everything Pipeline stores"
+          "d": "Everything Raydr stores"
         },
         "upstash": {
           "s": "Upstash",
@@ -2083,7 +2194,7 @@
       }
     },
     "tour": {
-      "title": "See Pipeline before you sign up",
+      "title": "See Raydr before you sign up",
       "lede": "These are screens from the real app, filled with demo data. Pick a role to see what it gets.",
       "demo": "Demo data",
       "open": "View full size",
@@ -2091,6 +2202,9 @@
       "prev": "Previous screen",
       "next": "Next screen",
       "of": "{n} of {total}",
+      "rolesNav": "Jump to a role",
+      "endTitle": "Try it on your own project",
+      "endTasks": "Browse open tasks",
       "roles": {
         "owner": "Project owner",
         "public": "Anyone",
@@ -2105,11 +2219,11 @@
         },
         "owner-roadmap": {
           "t": "Gaps become tasks",
-          "b": "Pipeline turns what is missing into tasks contributors can pick up."
+          "b": "Raydr turns what is missing into tasks contributors can pick up."
         },
         "owner-application": {
           "t": "Draft the DPG application",
-          "b": "Pipeline drafts answers from your evidence. You check them and submit them yourself."
+          "b": "Raydr drafts answers from your evidence. You check them and submit them yourself."
         },
         "public-project": {
           "t": "A public page for every accepted project",
@@ -2133,7 +2247,7 @@
         },
         "admin-admissions": {
           "t": "Review new projects",
-          "b": "A person reviews every project before it is accepted into Pipeline."
+          "b": "A person reviews every project before it is accepted into Raydr."
         }
       }
     }
@@ -2168,7 +2282,7 @@
     "cancel": "Keep",
     "empty": "No images yet. Start with the screen people see first.",
     "full": "You have reached {max} images. Remove one to add another.",
-    "notLive": "You can add a showcase once the project is accepted into Pipeline.",
+    "notLive": "You can add a showcase once the project is accepted into Raydr.",
     "videoTitle": "Demo video",
     "videoHelp": "A YouTube or Vimeo link. It shows as a \"Watch the demo\" button on your project page.",
     "videoSave": "Save link",
@@ -2188,12 +2302,12 @@
     "rights": "Only add images you have the right to publish, and ask anyone pictured before you post their photo."
   },
   "AboutPage": {
-    "title": "About Pipeline",
-    "lede": "Pipeline helps open-source projects get ready to join the Digital Public Goods Registry, and connects them with the contributors and funders who can help them get there.",
+    "title": "About Raydr",
+    "lede": "Raydr finds open-source projects that serve the public and helps them grow: a health check, a roadmap of fixes, contributors to do them and funders to back them.",
     "whyTitle": "Why it exists",
     "why": [
       "Meeting the DPG Standard is mostly small work: a license file, a privacy policy, documentation a stranger can follow, a way to export data. None of it is hard on its own, but it's easy to miss a piece, and the standard can't tell you where your project stands.",
-      "Pipeline reads your repository, says which of the nine indicators you meet, explains the rest in plain words and turns each gap into a task someone can pick up. When you're ready, it drafts your application from the evidence. You still submit it yourself."
+      "Raydr reads your repository, says which of the nine indicators you meet, explains the rest in plain words and turns each gap into a task someone can pick up. If you aim for the DPG Registry, it drafts the application from your evidence. You still send it yourself."
     ],
     "rolesTitle": "Who it is for",
     "roles": {
@@ -2212,8 +2326,7 @@
     },
     "tourCta": "See the screens",
     "teamTitle": "Who is behind it",
-    "team": "Christex Foundation builds and runs Pipeline. The work is supported by UNICEF and the Government of Sierra Leone through the Ministry of Communication, Technology and Innovation.",
-    "partners": "Supported by",
+    "team": "Christex Foundation builds and runs Raydr in Freetown, Sierra Leone.",
     "openTitle": "Built in the open",
     "open": "All of the code is public. Maintainers, decisions and how to contribute are written down in the repository, and anyone can open an issue or a pull request.",
     "links": {
@@ -2223,10 +2336,11 @@
       "conduct": "Code of conduct",
       "security": "Report a security issue"
     },
-    "limitsTitle": "What Pipeline is not",
-    "limits": "Readiness on Pipeline is an internal estimate. It is not DPG recognition or certification: only the Digital Public Goods Alliance can recognize a digital public good. We also check Pipeline against the same standard, and publish the result.",
-    "limitsLink": "Pipeline against the standard",
-    "dpgLink": "What is a digital public good?"
+    "limitsTitle": "What Raydr is not",
+    "limits": "Readiness on Raydr is an internal estimate. It is not DPG recognition or certification: only the Digital Public Goods Alliance can recognize a digital public good. We also check Raydr against the same standard, and publish the result.",
+    "limitsLink": "Raydr against the standard",
+    "dpgLink": "What is a digital public good?",
+    "photo": "Freetown from the hills at dusk, with the bay behind the city"
   },
   "AdminShell": {
     "console": "Admin console",
@@ -2247,7 +2361,7 @@
     "jumpPlaceholder": "Type a section name",
     "jumpEmpty": "No section matches",
     "jumpClose": "Close",
-    "site": "Back to Pipeline",
+    "site": "Back to Raydr",
     "signOut": "Sign out",
     "role": {
       "ADMIN": "Admin",
@@ -2333,11 +2447,11 @@
     "notAdmin": "This account has no admin access",
     "notAdminHelp": "Admin access is granted by another admin. Sign out and use the account that has it.",
     "signOut": "Sign out",
-    "site": "Back to Pipeline"
+    "site": "Back to Raydr"
   },
   "AdminPages": {
     "waiting": "{n, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
-    "admissionsLede": "Projects asking to join Pipeline. Read the submission and the advisory screening, then decide.",
+    "admissionsLede": "Projects asking to join Raydr. Read the submission and the advisory screening, then decide.",
     "admissionsEmpty": "No projects match this filter.",
     "verificationsLede": "Organizations asking to be verified. Check the legal registration and that the official email is confirmed before verifying.",
     "verificationsEmpty": "No organizations are waiting for verification.",
@@ -2371,10 +2485,16 @@
     "ownersOrg": "Organization",
     "ownersVerified": "Verified",
     "ownersNoProfile": "No public profile",
-    "ownersCount": "{count, plural, one {# owner} other {# owners}}"
+    "ownersCount": "{count, plural, one {# owner} other {# owners}}",
+    "none": "Not given",
+    "review": "Review",
+    "decideNow": "Needs a decision",
+    "decideNowClear": "Nothing is waiting for a decision.",
+    "showAll": "Show all {n}",
+    "showFewer": "Show fewer"
   },
   "AdminAgents": {
-    "lede": "Every call Pipeline makes to an AI model: which agent ran, for which project, how long it took and whether it worked. Agents only advise; people decide.",
+    "lede": "Every call Raydr makes to an AI model: which agent ran, for which project, how long it took and whether it worked. Agents only advise; people decide.",
     "agentsTitle": "Agents, last {days} days",
     "agentCol": "Agent",
     "runs": "Runs",
@@ -2455,7 +2575,7 @@
   },
   "NotFound": {
     "title": "We couldn’t find that page",
-    "body": "The link might be old, or the page may have moved. Pip checked the pipes and came up empty.",
+    "body": "The link might be old, or the page may have moved. Dit listened for a signal and heard nothing.",
     "home": "Go to the home page",
     "explore": "Explore projects"
   },
@@ -2466,7 +2586,7 @@
     "projects": "Projects",
     "statProjects": "Public projects",
     "noProjects": "No public projects yet",
-    "noProjectsBody": "Projects show here once Pipeline accepts them.",
+    "noProjectsBody": "Projects show here once Raydr accepts them.",
     "types": {
       "NGO": "NGO",
       "GOVERNMENT": "Government",
@@ -2504,14 +2624,14 @@
     "cancel": "Cancel"
   },
   "Meta": {
-    "siteName": "Pipeline",
+    "siteName": "Raydr",
     "home": {
-      "title": "Pipeline: get your open-source project ready to be a digital public good",
-      "description": "Check your repository against the nine indicators of the Digital Public Goods Standard, see what’s missing in plain words, and find people to fix it."
+      "title": "Raydr: an accelerator for open-source projects",
+      "description": "Raydr checks your repository against the nine indicators of the Digital Public Goods Standard, says what's missing in plain words, and finds contributors and funders to help."
     },
     "explore": {
       "title": "Explore projects",
-      "description": "Open-source projects accepted into Pipeline and how ready each one is for the DPG Standard. Filter by goal, type or readiness."
+      "description": "Open-source projects accepted into Raydr and how ready each one is for the DPG Standard. Filter by goal, type or readiness."
     },
     "tasks": {
       "title": "Open tasks",
@@ -2519,19 +2639,19 @@
     },
     "tour": {
       "title": "Product tour",
-      "description": "Real Pipeline screens with demo data. See what project owners, contributors, funders and reviewers get before you sign up."
+      "description": "Real Raydr screens with demo data. See what project owners, contributors, funders and reviewers get before you sign up."
     },
     "about": {
       "title": "About",
-      "description": "Pipeline helps open-source projects get ready for the Digital Public Goods Registry and connects them with contributors and funders who can help."
+      "description": "Raydr finds open-source projects that serve the public and helps them grow, with health checks, roadmaps, contributors and funding."
     },
     "dpg": {
       "title": "What is a digital public good?",
       "description": "What makes software a digital public good, and what each of the nine indicators in the DPG Standard asks for."
     },
     "compliance": {
-      "title": "Pipeline against the DPG Standard",
-      "description": "Pipeline aims to meet the DPG Standard itself. Here’s where it stands on each of the nine indicators, with evidence. Not a certification."
+      "title": "Raydr against the DPG Standard",
+      "description": "Raydr aims to meet the DPG Standard itself. Here’s where it stands on each of the nine indicators, with evidence. Not a certification."
     },
     "guidelines": {
       "title": "Community guidelines",
@@ -2539,7 +2659,7 @@
     },
     "privacy": {
       "title": "Privacy",
-      "description": "What Pipeline collects when you sign in and register a project, what it never reads, and how to see your sessions or delete your account."
+      "description": "What Raydr collects when you sign in and register a project, what it never reads, and how to see your sessions or delete your account."
     },
     "terms": {
       "title": "Terms of use",
@@ -2547,28 +2667,28 @@
     },
     "cookies": {
       "title": "Cookie policy",
-      "description": "Pipeline sets only the cookies it needs to sign you in and keep forms safe. No analytics, advertising or tracking cookies."
+      "description": "Raydr sets only the cookies it needs to sign you in and keep forms safe. No analytics, advertising or tracking cookies."
     },
     "dpa": {
       "title": "Data processing",
-      "description": "Who handles personal data for Pipeline, what each service receives, and how it’s protected."
+      "description": "Who handles personal data for Raydr, what each service receives, and how it’s protected."
     },
     "signin": {
       "title": "Sign in"
     },
     "project": {
-      "fallback": "{name} on Pipeline: readiness against the DPG Standard, open tasks and recent activity.",
+      "fallback": "{name} on Raydr: readiness against the DPG Standard, open tasks and recent activity.",
       "showcase": "Showcase"
     },
     "contributor": {
-      "fallback": "{name}’s public profile on Pipeline: skills, projects and verified contributions."
+      "fallback": "{name}’s public profile on Raydr: skills, projects and verified contributions."
     },
     "org": {
-      "fallback": "{name} on Pipeline: the open-source projects it runs and how ready each one is for the DPG Standard."
+      "fallback": "{name} on Raydr: the open-source projects it runs and how ready each one is for the DPG Standard."
     },
     "og": {
-      "headline": "Get your open-source project ready to be a digital public good",
-      "sub": "Checked against all nine DPG indicators",
+      "headline": "Get your open-source project ready to grow",
+      "sub": "Nine checks, then the help to pass them",
       "readiness": "{met} of 9 indicators met",
       "notAssessed": "Not assessed yet"
     },

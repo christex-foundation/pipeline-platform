@@ -64,9 +64,7 @@ export function createOrganizationService({ uow, clock, tokens, email, appUrl }:
 
   async function sendInvite(to: string, orgName: string, token: string, transfer: boolean) {
     const url = `${appUrl}/invitations/${token}`;
-    const subject = transfer
-      ? `Ownership of ${orgName} on Pipeline`
-      : `You're invited to ${orgName} on Pipeline`;
+    const subject = transfer ? `Ownership of ${orgName} on Raydr` : `You're invited to ${orgName} on Raydr`;
     const content = orgInviteEmail(appUrl, orgName, url, transfer);
     try {
       await email.send({ to, subject, ...content });

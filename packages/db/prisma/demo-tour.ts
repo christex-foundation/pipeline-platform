@@ -194,13 +194,15 @@ for (const [statuses, when, current] of [
   });
 }
 
-const TASKS: [string, string, string, string[], number][] = [
+// Each task says what to do in its own words; the indicator's general guidance stays on the indicator.
+const TASKS: [string, string, string, string[], number, string][] = [
   [
     '00000000-0000-7000-8000-00000000d001',
     'Add a CSV and JSON export for clinic data',
     '6',
     ['typescript', 'api'],
     3,
+    "Let a clinic download its records as CSV and JSON, so the data can move to another system without Raydr's help.",
   ],
   [
     '00000000-0000-7000-8000-00000000d002',
@@ -208,6 +210,7 @@ const TASKS: [string, string, string, string[], number][] = [
     '5',
     ['docs'],
     2,
+    'Step-by-step instructions for installing the app on one clinic computer, from a clean machine to the first login.',
   ],
   [
     '00000000-0000-7000-8000-00000000d003',
@@ -215,6 +218,7 @@ const TASKS: [string, string, string, string[], number][] = [
     '7',
     ['docs', 'privacy'],
     2,
+    'Explain where patient records live, who can read them, and how a record is deleted on request.',
   ],
   [
     '00000000-0000-7000-8000-00000000d004',
@@ -222,9 +226,10 @@ const TASKS: [string, string, string, string[], number][] = [
     '8',
     ['translation'],
     1,
+    'Translate the intake form labels and help text into Krio, so front-desk staff can use it in the language patients speak.',
   ],
 ];
-for (const [id, title, indicator, skills, complexity] of TASKS) {
+for (const [id, title, indicator, skills, complexity, description] of TASKS) {
   const rule = CURRENT_STANDARD.rules.find((r) => r.indicator === indicator)!;
   await prisma.task.upsert({
     where: { id },
@@ -232,14 +237,14 @@ for (const [id, title, indicator, skills, complexity] of TASKS) {
       id,
       projectId: clinic.id,
       title,
-      description: rule.guidance,
+      description,
       state: 'OPEN',
       source: 'AI',
       skills,
       complexity,
       indicators: { create: { ruleId: rule.id, indicator } },
     },
-    update: { state: 'OPEN' },
+    update: { state: 'OPEN', description },
   });
 }
 

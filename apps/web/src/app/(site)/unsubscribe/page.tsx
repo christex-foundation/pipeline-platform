@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
+import { Button } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
 import { PRIVATE } from '@/lib/seo';
+import { Notice, noticeBody, noticeLink } from '../notice';
 
 export const metadata = PRIVATE;
 
@@ -23,26 +25,36 @@ export default async function UnsubscribePage({
     const { redirect } = await import('next/navigation');
     redirect('/unsubscribe?done=1');
   }
+  const manage = (
+    <p className="mt-6">
+      <a href="/account/notifications" className={noticeLink}>
+        {t('manage')}
+      </a>
+    </p>
+  );
+  if (done)
+    return (
+      <Notice mood="happy" title={t('doneTitle')}>
+        <p className={noticeBody}>{t('done')}</p>
+        {manage}
+      </Notice>
+    );
+  if (!token)
+    return (
+      <Notice mood="concerned" title={t('invalidTitle')}>
+        <p className={noticeBody}>{t('invalid')}</p>
+        {manage}
+      </Notice>
+    );
   return (
-    <main id="main" className="mx-auto max-w-md space-y-4 px-6 py-16 text-center">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      {done ? (
-        <p>{t('done')}</p>
-      ) : token ? (
-        <form action={confirm}>
-          <p className="mb-4 text-sm text-muted-foreground">{t('help')}</p>
-          <button type="submit" className="rounded-md border px-4 py-2 font-medium hover:bg-muted">
-            {t('confirm')}
-          </button>
-        </form>
-      ) : (
-        <p>{t('invalid')}</p>
-      )}
-      <p className="text-sm">
-        <a href="/account/notifications" className="underline">
-          {t('manage')}
-        </a>
-      </p>
-    </main>
+    <Notice title={t('title')}>
+      <p className={noticeBody}>{t('help')}</p>
+      <form action={confirm} className="mt-7">
+        <Button type="submit" size="lg" className="h-11 w-full">
+          {t('confirm')}
+        </Button>
+      </form>
+      {manage}
+    </Notice>
   );
 }

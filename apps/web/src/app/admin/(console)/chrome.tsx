@@ -47,7 +47,7 @@ export function JumpMenu({
       <button
         type="button"
         onClick={open}
-        className="flex h-10 w-full max-w-md items-center gap-2.5 rounded-lg border border-line bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-[#444] hover:text-foreground"
+        className="flex h-9 w-full max-w-sm items-center gap-2.5 rounded-control border border-field bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-ink-3 hover:text-foreground"
       >
         <Search aria-hidden className="size-4 shrink-0" />
         <span className="truncate">{labels.jump}</span>
@@ -59,7 +59,7 @@ export function JumpMenu({
         ref={dialog}
         aria-label={labels.jump}
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-        className="mx-auto mt-[12vh] w-[min(92vw,32rem)] rounded-2xl border border-line bg-popover p-0 text-foreground shadow-[0_24px_64px_rgb(0_0_0/0.6)] backdrop:bg-black/70"
+        className="mx-auto mt-[12vh] w-[min(92vw,32rem)] rounded-card border border-line bg-popover p-0 text-foreground shadow-none backdrop:bg-scrim/70"
       >
         <div className="flex items-center gap-2.5 border-b border-border px-4">
           <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -124,7 +124,7 @@ export function MobileNav({ label, children }: { label: string; children: ReactN
   return (
     <MenuDisclosure
       className="group lg:hidden"
-      summaryClassName="inline-flex size-10 items-center justify-center rounded-lg border border-line text-muted-foreground hover:text-foreground pointer-coarse:size-11"
+      summaryClassName="inline-flex size-9 items-center justify-center rounded-control border border-field text-muted-foreground hover:text-foreground pointer-coarse:size-11"
       summary={
         <>
           <Menu aria-hidden className="size-4 group-open:hidden" />
@@ -133,7 +133,7 @@ export function MobileNav({ label, children }: { label: string; children: ReactN
         </>
       }
     >
-      <div className="absolute inset-x-0 top-16 z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface px-3 py-4">
+      <div className="absolute inset-x-0 top-14 z-40 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-border bg-surface px-3 py-4">
         {children}
       </div>
     </MenuDisclosure>

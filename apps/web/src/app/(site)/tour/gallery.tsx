@@ -59,10 +59,10 @@ export function Gallery({
               role="tab"
               aria-selected={active}
               onClick={() => go(shots.findIndex((s) => s.role === r.id))}
-              className={`h-9 rounded-full border px-4 text-sm transition-colors ${
+              className={`h-9 rounded-full border px-4 text-sm transition-colors pointer-coarse:h-11 ${
                 active
                   ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-[#3a3a3a] text-muted-foreground hover:border-[#555] hover:text-foreground'
+                  : 'border-field text-muted-foreground hover:border-ink-3 hover:text-foreground'
               }`}
             >
               {r.label}
@@ -72,11 +72,11 @@ export function Gallery({
       </div>
 
       <figure role="tabpanel" className="mt-8">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card" {...swipe}>
+        <div className="relative overflow-hidden rounded-card border border-border bg-card" {...swipe}>
           <div className="flex h-9 items-center gap-1.5 border-b border-border px-4" aria-hidden>
-            <span className="size-2.5 rounded-full bg-[#333]" />
-            <span className="size-2.5 rounded-full bg-[#333]" />
-            <span className="size-2.5 rounded-full bg-[#333]" />
+            <span className="size-2.5 rounded-full bg-rule" />
+            <span className="size-2.5 rounded-full bg-rule" />
+            <span className="size-2.5 rounded-full bg-rule" />
             <span className="ml-auto text-xs text-muted-foreground">{labels.demo}</span>
           </div>
           <div ref={scope}>
@@ -87,8 +87,17 @@ export function Gallery({
               aria-label={`${labels.open}: ${shot.title}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, sized; no optimizer needed */}
-              <img src={src(shot.key)} width={1440} height={900} alt="" className="h-auto w-full" />
-              <span className="absolute right-4 bottom-4 inline-flex size-9 items-center justify-center rounded-lg bg-black/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              {/* Phones get the phone-sized capture; the desktop one would be unreadable at that width. */}
+              <picture>
+                <source
+                  media="(max-width: 1023px)"
+                  srcSet={`/tour/m/${shot.key}.jpg`}
+                  width={780}
+                  height={1280}
+                />
+                <img src={src(shot.key)} width={1440} height={900} alt="" className="h-auto w-full" />
+              </picture>
+              <span className="absolute right-4 bottom-4 inline-flex size-9 items-center justify-center rounded-lg bg-scrim/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Maximize2 aria-hidden className="size-4" />
               </span>
             </button>
@@ -97,7 +106,7 @@ export function Gallery({
             type="button"
             onClick={() => go(i - 1)}
             aria-label={labels.prev}
-            className="absolute top-1/2 left-3 inline-flex size-10 items-center justify-center rounded-full border border-[#3a3a3a] bg-black/70 hover:bg-black"
+            className="absolute top-1/2 left-3 inline-flex size-10 items-center justify-center rounded-full border border-field bg-scrim/70 hover:bg-scrim"
           >
             <ChevronLeft aria-hidden className="size-5" />
           </button>
@@ -105,7 +114,7 @@ export function Gallery({
             type="button"
             onClick={() => go(i + 1)}
             aria-label={labels.next}
-            className="absolute top-1/2 right-3 inline-flex size-10 items-center justify-center rounded-full border border-[#3a3a3a] bg-black/70 hover:bg-black"
+            className="absolute top-1/2 right-3 inline-flex size-10 items-center justify-center rounded-full border border-field bg-scrim/70 hover:bg-scrim"
           >
             <ChevronRight aria-hidden className="size-5" />
           </button>
@@ -146,7 +155,7 @@ export function Gallery({
         ref={dialog}
         aria-label={shot.title}
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-        className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/90"
+        className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-scrim/90"
         {...swipe}
       >
         <div className="relative w-[min(96vw,1600px)]">
@@ -156,7 +165,7 @@ export function Gallery({
             width={1440}
             height={900}
             alt={shot.title}
-            className="h-auto w-full rounded-xl"
+            className="h-auto w-full rounded-card"
           />
           <div className="mt-3 flex items-center justify-between gap-4 text-sm">
             <p>{shot.title}</p>
@@ -165,7 +174,7 @@ export function Gallery({
                 type="button"
                 onClick={() => go(i - 1)}
                 aria-label={labels.prev}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-[#3a3a3a] hover:bg-accent"
+                className="inline-flex size-9 items-center justify-center rounded-full border border-field hover:bg-accent"
               >
                 <ChevronLeft aria-hidden className="size-4" />
               </button>
@@ -173,7 +182,7 @@ export function Gallery({
                 type="button"
                 onClick={() => go(i + 1)}
                 aria-label={labels.next}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-[#3a3a3a] hover:bg-accent"
+                className="inline-flex size-9 items-center justify-center rounded-full border border-field hover:bg-accent"
               >
                 <ChevronRight aria-hidden className="size-4" />
               </button>
@@ -181,7 +190,7 @@ export function Gallery({
                 type="button"
                 onClick={() => dialog.current?.close()}
                 aria-label={labels.close}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-[#3a3a3a] hover:bg-accent"
+                className="inline-flex size-9 items-center justify-center rounded-full border border-field hover:bg-accent"
               >
                 <X aria-hidden className="size-4" />
               </button>

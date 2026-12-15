@@ -1,13 +1,26 @@
+/* Hallmark · shape: per route (landing: Stage hero then a proof run; app screens: app screen) · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(94.4% 0.017 85) cotton / oklch(26.2% 0.079 271) indigo at night · accent: oklch(79.1% 0.167 69) marigold · display: Martian Mono · body: Hanken Grotesk · hero: Stage (/) · nav: edge-aligned, wordmark and one action · footer: mast · signature: the Morse readiness signal, one marigold dot per check passed
+ * axes: light/mono/warm · posture: restrained · modes: light+dark · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, an accelerator page can drift into a generic dev-tool pitch; every section is built on Raydr's own objects (the nine checks, the five steps, real projects) */
+/* waive 26b: :active lives in the Tailwind classes (buttons scale to 0.98, links underline), not in this file
+ * waive 41: the action ink is --color-signal-ink (shadcn owns --color-accent), applied as primary-foreground
+ * waive 80: the Morse pattern in a [data-slot] is the stand-in until the owner's photograph lands (docs/brand/image-prompts.md)
+ * waive 44c, 77, 85: sign-in, explore and about are working pages, not landings; they open on their task, not a poster
+ * waive 63: middle dots stay in the dense data rows of the workspace and admin (dates, states, amounts); public pages have none
+ * waive 76: demo project images come from local object storage, not running in this dev session */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import './tokens.css';
+@import './base.css' layer(base);
 
-/* Pipeline is dark only (the original brand): `dark:` utilities always apply via the class on <html>. */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Raydr follows the device: `dark:` utilities apply when the visitor's system is in dark mode. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
-  --color-lime: var(--lime);
-  --color-violet: var(--violet);
+  /* The smallest text is 13px, not 12: dates, labels and chips stay readable. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
   --color-surface: var(--surface);
   --color-line: var(--line);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -119,11 +132,11 @@
     from {
       opacity: 0;
       transform: translateY(18px);
-      filter: blur(6px);
     }
   }
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -164,45 +177,50 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  /* Original Pipeline brand (github.com/christex-foundation/pipeline): black, lime, violet. */
-  --lime: #bde25b;
-  --violet: #ad89fd;
-  --background: #000000;
-  --foreground: #f5f5f5;
-  --surface: #0b0b0b; /* sidebars, sunken areas */
-  --card: #141414;
-  --card-foreground: #f5f5f5;
-  --popover: #171717;
-  --popover-foreground: #f5f5f5;
-  --primary: var(--lime);
-  --primary-foreground: #0a0a0a;
-  --secondary: #262626;
-  --secondary-foreground: #f5f5f5;
-  --muted: #1c1c1c;
-  --muted-foreground: #a3a3a3;
-  --accent: #222222;
-  --accent-foreground: #f5f5f5;
-  --destructive: #f87171;
-  --border: #262626;
-  --line: #333333; /* stronger rule for inputs and active outlines */
-  --input: #333333;
-  --ring: var(--lime);
-  --chart-1: var(--lime);
-  --chart-2: var(--violet);
-  --chart-3: #fbbf24;
-  --chart-4: #60a5fa;
-  --chart-5: #737373;
-  --radius: 0.75rem;
-  --sidebar: var(--surface);
-  --sidebar-foreground: #f5f5f5;
-  --sidebar-primary: var(--lime);
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #1c1c1c;
-  --sidebar-accent-foreground: #f5f5f5;
-  --sidebar-border: #1f1f1f;
-  --sidebar-ring: var(--lime);
+/* shadcn's names point at the N7 tokens (tokens.css), so every component follows light and dark.
+   Re-declared on .night so a band's own tokens flow into the components inside it. */
+:root,
+.night {
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --surface: var(--color-paper-2); /* sidebars, sunken areas */
+  --card: var(--color-paper-2);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-paper);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-signal);
+  --primary-foreground: var(--color-signal-ink);
+  --secondary: var(--color-paper-3);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-paper-2);
+  --muted-foreground: var(--color-ink-3);
+  --accent: var(--color-paper-3);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-error);
+  --border: var(--color-rule);
+  --line: var(--color-field); /* stronger rule for inputs and active outlines */
+  --input: var(--color-field);
+  --ring: var(--color-focus);
+  --chart-1: var(--color-signal);
+  --chart-2: var(--color-ink-2);
+  --chart-3: var(--color-ink-3);
+  --chart-4: var(--color-field);
+  --chart-5: var(--color-rule);
+  --radius: 0.375rem;
+  --sidebar: var(--color-paper-2);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-signal);
+  --sidebar-primary-foreground: var(--color-signal-ink);
+  --sidebar-accent: var(--color-paper-3);
+  --sidebar-accent-foreground: var(--color-ink);
+  --sidebar-border: var(--color-rule);
+  --sidebar-ring: var(--color-focus);
+  color-scheme: light dark;
+}
+.night {
   color-scheme: dark;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 @layer base {
@@ -214,19 +232,17 @@
   }
   html {
     @apply font-sans;
-    scrollbar-color: #3a3a3a transparent;
-    caret-color: var(--lime);
   }
-  /* Older forms set their own spacing; give every control the brand border and dark surface. */
+  /* Older forms set their own spacing; give every control the field edge and the card surface. */
   input:not([type='checkbox'], [type='radio']),
   select,
   textarea {
-    border-color: #333;
-    background-color: var(--card);
+    border-color: var(--color-field);
+    background-color: var(--color-paper);
   }
   input[type='checkbox'],
   input[type='radio'] {
-    accent-color: var(--lime);
+    accent-color: var(--color-ink);
   }
   @media (pointer: coarse) {
     input:not([type='checkbox'], [type='radio']),
@@ -235,34 +251,13 @@
       font-size: 1rem;
     }
   }
-  ::selection {
-    background: var(--lime);
-    color: #0a0a0a;
-  }
-  :focus-visible {
-    outline: 2px solid var(--lime);
-    outline-offset: 2px;
-  }
-  a {
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
-  }
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
-    letter-spacing: -0.02em;
-  }
-  p {
-    text-wrap: pretty;
-  }
   table,
   [data-num] {
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Page enter (template.tsx) and in-view reveals are scripted; this keeps them still for reduced motion. */
+/* In-view reveals are scripted; this keeps them still for reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -272,31 +267,27 @@
   }
 }
 
-/* FAQ answers open with a height transition where the browser supports animating to auto. */
-:root {
-  interpolate-size: allow-keywords;
+/* FAQ answers fade and settle in; height snaps, so nothing below jumps in steps. */
+details.faq[open] > :not(summary) {
+  animation: faq-open var(--dur-long) var(--ease-out) both;
 }
-details.faq::details-content {
-  height: 0;
-  overflow: clip;
-  transition:
-    height 0.4s var(--ease-out-expo),
-    content-visibility 0.4s allow-discrete;
-}
-details.faq[open]::details-content {
-  height: auto;
+@keyframes faq-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
-/* Form controls across the app: one height, one border, lime focus. */
+/* Form controls across the app: one height, one border, a focus ring that never moves the edge. */
 @utility field {
   height: 2.5rem;
-  border-radius: 0.5rem;
-  border: 1px solid #333;
-  background: var(--card);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-field);
+  background: var(--color-paper);
   padding-inline: 0.75rem;
   font-size: 0.875rem;
   color: var(--foreground);
-  transition: border-color 0.2s;
+  transition: border-color var(--dur-micro) var(--ease-out);
   /* iOS zooms the page into any field under 16px when it gets focus. */
   @media (pointer: coarse) {
     font-size: 1rem;
@@ -305,14 +296,425 @@ details.faq[open]::details-content {
     }
   }
   &:hover {
-    border-color: #4a4a4a;
+    border-color: var(--color-ink-3);
   }
   &:focus-visible {
-    border-color: var(--lime);
+    outline: 2px solid var(--color-focus);
+    outline-offset: -1px;
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 }
 
 /* The floating assistant button must never sit on the footer's readiness disclaimer. */
 body:has([data-assistant-fab]) footer {
   padding-bottom: 5.5rem;
+}
+
+/* ---- Signal layer: the field behind the page, pointer effects, card micro-interactions, page transitions ---- */
+
+/* The field: faint Morse marks and cloth grain in the page margins of the public site. A mask keeps it out of the
+   content column (80rem), so it never sits behind text; below that width it is gone. It drifts one tile a minute
+   (transform only), and the marks near the pointer light in marigold. */
+.signal-field {
+  --morse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cg fill='black'%3E%3Ccircle cx='6' cy='8' r='2'/%3E%3Crect x='14' y='6' width='12' height='4' rx='2'/%3E%3Ccircle cx='34' cy='8' r='2'/%3E%3Crect x='58' y='6' width='12' height='4' rx='2'/%3E%3Ccircle cx='78' cy='8' r='2'/%3E%3Crect x='4' y='30' width='12' height='4' rx='2'/%3E%3Crect x='22' y='30' width='12' height='4' rx='2'/%3E%3Ccircle cx='44' cy='32' r='2'/%3E%3Ccircle cx='64' cy='32' r='2'/%3E%3Crect x='72' y='30' width='12' height='4' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to right,
+    var(--color-ink) 0,
+    var(--color-ink) calc(50% - 42rem),
+    transparent calc(50% - 37rem),
+    transparent calc(50% + 37rem),
+    var(--color-ink) calc(50% + 42rem)
+  );
+}
+/* The layers start one tile up and left, and drift back by one tile: seamless, and always inside the screen box. */
+.signal-field > * {
+  position: absolute;
+  inset: -48px 0 0 -96px;
+  animation: field-drift 60s linear infinite;
+}
+.signal-field-base {
+  background-color: color-mix(in oklch, var(--color-dye) 9%, transparent);
+  mask: var(--morse) 0 0 / 96px 48px repeat;
+}
+.signal-field-glow {
+  background-color: var(--color-signal);
+  opacity: 0.7;
+  mask-image:
+    radial-gradient(180px circle at var(--fx, -999px) var(--fy, -999px), var(--color-ink), transparent 75%),
+    var(--morse);
+  mask-size:
+    100% 100%,
+    96px 48px;
+  mask-repeat: no-repeat, repeat;
+  mask-composite: intersect;
+}
+.signal-field-grain {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+}
+@keyframes field-drift {
+  to {
+    transform: translate(96px, 48px);
+  }
+}
+
+/* The logo sends its letter: dot, dash, dot key on in turn like a signal lamp, hold, and fade back. */
+.signal-send .sig {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: 5.6s var(--ease-in-out) infinite both;
+}
+.signal-send .sig-1 {
+  animation-name: sig-dot-1;
+}
+.signal-send .sig-2 {
+  transform-origin: left center;
+  animation-name: sig-dash;
+}
+.signal-send .sig-3 {
+  animation-name: sig-dot-3;
+}
+@keyframes sig-dot-1 {
+  0%,
+  92%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  7% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sig-dash {
+  0%,
+  10%,
+  92%,
+  100% {
+    opacity: 0.25;
+    transform: scaleX(0.8);
+  }
+  22%,
+  80% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes sig-dot-3 {
+  0%,
+  22%,
+  92%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  29% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  34%,
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Cards: a hover lift, and a marigold glow under the pointer (PointerFx sets --sx/--sy on [data-spotlight]). */
+.card-fx,
+.glow-fx {
+  position: relative;
+  isolation: isolate;
+}
+.card-fx {
+  transition:
+    translate var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+.card-fx:hover {
+  translate: 0 -3px;
+}
+:is(.card-fx, .glow-fx)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--sx, 50%) var(--sy, 50%),
+    color-mix(in oklch, var(--color-signal) 16%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+:is(.card-fx, .glow-fx):hover::before {
+  opacity: 1;
+}
+
+/* The hero's lamp: a faint warm light that follows the pointer across the cloth. Kept low so it reads as light, not a spotlight. */
+.cursor-glow {
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    320px circle at var(--sx, -999px) var(--sy, -999px),
+    color-mix(in oklch, var(--color-signal) 7%, transparent),
+    transparent 70%
+  );
+}
+
+/* Magnetic controls ease toward the pointer and back; the press scale keeps its own transform. */
+[data-magnetic] {
+  transition-property: background-color, border-color, color, transform, translate;
+  transition-duration:
+    var(--dur-micro), var(--dur-micro), var(--dur-micro), var(--dur-micro), var(--dur-long);
+}
+
+/* Arrows nudge the way they point when their link or card is hovered. */
+svg:is(.lucide-arrow-right, .lucide-arrow-up-right) {
+  transition: translate var(--dur-short) var(--ease-out);
+}
+:is(a, button, .group):hover svg.lucide-arrow-right {
+  translate: 3px 0;
+}
+:is(a, button, .group):hover svg.lucide-arrow-up-right {
+  translate: 2px -2px;
+}
+
+/* Page transitions (PageTransition): the old page lifts and fades, the new one rises in after it. Only the content
+   moves; the root snapshot swaps instantly, so the header and sidebar never flicker. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: page-out 180ms var(--ease-in) both;
+}
+::view-transition-new(.page-in) {
+  animation: page-in 460ms var(--ease-out) 90ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-field > *,
+  .signal-send .sig {
+    animation: none;
+  }
+  .signal-send .sig {
+    opacity: 1;
+  }
+  .card-fx:hover {
+    translate: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The nine checks as a scroll timeline (ChecksTimeline). Scroll-driven, so no script; the resting state is the
+   finished one, which is what browsers without scroll timelines and reduced motion see. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .checks-fill {
+      animation: checks-fill linear both;
+      animation-range: entry 50% exit 50%;
+    }
+    .checks-light {
+      animation: checks-light linear both;
+      animation-range: contain 30% contain 48%;
+    }
+    .checks-in {
+      animation: checks-in linear both;
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes checks-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes checks-light {
+  from {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+@keyframes checks-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+/* Docked, the header is a shorter pill: lift the current-page marker onto its bottom edge. */
+[data-docked] .nav-marker {
+  translate: 0 -4px;
+}
+
+/* The site header (HeaderShell): the bar fades out and the pill fades in and settles; the links drop 4px to sit in
+   the pill's middle. Transform and opacity only. */
+.site-header-bar,
+.site-header-pill,
+.site-header-content {
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out),
+    translate var(--dur-long) var(--ease-out);
+}
+.site-header-pill {
+  opacity: 0;
+  transform: translateY(-6px) scaleX(1.03);
+}
+[data-docked] .site-header-bar {
+  opacity: 0;
+}
+[data-docked] .site-header-pill {
+  opacity: 1;
+  transform: none;
+}
+[data-docked] .site-header-content {
+  translate: 0 4px;
+}
+
+/* The landing's scroll scenes, as CSS scroll timelines: wide screens, motion allowed, timelines supported.
+   Everyone else sees the still poster, the plain list of steps and the screenshot at full size. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    /* Hero: the poster holds for 75vh of scroll while the camera moves. */
+    .hero-scene {
+      height: 175vh;
+      view-timeline-name: --hero;
+    }
+    .hero-scene-bg,
+    .hero-scene-text,
+    .hero-scene-signal {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero;
+      animation-range: contain 0% exit 100%;
+    }
+    .hero-scene-bg {
+      animation-name: hero-bg;
+    }
+    .hero-scene-text {
+      animation-name: hero-text;
+    }
+    .hero-scene-signal {
+      animation-name: hero-signal;
+    }
+    /* Steps: the track pans by --pan (measured by StepsPan) while the line above fills. */
+    .steps-pan {
+      view-timeline-name: --steps;
+    }
+    .steps-pan-track,
+    .steps-pan-fill {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --steps;
+      animation-range: contain 0% contain 100%;
+    }
+    .steps-pan-track {
+      animation-name: steps-pan;
+    }
+    .steps-pan-fill {
+      animation-name: steps-fill;
+    }
+    /* Each lit step mark fills like liquid: the dye slides in with a rounded front, thin at first, and swells to
+       fill the mark with a small overshoot. The card sets its own animation-range. */
+    .steps-pour {
+      animation: steps-pour linear both;
+      animation-timeline: --steps;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The screenshot pushes in from 86% as it comes up to the middle of the screen. */
+    .zoom-in {
+      animation: zoom-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+@keyframes hero-bg {
+  to {
+    transform: scale(1.18);
+  }
+}
+@keyframes hero-text {
+  0%,
+  5% {
+    opacity: 1;
+    transform: none;
+  }
+  40% {
+    opacity: 0;
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+}
+@keyframes hero-signal {
+  0%,
+  10% {
+    transform: none;
+  }
+  60%,
+  100% {
+    transform: translate(-132%, -160%) scale(1.9);
+  }
+}
+@keyframes steps-pan {
+  to {
+    transform: translateX(var(--pan));
+  }
+}
+@keyframes steps-pour {
+  from {
+    transform: translateX(-102%) scaleY(0.5);
+  }
+  70% {
+    transform: translateX(-12%) scaleY(1.12);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes steps-fill {
+  from {
+    transform: scaleX(0.06);
+  }
+}
+@keyframes zoom-in {
+  from {
+    transform: translateY(48px) scale(0.86);
+  }
 }

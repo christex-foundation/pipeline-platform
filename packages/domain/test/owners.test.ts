@@ -138,7 +138,7 @@ describe('owners', () => {
     const shared = (userId: string) =>
       h.prisma.notification.findMany({ where: { recipientUserId: userId, type: 'profile.share' } });
     expect(await shared(newcomer.userId)).toMatchObject([
-      { title: 'Share newcomer-live from your Pipeline profile', link: '/workspace/profile' },
+      { title: 'Share newcomer-live from your Raydr profile', link: '/workspace/profile' },
     ]);
     const shown = await accepted('ama-second', maker.userId);
     await notifications.projectDecision(shown.id, PROJECT_APPROVED, {}, 'k3');

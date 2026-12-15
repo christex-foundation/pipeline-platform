@@ -11,16 +11,18 @@ export default async function DpaPage() {
   const sections = t.raw('dpa.sections') as Record<string, { t: string; b: string }>;
   return (
     <LegalPage
+      path="/dpa"
       seed={73}
       title={t('dpa.title')}
       lede={t('dpa.lede')}
       note={t('draft')}
       table={{
+        id: 'processors',
         caption: t('dpa.processorsTitle'),
         head: [t('dpa.service'), t('dpa.role'), t('dpa.data')],
         rows: Object.values(rows).map((r) => [r.s, r.r, r.d]),
       }}
-      sections={Object.values(sections)}
+      sections={Object.entries(sections).map(([id, s]) => ({ id, ...s }))}
     />
   );
 }

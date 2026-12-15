@@ -15,7 +15,7 @@ export default async function ModerationPage() {
   return (
     <AdminPage title={title} lede={tp('moderationLede')}>
       <section aria-labelledby="reports-h" className="space-y-4">
-        <h2 id="reports-h" className="text-lg font-medium">
+        <h2 id="reports-h" className="max-w-none text-lg">
           {t('reports', { n: data.reports.length })}
         </h2>
         {data.reports.length === 0 ? (
@@ -35,8 +35,10 @@ export default async function ModerationPage() {
                     </span>
                   }
                 >
-                  <div className="grid gap-8 border-t border-border p-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-                    <p className="text-sm whitespace-pre-wrap text-muted-foreground">{r.details || '—'}</p>
+                  <div className="grid gap-8 border-t border-border p-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+                    <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+                      {r.details || tp('none')}
+                    </p>
                     <ReportDecision id={r.id} targetType={r.targetType} />
                   </div>
                 </Panel>
@@ -46,7 +48,7 @@ export default async function ModerationPage() {
         )}
       </section>
       <section aria-labelledby="appeals-h" className="space-y-4">
-        <h2 id="appeals-h" className="text-lg font-medium">
+        <h2 id="appeals-h" className="max-w-none text-lg">
           {t('appeals', { n: data.appeals.length })}
         </h2>
         {data.appeals.length === 0 ? (
@@ -56,7 +58,7 @@ export default async function ModerationPage() {
             {data.appeals.map((a) => (
               <li key={a.id}>
                 <Panel id={`a-${a.id}`} title={t(`action.${a.action.action}`)}>
-                  <div className="grid gap-8 border-t border-border p-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+                  <div className="grid gap-8 border-t border-border p-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
                     <div className="space-y-3 text-sm">
                       <p className="text-muted-foreground">{a.action.reason}</p>
                       <p className="whitespace-pre-wrap">{a.text}</p>

@@ -37,7 +37,7 @@ export function CommentComposer({
       <label htmlFor="comment-body" className="sr-only">
         {labels.label}
       </label>
-      <div className="rounded-xl border border-border bg-background transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
+      <div className="rounded-card border border-border bg-background transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
         <textarea
           id="comment-body"
           rows={3}

@@ -23,7 +23,7 @@ export function HandleRequest({ id, type, status }: { id: string; type: string; 
   return (
     <div className="space-y-3">
       {type === 'DELETION' && (
-        <p className="rounded-xl border border-destructive/30 bg-destructive/[0.08] px-3.5 py-2.5 text-sm text-destructive">
+        <p className="rounded-card border border-destructive/30 bg-destructive/[0.08] px-3.5 py-2.5 text-sm text-destructive">
           {t('deletionWarning')}
         </p>
       )}

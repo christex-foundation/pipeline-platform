@@ -52,13 +52,13 @@ export function GitHubSetup({
   if (error && !data) return <FormError code={error} />;
   if (!data)
     return (
-      <p role="status" className="text-sm">
+      <p role="status" className="text-muted-foreground">
         {t('checking')}
       </p>
     );
   return (
     <form
-      className="space-y-4"
+      className="space-y-5"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -74,37 +74,45 @@ export function GitHubSetup({
         }
       }}
     >
-      <p className="text-sm">{t('pick')}</p>
-      <fieldset className="space-y-2">
+      <p className="text-muted-foreground">{t('pick')}</p>
+      <fieldset>
         <legend className="sr-only">{t('pick')}</legend>
-        {data.repositories.map((r) => (
-          <div key={r.id} className="flex items-center justify-between gap-3 rounded-md border p-2 text-sm">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={picked.includes(r.id)}
-                onChange={(e) =>
-                  setPicked(e.target.checked ? [...picked, r.id] : picked.filter((x) => x !== r.id))
-                }
-              />
-              {r.fullName}{' '}
-              {r.private && <span className="text-xs text-muted-foreground">{t('private')}</span>}
-            </label>
-            <label className="flex items-center gap-1 text-xs">
-              <input
-                type="radio"
-                name="primary"
-                disabled={!picked.includes(r.id)}
-                checked={primary === r.id}
-                onChange={() => setPrimary(r.id)}
-              />
-              {t('primary')}
-            </label>
-          </div>
-        ))}
+        <div className="divide-y divide-border border-y border-border">
+          {data.repositories.map((r) => (
+            <div key={r.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+              <label className="flex min-w-0 items-center gap-2.5 font-medium">
+                <input
+                  className="size-4 shrink-0 accent-[var(--color-signal)]"
+                  type="checkbox"
+                  checked={picked.includes(r.id)}
+                  onChange={(e) =>
+                    setPicked(e.target.checked ? [...picked, r.id] : picked.filter((x) => x !== r.id))
+                  }
+                />
+                <span className="truncate">{r.fullName}</span>
+                {r.private && (
+                  <span className="rounded-control border border-border px-1.5 text-xs font-normal text-muted-foreground">
+                    {t('private')}
+                  </span>
+                )}
+              </label>
+              <label className="flex shrink-0 items-center gap-1.5 text-muted-foreground has-checked:text-foreground">
+                <input
+                  className="size-4 accent-[var(--color-signal)]"
+                  type="radio"
+                  name="primary"
+                  disabled={!picked.includes(r.id)}
+                  checked={primary === r.id}
+                  onChange={() => setPrimary(r.id)}
+                />
+                {t('primary')}
+              </label>
+            </div>
+          ))}
+        </div>
       </fieldset>
       <FormError code={error} />
-      <Button type="submit" disabled={busy || picked.length === 0}>
+      <Button type="submit" size="lg" className="h-11 w-full" disabled={busy || picked.length === 0}>
         {t('link')}
       </Button>
     </form>

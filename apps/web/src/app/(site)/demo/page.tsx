@@ -13,9 +13,9 @@ export default async function DemoPage() {
   if (!session) redirect('/signin?callbackUrl=/demo');
   const t = await getTranslations('Demo');
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{t('description')}</p>
+    <main className="mx-auto max-w-6xl px-5 pt-12 pb-[var(--section-gap)] sm:px-8">
+      <h1 className="text-2xl sm:text-3xl">{t('title')}</h1>
+      <p className="mt-3 max-w-[65ch] text-muted-foreground">{t('description')}</p>
       <SummaryDemo />
     </main>
   );

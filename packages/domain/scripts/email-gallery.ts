@@ -1,5 +1,5 @@
 /**
- * Writes docs/emails/index.html: every email Pipeline sends, rendered by the real templates with sample data.
+ * Writes docs/emails/index.html: every email Raydr sends, rendered by the real templates with sample data.
  * Run `pnpm emails:gallery` after changing any email copy or the layout, and commit the result.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import {
 import { renderNotificationEmail } from '../src/notifications/notification.service';
 
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/emails/index.html');
-// Sample links point at a local app; Pip's images are read straight from the web app's public folder.
+// Sample links point at a local app; the logo and Dit are read straight from the web app's public folder.
 const app = 'http://localhost:3000';
 const unsub = `${app}/unsubscribe?token=sample`;
 type M = { group: string; name: string; to: string; subject: string; mail: { html: string; text: string } };
@@ -42,7 +42,7 @@ const list: M[] = [
     group: 'Account',
     name: 'Sign in',
     to: 'Anyone signing in',
-    subject: 'Sign in to Pipeline',
+    subject: 'Sign in to Raydr',
     mail: signInEmail(
       `${app}/api/auth/callback/email?token=8f2c1e9a7b41&email=amara%40example.org`,
       'amara@example.org',
@@ -53,7 +53,7 @@ const list: M[] = [
     'New sign-in',
     'Account holder (always sent)',
     'security.event',
-    'New sign-in to your Pipeline account',
+    'New sign-in to your Raydr account',
     SEC,
     '/account',
     true,
@@ -63,7 +63,7 @@ const list: M[] = [
     'Session signed out',
     'Account holder (always sent)',
     'security.event',
-    'One of your Pipeline sessions was signed out',
+    'One of your Raydr sessions was signed out',
     SEC,
     '/account',
     true,
@@ -82,28 +82,28 @@ const list: M[] = [
     group: 'Invitations',
     name: 'Project invitation',
     to: 'Invited person',
-    subject: `You're invited to ${P} on Pipeline`,
+    subject: `You're invited to ${P} on Raydr`,
     mail: projectInviteEmail(app, P, 'MAINTAINER', 'sample-token'),
   },
   {
     group: 'Invitations',
     name: 'Organization invitation',
     to: 'Invited person',
-    subject: `You're invited to Open Fund on Pipeline`,
+    subject: `You're invited to Open Fund on Raydr`,
     mail: orgInviteEmail(app, 'Open Fund', `${app}/invitations/sample`, false),
   },
   {
     group: 'Invitations',
     name: 'Ownership transfer',
     to: 'New owner',
-    subject: 'Ownership of Open Fund on Pipeline',
+    subject: 'Ownership of Open Fund on Raydr',
     mail: orgInviteEmail(app, 'Open Fund', `${app}/invitations/sample`, true),
   },
   {
     group: 'Organizations',
     name: 'Confirm organization email',
     to: 'Official contact',
-    subject: "Confirm Open Fund's address on Pipeline",
+    subject: "Confirm Open Fund's address on Raydr",
     mail: orgAddressEmail(app, 'Open Fund', 'sample-token'),
   },
   n(
@@ -129,8 +129,8 @@ const list: M[] = [
     'Project accepted',
     'Owners and maintainers',
     'project.decision',
-    `${P} was accepted into Pipeline`,
-    'We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Pipeline isn’t DPG recognition or certification.',
+    `${P} was accepted into Raydr`,
+    'We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Raydr isn’t DPG recognition or certification.',
     '/workspace/projects/1',
   ),
   n(
@@ -147,7 +147,7 @@ const list: M[] = [
     'Not accepted',
     'Owners and maintainers',
     'project.decision',
-    `${P} wasn’t accepted into Pipeline`,
+    `${P} wasn’t accepted into Raydr`,
     'Reason: The project is a private internal tool with no public users or open-source license planned.',
     '/workspace/projects/1',
   ),
@@ -237,8 +237,8 @@ const list: M[] = [
     'Share your profile (once, on acceptance)',
     'Project owner whose profile can’t show the project yet',
     'profile.share',
-    `Share ${P} from your Pipeline profile`,
-    'Set up a public profile to get one link that shows the projects you run on Pipeline. You choose what it shows, and your email never appears.',
+    `Share ${P} from your Raydr profile`,
+    'Set up a public profile to get one link that shows the projects you run on Raydr. You choose what it shows, and your email never appears.',
     '/workspace/profile',
   ),
   n(
@@ -265,7 +265,7 @@ const list: M[] = [
     group: 'Summaries',
     name: 'Daily or weekly summary',
     to: 'Anyone who chose a summary',
-    subject: '3 updates on Pipeline',
+    subject: '3 updates on Raydr',
     mail: renderEmail(
       {
         preheader: `New assessment for ${P}: 33% ready`,
@@ -285,7 +285,7 @@ const list: M[] = [
     ),
   },
 ];
-const local = (html: string) => html.replaceAll(`${app}/email/pip-`, '../../apps/web/public/email/pip-');
+const local = (html: string) => html.replaceAll(`${app}/email/`, '../../apps/web/public/email/');
 const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const pre = (html: string) => (html.match(/<div style="display:none[^>]*>([^&<]*)/)?.[1] ?? '').trim();
@@ -301,20 +301,20 @@ const cards = list
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(
   OUT,
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pipeline email templates</title><style>
-:root{color-scheme:dark}body{margin:0;background:#0b0b0b;color:#f5f5f5;font:14px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif}
-.top{position:sticky;top:0;z-index:2;background:#0b0b0bee;backdrop-filter:blur(8px);border-bottom:1px solid #262626;padding:16px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-.top h1{margin:0;font-size:18px;font-weight:600}.top h1 span{color:#bde25b;letter-spacing:.14em;margin-right:10px}
-.seg{display:flex;border:1px solid #333;border-radius:999px;padding:3px}.seg button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;color:#a3a3a3;font-size:13px}.seg button[aria-pressed=true]{background:#bde25b;color:#0a0a0a;font-weight:600}
-nav{padding:12px 32px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #1c1c1c}nav a{color:#a3a3a3;text-decoration:none;border:1px solid #262626;border-radius:999px;padding:4px 12px;font-size:12px}nav a:hover{color:#fff;border-color:#444}
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Raydr email templates</title><style>
+:root{color-scheme:dark}body{margin:0;background:#0c122f;color:#f2ece0;font:14px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:2;background:#0c122fee;backdrop-filter:blur(8px);border-bottom:1px solid #3a456d;padding:16px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:18px;font-weight:600}.top h1 span{color:#ffa41b;letter-spacing:.14em;margin-right:10px}
+.seg{display:flex;border:1px solid #3a456d;border-radius:2px;padding:3px}.seg button{all:unset;cursor:pointer;padding:6px 14px;border-radius:2px;color:#b6bdd0;font-size:13px}.seg button[aria-pressed=true]{background:#ffa41b;color:#17204a;font-weight:600}
+nav{padding:12px 32px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #2a3357}nav a{color:#b6bdd0;text-decoration:none;border:1px solid #3a456d;border-radius:2px;padding:4px 12px;font-size:12px}nav a:hover{color:#fff;border-color:#5a6590}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(680px,1fr));gap:28px;padding:28px 32px 64px}body.phone main{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
-.mail{background:#141414;border:1px solid #262626;border-radius:16px;overflow:hidden}.mail header{display:flex;gap:14px;align-items:center;padding:16px 20px}
-.num{font:600 12px ui-monospace,monospace;color:#0a0a0a;background:#bde25b;border-radius:8px;padding:4px 7px}h2{margin:0;font-size:15px;font-weight:600}.to{margin:0;color:#a3a3a3;font-size:12px}
-.inbox{margin:0 20px 14px;padding:10px 14px;background:#0b0b0b;border:1px solid #262626;border-radius:10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inbox span{color:#a3a3a3}
-.frame{background:#000;border-top:1px solid #262626;display:flex;justify-content:center}iframe{border:0;width:640px;height:400px;display:block;background:#000}body.phone iframe{width:375px}
-.text{display:none;margin:0;padding:20px;white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace;color:#d4d4d4;width:100%;box-sizing:border-box}body.plain iframe{display:none}body.plain .text{display:block}
+.mail{background:#17204a;border:1px solid #3a456d;border-radius:6px;overflow:hidden}.mail header{display:flex;gap:14px;align-items:center;padding:16px 20px}
+.num{font:600 12px ui-monospace,monospace;color:#17204a;background:#ffa41b;border-radius:8px;padding:4px 7px}h2{margin:0;font-size:15px;font-weight:600}.to{margin:0;color:#b6bdd0;font-size:12px}
+.inbox{margin:0 20px 14px;padding:10px 14px;background:#0c122f;border:1px solid #3a456d;border-radius:10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inbox span{color:#b6bdd0}
+.frame{background:#0c122f;border-top:1px solid #3a456d;display:flex;justify-content:center}iframe{border:0;width:640px;height:400px;display:block;background:#0c122f}body.phone iframe{width:375px}
+.text{display:none;margin:0;padding:20px;white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace;color:#d4cdbf;width:100%;box-sizing:border-box}body.plain iframe{display:none}body.plain .text{display:block}
 </style></head><body>
-<div class="top"><h1><span>PIPELINE</span>Email templates · ${list.length}</h1>
+<div class="top"><h1><span>RAYDR</span>Email templates · ${list.length}</h1>
 <div class="seg" role="group" aria-label="View"><button data-v="" aria-pressed="true">Desktop</button><button data-v="phone" aria-pressed="false">Phone</button><button data-v="plain" aria-pressed="false">Plain text</button></div></div>
 <nav>${groups.map((g) => `<a href="#m${list.findIndex((m) => m.group === g) + 1}">${esc(g)}</a>`).join('')}</nav>
 <main>${cards}</main>

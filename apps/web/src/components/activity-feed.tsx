@@ -1,8 +1,6 @@
 import { ClipboardCheck, GitCommitHorizontal, ListTodo } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { EmptyState } from '@/components/empty-state';
-
-const ICON = { task: ListTodo, assessment: ClipboardCheck, contribution: GitCommitHorizontal } as const;
+import { Box, Row } from '@/components/activity-box';
 
 type Item = {
   id: string;
@@ -13,7 +11,13 @@ type Item = {
   who?: string | null;
 };
 
-/** Shared by the team and public project pages. */
+/** Rows per box, as in the GitHub section above it. */
+const SHOWN = 3;
+
+/**
+ * The project's work on Raydr, in the same three boxes as its GitHub activity: accepted tasks, check runs and
+ * verified contributions, newest first.
+ */
 export async function ActivityFeed({
   feed,
 }: {
@@ -21,42 +25,57 @@ export async function ActivityFeed({
 }) {
   const t = await getTranslations('Activity');
   const format = await getFormatter();
+  const date = (at: Date) => format.dateTime(new Date(at), { dateStyle: 'medium' });
+  const of = (kind: Item['kind']) => feed.items.filter((i) => i.kind === kind).slice(0, SHOWN);
+  const icon = (Icon: typeof ListTodo) => <Icon aria-hidden className="size-4 text-muted-foreground" />;
   return (
-    <section aria-labelledby="activity-h" className="space-y-3">
-      <h2 id="activity-h" className="text-lg font-semibold">
-        {t('title')}
+    <section aria-labelledby="activity-h">
+      <h2 id="activity-h" className="text-lg">
+        {t('onRaydr')}
       </h2>
-      <p className="max-w-[70ch] text-sm text-muted-foreground">
+      <p className="mt-2 max-w-[70ch] text-sm text-muted-foreground">
         {t('active', { n: feed.activeContributors, days: feed.windowDays })}
       </p>
-      {feed.items.length === 0 ? (
-        <EmptyState size="sm" seed={41} title={t('empty')} />
-      ) : (
-        <ol className="relative space-y-4 pt-2 text-sm before:absolute before:top-4 before:bottom-2 before:left-[13px] before:w-px before:bg-border">
-          {feed.items.map((i) => {
-            const Icon = ICON[i.kind];
-            return (
-              <li key={`${i.kind}:${i.id}`} className="relative flex gap-3">
-                <span className="z-10 flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-card">
-                  <Icon aria-hidden className="size-3.5 text-muted-foreground" />
-                </span>
-                <div className="min-w-0 pt-1">
-                  <p>
-                    {t(`kind.${i.kind}`, {
-                      text: i.text,
-                      detail: i.detail ?? '',
-                      who: i.who ?? t('someone'),
-                    })}
-                  </p>
-                  <time className="text-xs text-muted-foreground" dateTime={new Date(i.at).toISOString()}>
-                    {format.dateTime(new Date(i.at), { dateStyle: 'medium' })}
-                  </time>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+      {/* Boxes with nothing in them are left out (one Dit per screen, not one per empty box); none at all is one line. */}
+      {!feed.items.length && <p className="mt-5 text-sm text-muted-foreground">{t('empty')}</p>}
+      <div className="mt-5 space-y-4 empty:hidden">
+        {!!of('task').length && (
+          <Box Icon={ListTodo} title={t('box.tasks')} empty={t('box.noTasks')}>
+            {of('task').map((i) => (
+              <Row
+                key={i.id}
+                lead={icon(ListTodo)}
+                title={i.text}
+                meta={t('row.task', { when: date(i.at) })}
+              />
+            ))}
+          </Box>
+        )}
+        {!!of('assessment').length && (
+          <Box Icon={ClipboardCheck} title={t('box.checks')} empty={t('box.noChecks')}>
+            {of('assessment').map((i) => (
+              <Row
+                key={i.id}
+                lead={icon(ClipboardCheck)}
+                title={t('row.checkTitle', { text: i.text })}
+                meta={t('row.check', { when: date(i.at) })}
+              />
+            ))}
+          </Box>
+        )}
+        {!!of('contribution').length && (
+          <Box Icon={GitCommitHorizontal} title={t('box.contributions')} empty={t('box.noContributions')}>
+            {of('contribution').map((i) => (
+              <Row
+                key={i.id}
+                lead={icon(GitCommitHorizontal)}
+                title={i.text}
+                meta={t('row.contribution', { who: i.who ?? t('someone'), when: date(i.at) })}
+              />
+            ))}
+          </Box>
+        )}
+      </div>
     </section>
   );
 }

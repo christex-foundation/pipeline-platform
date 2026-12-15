@@ -3,13 +3,17 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Reveal } from '@/components/motion';
 import { PageHeader } from '@/components/page-header';
-import { Partners } from '@/components/partners';
+import { PhotoSlot } from '@/components/brand/photo-slot';
+import { MorsePattern } from '@/components/brand/morse-pattern';
 import { REPO } from '@/components/site-footer';
 import { staticMeta } from '@/lib/seo';
 
 export const generateMetadata = () => staticMeta('about', '/about');
 
 const shell = 'mx-auto max-w-7xl px-5 sm:px-8';
+const gap = 'py-[var(--section-gap-s)]';
+const link =
+  'inline-flex min-h-11 items-center underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current';
 const ROLES = ['owners', 'contributors', 'funders'] as const;
 const DOCS = [
   ['source', ''],
@@ -21,103 +25,109 @@ const DOCS = [
 
 export default async function AboutPage() {
   const t = await getTranslations('AboutPage');
-  const row = `${shell} grid gap-8 py-16 sm:py-24 lg:grid-cols-[1fr_2fr] lg:gap-16`;
+  const [first, ...rest] = t.raw('why') as string[];
   return (
-    <main>
+    <main className="sections">
       <PageHeader title={t('title')} lede={t('lede')} pip={{ seed: 12, mood: 'happy' }} />
 
-      <section aria-labelledby="why-h" className={row}>
-        <h2 id="why-h" className="text-3xl font-medium sm:text-4xl">
+      {/* The argument, read as an essay: the problem large, the answer beneath it. */}
+      <section aria-labelledby="why-h" className={`${shell} ${gap} grid gap-10 lg:grid-cols-12`}>
+        <h2 id="why-h" className="lg:col-span-12">
           {t('whyTitle')}
         </h2>
-        <div className="max-w-[62ch] space-y-5 text-lg">
-          {(t.raw('why') as string[]).map((para) => (
+        <p className="max-w-[36ch] text-2xl leading-snug sm:text-3xl lg:col-span-9">{first}</p>
+        <div className="max-w-[60ch] space-y-5 text-lg text-ink-2 lg:col-span-7 lg:col-start-5">
+          {rest.map((para) => (
             <p key={para.slice(0, 24)}>{para}</p>
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="roles-h" className="border-y border-border bg-surface">
-        <div className={row}>
-          <div>
-            <h2 id="roles-h" className="text-3xl font-medium sm:text-4xl">
-              {t('rolesTitle')}
-            </h2>
+      {/* The city it is built in, wide, with who builds it underneath. */}
+      <section aria-labelledby="team-h" className={`${shell} pb-[var(--section-gap-s)]`}>
+        <PhotoSlot
+          file="freetown-dusk.jpg"
+          alt={t('photo')}
+          hint="Freetown from the hills at dusk, the bay behind (docs/brand/image-prompts.md, 5)"
+          className="aspect-[4/3] rounded-card bg-card sm:aspect-[21/9]"
+        >
+          <MorsePattern cover dit={false} seed={41} cols={42} rows={18} density={0.6} className="size-full" />
+        </PhotoSlot>
+        <div className="mt-8 grid gap-4 lg:grid-cols-12">
+          <h2 id="team-h" className="lg:col-span-5">
+            {t('teamTitle')}
+          </h2>
+          <p className="max-w-[40ch] text-xl lg:col-span-6 lg:col-start-7 lg:pt-2">{t('team')}</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="roles-h" className="night">
+        <div className={`${shell} ${gap}`}>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2 id="roles-h">{t('rolesTitle')}</h2>
             <Link
               href="/tour"
-              className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+              className="group inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
             >
               {t('tourCta')}
-              <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+              <ArrowRight
+                aria-hidden
+                className="size-4 transition-transform duration-(--dur-short) group-hover:translate-x-0.5"
+              />
             </Link>
           </div>
-          <ul className="divide-y divide-border border-y border-border">
+          <ul className="mt-12 border-b border-border">
             {ROLES.map((k, i) => (
               <Reveal
                 as="li"
                 key={k}
-                delay={i * 0.05}
-                className="grid gap-1 py-6 sm:grid-cols-[12rem_1fr] sm:gap-6"
+                delay={i * 0.06}
+                className="grid gap-3 border-t border-border py-8 md:grid-cols-12 md:gap-10"
               >
-                <h3 className="font-medium">{t(`roles.${k}.t`)}</h3>
-                <p className="text-muted-foreground">{t(`roles.${k}.b`)}</p>
+                <h3 className="text-2xl font-medium md:col-span-5 sm:text-3xl">{t(`roles.${k}.t`)}</h3>
+                <p className="max-w-[52ch] text-lg text-ink-2 md:col-span-7">{t(`roles.${k}.b`)}</p>
               </Reveal>
             ))}
           </ul>
         </div>
       </section>
 
-      <section aria-labelledby="team-h" className={row}>
-        <h2 id="team-h" className="text-3xl font-medium sm:text-4xl">
-          {t('teamTitle')}
-        </h2>
-        <div className="space-y-8">
-          <p className="max-w-[62ch] text-lg">{t('team')}</p>
-          <Partners label={t('partners')} size={64} />
+      <section aria-labelledby="open-h" className={`${shell} ${gap} grid gap-12 lg:grid-cols-12`}>
+        <div className="lg:col-span-5">
+          <h2 id="open-h">{t('openTitle')}</h2>
+          <p className="mt-6 max-w-[48ch] text-lg text-ink-2">{t('open')}</p>
         </div>
+        <ul className="divide-y divide-border border-y border-border lg:col-span-6 lg:col-start-7">
+          {DOCS.map(([k, path]) => (
+            <li key={k}>
+              <a
+                href={`${REPO}${path}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex min-h-14 items-center justify-between gap-4 px-1 text-lg transition-colors duration-(--dur-micro) hover:bg-card"
+              >
+                {t(`links.${k}`)}
+                <ArrowUpRight
+                  aria-hidden
+                  className="size-4 text-muted-foreground transition-transform duration-(--dur-short) group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section aria-labelledby="open-h" className="border-t border-border">
-        <div className={row}>
-          <h2 id="open-h" className="text-3xl font-medium sm:text-4xl">
-            {t('openTitle')}
-          </h2>
-          <div className="space-y-6">
-            <p className="max-w-[62ch] text-lg">{t('open')}</p>
-            <ul className="flex flex-wrap gap-2">
-              {DOCS.map(([k, path]) => (
-                <li key={k}>
-                  <a
-                    href={`${REPO}${path}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#3a3a3a] px-4 text-sm hover:border-[#555] hover:bg-accent"
-                  >
-                    {t(`links.${k}`)}
-                    <ArrowUpRight aria-hidden className="size-3.5 text-muted-foreground" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="limits-h" className={`${shell} pb-8`}>
-        <div className="grid gap-6 rounded-3xl border border-border bg-card p-8 sm:p-12 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <h2 id="limits-h" className="text-2xl font-medium sm:text-3xl">
-            {t('limitsTitle')}
-          </h2>
-          <div>
-            <p className="max-w-[62ch] text-muted-foreground">{t('limits')}</p>
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-              <Link href="/compliance" className="text-primary hover:underline">
-                {t('limitsLink')}
-              </Link>
-              <Link href="/digital-public-goods" className="text-primary hover:underline">
-                {t('dpgLink')}
-              </Link>
-            </div>
+      <section aria-labelledby="limits-h" className={`${shell} pb-[var(--section-gap-s)]`}>
+        <div className="rounded-card border border-border bg-card p-8 sm:p-12">
+          <h2 id="limits-h">{t('limitsTitle')}</h2>
+          <p className="mt-5 max-w-[62ch] text-lg text-ink-2">{t('limits')}</p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+            <Link href="/compliance" className={link}>
+              {t('limitsLink')}
+            </Link>
+            <Link href="/digital-public-goods" className={link}>
+              {t('dpgLink')}
+            </Link>
           </div>
         </div>
       </section>

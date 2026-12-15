@@ -10,10 +10,10 @@ const ICONS = {
   NOT_APPLICABLE: CircleHelp,
 } as const;
 const TONE: Record<keyof typeof ICONS, string> = {
-  MET: 'text-primary',
-  PARTIAL: 'text-amber-300',
+  MET: 'text-signal-text',
+  PARTIAL: 'text-warn',
   NOT_MET: 'text-destructive',
-  HUMAN_VERIFICATION_REQUIRED: 'text-violet',
+  HUMAN_VERIFICATION_REQUIRED: 'text-ink-2',
   NOT_ASSESSED: 'text-muted-foreground',
   NOT_APPLICABLE: 'text-muted-foreground',
 };

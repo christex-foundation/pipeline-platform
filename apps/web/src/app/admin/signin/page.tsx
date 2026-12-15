@@ -37,7 +37,7 @@ export default async function AdminSignIn({
   if (actor.kind === 'user')
     body = (
       <div role="status">
-        <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+        <span className="inline-flex size-12 items-center justify-center rounded-card bg-destructive/10 text-destructive">
           <ShieldCheck aria-hidden className="size-6" />
         </span>
         <h1 className="mt-6 text-2xl font-medium">{t('notAdmin')}</h1>
@@ -58,7 +58,7 @@ export default async function AdminSignIn({
   else if (sent)
     body = (
       <div role="status">
-        <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+        <span className="inline-flex size-12 items-center justify-center rounded-card bg-primary/15 text-signal-text">
           <MailCheck aria-hidden className="size-6" />
         </span>
         <h1 className="mt-6 text-2xl font-medium">{ts('sentTitle')}</h1>
@@ -79,7 +79,7 @@ export default async function AdminSignIn({
         {error && (
           <p
             role="alert"
-            className="mt-5 rounded-xl border border-destructive/30 bg-destructive/[0.08] px-3.5 py-2.5 text-sm text-destructive"
+            className="mt-5 rounded-card border border-destructive/30 bg-destructive/[0.08] px-3.5 py-2.5 text-sm text-destructive"
           >
             {ts('error')}
           </p>
@@ -135,11 +135,11 @@ export default async function AdminSignIn({
   return (
     <div id="main" className="flex min-h-dvh flex-col bg-surface">
       <header className="flex h-16 items-center gap-2.5 px-6 sm:px-10">
-        <Wordmark className="h-3.5 w-auto text-primary" />
+        <Wordmark className="h-3.5 w-auto text-foreground" />
         <span className="text-sm text-muted-foreground">{tc('console')}</span>
       </header>
       <main className="flex flex-1 items-center justify-center px-5 py-10">
-        <div className="animate-rise w-full max-w-[26rem] rounded-3xl border border-border bg-card p-8 shadow-[0_24px_80px_rgb(0_0_0/0.55)] sm:p-10">
+        <div className="animate-rise w-full max-w-[26rem] rounded-card border border-border bg-card p-8 sm:p-10">
           {body}
         </div>
       </main>

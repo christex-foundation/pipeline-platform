@@ -279,7 +279,7 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
       try {
         await email.send({
           to,
-          subject: `You're invited to ${project.name} on Pipeline`,
+          subject: `You're invited to ${project.name} on Raydr`,
           ...projectInviteEmail(appUrl, project.name, role, token, inviter),
         });
       } catch {

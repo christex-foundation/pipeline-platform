@@ -10,17 +10,19 @@ export default async function CookiesPage() {
   const sections = t.raw('cookies.sections') as Record<string, { t: string; b: string }>;
   return (
     <LegalPage
+      path="/cookies"
       seed={77}
       title={t('cookies.title')}
       lede={t('cookies.lede')}
       note={t('draft')}
       table={{
-        caption: t('cookies.title'),
+        id: 'cookies-set',
+        caption: t('cookies.tableTitle'),
         head: [t('cookies.name'), t('cookies.purpose'), t('cookies.lasts')],
         rows: Object.values(rows).map((r) => [r.n, r.p, r.l]),
         footnote: t('cookies.secureNote'),
       }}
-      sections={Object.values(sections)}
+      sections={Object.entries(sections).map(([id, s]) => ({ id, ...s }))}
     />
   );
 }
