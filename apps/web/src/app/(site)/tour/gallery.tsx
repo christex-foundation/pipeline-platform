@@ -59,7 +59,7 @@ export function Gallery({
               role="tab"
               aria-selected={active}
               onClick={() => go(shots.findIndex((s) => s.role === r.id))}
-              className={`h-9 rounded-full border px-4 text-sm transition-colors ${
+              className={`h-9 rounded-full border px-4 text-sm transition-colors pointer-coarse:h-11 ${
                 active
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-field text-muted-foreground hover:border-ink-3 hover:text-foreground'

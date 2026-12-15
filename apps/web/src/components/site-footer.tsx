@@ -45,11 +45,18 @@ export async function SiteFooter() {
         <Wordmark animated className="h-8 w-auto text-foreground sm:h-11" />
         <p className="mt-5 max-w-[40ch] text-ink-2">{t('blurb')}</p>
       </div>
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:grid-cols-3">
-        {cols.map((c) => (
-          <nav key={c.title} aria-label={c.title}>
+      {/* Phones: two columns, with the legal links as one wrapped row under them, to keep the mast short. */}
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-14 sm:grid-cols-3 sm:px-8">
+        {cols.map((c, n) => (
+          <nav
+            key={c.title}
+            aria-label={c.title}
+            className={n === cols.length - 1 ? 'col-span-2 sm:col-span-1' : undefined}
+          >
             <h2 className="font-body text-sm font-semibold tracking-normal">{c.title}</h2>
-            <ul className="mt-3 text-sm text-ink-2">
+            <ul
+              className={`mt-3 text-sm text-ink-2 ${n === cols.length - 1 ? 'flex flex-wrap gap-x-5 sm:block' : ''}`}
+            >
               {c.links.map(([href, label]) => (
                 <li key={href}>
                   {href.startsWith('http') ? (
@@ -57,14 +64,14 @@ export async function SiteFooter() {
                       href={href}
                       rel="noopener noreferrer"
                       target="_blank"
-                      className="inline-flex min-h-9 items-center hover:text-foreground hover:underline hover:decoration-signal hover:underline-offset-4"
+                      className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 hover:text-foreground hover:underline hover:decoration-signal hover:underline-offset-4"
                     >
                       {label}
                     </a>
                   ) : (
                     <Link
                       href={href}
-                      className="inline-flex min-h-9 items-center hover:text-foreground hover:underline hover:decoration-signal hover:underline-offset-4"
+                      className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 hover:text-foreground hover:underline hover:decoration-signal hover:underline-offset-4"
                     >
                       {label}
                     </Link>

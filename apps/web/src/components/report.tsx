@@ -25,7 +25,9 @@ export function Report({
   if (done) return <p className="text-xs text-muted-foreground">{t('thanks')}</p>;
   return (
     <details className="text-xs">
-      <summary className="cursor-pointer text-muted-foreground hover:underline">{t('open')}</summary>
+      <summary className="inline-flex min-h-11 cursor-pointer items-center text-muted-foreground hover:underline">
+        {t('open')}
+      </summary>
       <form
         className="mt-2 max-w-sm space-y-2"
         onSubmit={async (e) => {

@@ -55,7 +55,7 @@ export default async function ProjectLayout({
       <header className="border-b border-border">
         <div className="mx-auto max-w-7xl px-5 pt-8 pb-10 sm:px-8 sm:pb-14">
           <nav aria-label={t('breadcrumb')} className="text-sm text-muted-foreground">
-            <Link href="/explore" className="hover:text-foreground">
+            <Link href="/explore" className="inline-flex min-h-11 items-center hover:text-foreground">
               {t('exploreTitle')}
             </Link>
             <ChevronRight aria-hidden className="mx-1.5 inline size-3.5" />
@@ -79,7 +79,7 @@ export default async function ProjectLayout({
                   </span>
                 ))}
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-2">
+              <div className="mt-8 grid gap-2 sm:flex sm:flex-wrap sm:items-center">
                 <Link href={`/tasks?project=${p.slug}`} className={buttonVariants({ size: 'lg' })}>
                   {t('contribute')}
                   <ArrowRight aria-hidden />

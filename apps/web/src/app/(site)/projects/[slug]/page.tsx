@@ -172,7 +172,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                 </h2>
                 <Link
                   href={`/projects/${p.slug}/showcase`}
-                  className="group inline-flex items-center gap-1.5 text-sm font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                  className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
                 >
                   {t('seeAllImages', { n: showcase.media.length })}
                   <ArrowRight

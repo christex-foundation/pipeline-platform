@@ -74,7 +74,7 @@ export async function SiteHeader() {
       <nav aria-label={t('main')} className="mx-auto flex h-full max-w-7xl items-center gap-8 px-5 sm:px-8">
         <Link
           href="/"
-          className="shrink-0 text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75"
+          className="flex min-h-11 shrink-0 items-center text-foreground transition-opacity duration-(--dur-micro) hover:opacity-75"
         >
           <Wordmark animated className="h-4 w-auto" />
         </Link>
