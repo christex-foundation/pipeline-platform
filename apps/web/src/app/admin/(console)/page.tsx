@@ -3,11 +3,10 @@ import Link from 'next/link';
 import { getFormatter, getNow, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { CountUp } from '@/components/motion';
-import { currentActor } from '@/server/actor';
-import { getContainer } from '@/server/container';
-import { guarded, Panel, STEP_UP, StepUpPage } from './ui';
+import { loadOverview } from './overview';
+import { AdminPage, guarded, Panel, SectionHead, STEP_UP, StepUpPage, tbl } from './ui';
 
-type Overview = Awaited<ReturnType<ReturnType<typeof getContainer>['services']['adminOverview']['overview']>>;
+type Overview = Awaited<ReturnType<typeof loadOverview>>;
 
 const ATTENTION: { key: keyof Overview['attention']; href: string }[] = [
   { key: 'harmFlags', href: '/admin/admissions?f=harm' },
@@ -19,19 +18,9 @@ const ATTENTION: { key: keyof Overview['attention']; href: string }[] = [
 
 export default async function AdminHome() {
   const t = await getTranslations('AdminHome');
+  const tp = await getTranslations('AdminPages');
   const format = await getFormatter();
-  const header = (
-    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-      <div>
-        <h1 className="text-3xl font-medium tracking-[-0.02em]">{t('title')}</h1>
-        <p className="mt-2 max-w-[60ch] text-muted-foreground">{t('lede')}</p>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {format.dateTime(await getNow(), { dateStyle: 'full' })}
-      </p>
-    </header>
-  );
-  const o = await guarded(async () => getContainer().services.adminOverview.overview(await currentActor()));
+  const o = await guarded(loadOverview);
   if (o === STEP_UP) return <StepUpPage title={t('title')} lede={t('lede')} />;
   const { stats } = o;
   const money = stats.committed.map((c) =>
@@ -43,61 +32,90 @@ export default async function AdminHome() {
     }),
   );
   const agreements = stats.committed.reduce((a, c) => a + c.count, 0);
+  // Reviews first, then every other queue; anything with work in it moves ahead of the clear ones.
+  const decide = [
+    { key: 'inReview', n: stats.inReview, href: '/admin/admissions', label: t('inReview') },
+    ...ATTENTION.map(({ key, href }) => ({ key, n: o.attention[key], href, label: t(`att.${key}`) })),
+  ].sort((a, b) => Number(!a.n) - Number(!b.n));
+  const open = decide.filter((d) => d.n).length;
 
   return (
-    <main className="space-y-8">
-      {header}
-
-      <section aria-label={t('stats')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat
-          href="/admin/admissions"
-          label={t('inReview')}
-          value={<CountUp value={stats.inReview} />}
-          note={t('submittedThisWeek', { n: stats.submittedThisWeek })}
-          lead={stats.inReview > 0}
-        />
-        <Stat
-          label={t('live')}
-          value={<CountUp value={stats.live} />}
-          note={t('approvedThisMonth', { n: stats.approvedThisMonth })}
-        />
-        <Stat
-          label={t('contributors')}
-          value={<CountUp value={stats.contributors} />}
-          note={t('activeContributors', { n: stats.activeContributors })}
-        />
-        <Stat
-          label={t('funding')}
-          title={t('fundingNote')}
-          value={money.length ? <span data-num>{money.join(', ')}</span> : t('fundingNone')}
-          note={
-            agreements
-              ? `${t('fundingAgreements', { n: agreements })}, ${t('inDiscussion', { n: stats.inDiscussion }).toLowerCase()}`
-              : t('inDiscussion', { n: stats.inDiscussion })
-          }
-        />
+    <AdminPage
+      title={t('title')}
+      lede={t('lede')}
+      meta={
+        <p className="text-sm text-muted-foreground">
+          {format.dateTime(await getNow(), { dateStyle: 'full' })}
+        </p>
+      }
+    >
+      <section aria-labelledby="decide-h" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <SectionHead id="decide-h" title={tp('decideNow')} count={open} />
+          {open === 0 && <p className="text-sm text-muted-foreground">{tp('decideNowClear')}</p>}
+        </div>
+        <ul className="grid gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-2 xl:grid-cols-3">
+          {decide.map((d) => (
+            <li key={d.key} className="bg-card">
+              <Link
+                href={d.href}
+                className="group flex h-full items-center gap-4 px-5 py-4 transition-colors hover:bg-secondary/50"
+              >
+                <span
+                  data-num
+                  className={`w-10 shrink-0 font-display text-2xl ${d.n ? 'text-foreground' : 'text-muted-foreground'}`}
+                >
+                  {d.n}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block text-sm ${d.n ? 'font-medium' : 'text-muted-foreground'}`}>
+                    {d.label}
+                  </span>
+                  {d.key === 'inReview' && (
+                    <span className="block text-xs text-muted-foreground">
+                      {t('submittedThisWeek', { n: stats.submittedThisWeek })}
+                    </span>
+                  )}
+                  {!d.n && d.key !== 'inReview' && (
+                    <span className="block text-xs text-muted-foreground">{t('attentionClear')}</span>
+                  )}
+                </span>
+                {!!d.n && <span aria-hidden className="size-2 shrink-0 rounded-full bg-signal" />}
+                <ArrowRight
+                  aria-hidden
+                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-micro) group-hover:translate-x-0.5"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel title={t('queue')} id="queue-h" more={{ href: '/admin/admissions', label: t('queueAll') }}>
           {o.queue.length === 0 ? (
-            <p className="px-6 pb-6 text-sm text-muted-foreground">{t('queueEmpty')}</p>
+            <p className="border-t border-border px-5 py-5 text-sm text-muted-foreground">
+              {t('queueEmpty')}
+            </p>
           ) : (
             <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('queue')}>
-              <table className="w-full min-w-[36rem] text-left text-sm">
-                <thead className="text-muted-foreground">
-                  <tr className="border-y border-border">
-                    <th className="py-2.5 pl-6 font-normal">{t('colProject')}</th>
-                    <th className="py-2.5 font-normal">{t('colOrg')}</th>
-                    <th className="py-2.5 font-normal">{t('colSubmitted')}</th>
-                    <th className="py-2.5 pr-6 font-normal">{t('colState')}</th>
+              <table className={`${tbl.table} min-w-[36rem]`}>
+                <thead className={tbl.head}>
+                  <tr className={`${tbl.headRow} border-t`}>
+                    <th className={tbl.th}>{t('colProject')}</th>
+                    <th className={tbl.th}>{t('colOrg')}</th>
+                    <th className={tbl.th}>{t('colSubmitted')}</th>
+                    <th className={tbl.th}>{t('colState')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className={tbl.body}>
                   {o.queue.map((p) => (
-                    <tr key={p.id} className="transition-colors hover:bg-paper-2">
-                      <td className="py-3.5 pl-6">
-                        <Link href={`/admin/admissions/${p.id}`} className="font-medium hover:text-signal-text">
+                    <tr key={p.id} className={tbl.row}>
+                      <td className={tbl.td}>
+                        <Link
+                          href={`/admin/admissions/${p.id}`}
+                          className="font-medium hover:text-signal-text"
+                        >
                           {p.name}
                         </Link>
                         {p.harm && (
@@ -107,11 +125,11 @@ export default async function AdminHome() {
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 text-muted-foreground">{p.org ?? t('noOrg')}</td>
-                      <td className="py-3.5 text-muted-foreground">
+                      <td className={`${tbl.td} text-muted-foreground`}>{p.org ?? t('noOrg')}</td>
+                      <td className={`${tbl.td} whitespace-nowrap text-muted-foreground`}>
                         {p.submittedAt ? format.relativeTime(p.submittedAt) : t('notSubmitted')}
                       </td>
-                      <td className="py-3.5 pr-6">
+                      <td className={tbl.td}>
                         <StagePill state={p.state} />
                       </td>
                     </tr>
@@ -122,116 +140,99 @@ export default async function AdminHome() {
           )}
         </Panel>
 
-        <Panel title={t('readiness')} id="ready-h">
-          <ReadinessChart r={o.readiness} />
-        </Panel>
+        <section aria-label={t('stats')} className="rounded-card border border-border bg-card">
+          <dl className="divide-y divide-border">
+            <Figure
+              label={t('live')}
+              value={<CountUp value={stats.live} />}
+              note={t('approvedThisMonth', { n: stats.approvedThisMonth })}
+            />
+            <Figure
+              label={t('contributors')}
+              value={<CountUp value={stats.contributors} />}
+              note={t('activeContributors', { n: stats.activeContributors })}
+            />
+            <Figure
+              label={t('funding')}
+              title={t('fundingNote')}
+              value={
+                money.length ? (
+                  <span data-num>{money.join(', ')}</span>
+                ) : (
+                  <span className="font-sans text-base text-muted-foreground">{t('fundingNone')}</span>
+                )
+              }
+              note={
+                agreements
+                  ? `${t('fundingAgreements', { n: agreements })}, ${t('inDiscussion', { n: stats.inDiscussion }).toLowerCase()}`
+                  : t('inDiscussion', { n: stats.inDiscussion })
+              }
+            />
+          </dl>
+        </section>
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel title={t('activity')} id="act-h" more={{ href: '/admin/audit', label: t('activityAll') }}>
           {o.recent.length === 0 ? (
-            <p className="px-6 pb-6 text-sm text-muted-foreground">{t('activityEmpty')}</p>
+            <p className="border-t border-border px-5 py-5 text-sm text-muted-foreground">
+              {t('activityEmpty')}
+            </p>
           ) : (
-            <ol className="px-6 pb-6">
-              {o.recent.map((r, n) => (
-                <li key={r.id} className="relative flex gap-4 pb-5 last:pb-0">
-                  {n < o.recent.length - 1 && (
-                    <span aria-hidden className="absolute top-3 bottom-0 left-[5px] w-px bg-border" />
-                  )}
-                  <span
-                    aria-hidden
-                    className={`relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 border-card ${r.actorKind === 'USER' ? 'bg-ink-2' : 'bg-ink-3'}`}
-                  />
-                  <div className="min-w-0 flex-1 text-sm">
-                    <p>
-                      <span className="font-medium">{r.actor ?? t('system')}</span>{' '}
-                      {t.has(`actions.${r.action.replaceAll('.', '_')}`) ? (
-                        <span className="text-muted-foreground">
-                          {t(`actions.${r.action.replaceAll('.', '_')}`)}
-                        </span>
-                      ) : (
-                        <code className="text-xs text-muted-foreground">{r.action}</code>
-                      )}{' '}
-                      {r.target && (
-                        <Link href={`/admin/admissions/${r.targetId}`} className="hover:text-signal-text">
-                          {r.target}
-                        </Link>
-                      )}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{format.relativeTime(r.createdAt)}</p>
-                  </div>
+            <ol className="divide-y divide-border border-t border-border">
+              {o.recent.map((r) => (
+                <li key={r.id} className="flex items-baseline gap-4 px-5 py-2.5 text-sm">
+                  <span className="w-24 shrink-0 text-xs text-muted-foreground">
+                    {format.relativeTime(r.createdAt)}
+                  </span>
+                  <p className="min-w-0 flex-1">
+                    <span className="font-medium">{r.actor ?? t('system')}</span>{' '}
+                    {t.has(`actions.${r.action.replaceAll('.', '_')}`) ? (
+                      <span className="text-muted-foreground">
+                        {t(`actions.${r.action.replaceAll('.', '_')}`)}
+                      </span>
+                    ) : (
+                      <code className="text-xs text-muted-foreground">{r.action}</code>
+                    )}{' '}
+                    {r.target && (
+                      <Link href={`/admin/admissions/${r.targetId}`} className="hover:text-signal-text">
+                        {r.target}
+                      </Link>
+                    )}
+                  </p>
                 </li>
               ))}
             </ol>
           )}
         </Panel>
 
-        <Panel title={t('attention')} id="att-h">
-          <ul className="divide-y divide-border border-t border-border">
-            {ATTENTION.map(({ key, href }) => {
-              const n = o.attention[key];
-              return (
-                <li key={key}>
-                  <Link
-                    href={href}
-                    className="group flex items-center gap-3 px-6 py-3.5 text-sm transition-colors hover:bg-paper-2"
-                  >
-                    <span className={n ? '' : 'text-muted-foreground'}>{t(`att.${key}`)}</span>
-                    <span className="ml-auto" data-num>
-                      {n ? (
-                        <span className="rounded-md bg-primary/12 px-2 py-0.5 font-medium text-signal-text">
-                          {n}
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">{t('attentionClear')}</span>
-                      )}
-                    </span>
-                    <ArrowRight
-                      aria-hidden
-                      className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <Panel title={t('readiness')} id="ready-h">
+          <ReadinessChart r={o.readiness} />
         </Panel>
       </div>
-    </main>
+    </AdminPage>
   );
 }
 
-function Stat({
+function Figure({
   label,
   value,
   note,
-  href,
   title,
-  lead = false,
 }: {
   label: string;
   value: ReactNode;
   note: string;
-  href?: string;
   title?: string;
-  lead?: boolean;
 }) {
-  const body = (
-    <>
-      <p className="text-sm text-muted-foreground" title={title}>
+  return (
+    <div className="px-5 py-4">
+      <dt className="text-sm text-muted-foreground" title={title}>
         {label}
-      </p>
-      <p className={`mt-3 text-4xl font-medium tracking-[-0.02em] ${lead ? 'text-signal-text' : ''}`}>{value}</p>
-      <p className="mt-2 text-sm text-muted-foreground">{note}</p>
-    </>
-  );
-  const box = 'block rounded-card border border-border bg-card p-5';
-  return href ? (
-    <Link href={href} className={`${box} transition-colors hover:border-line`}>
-      {body}
-    </Link>
-  ) : (
-    <div className={box}>{body}</div>
+      </dt>
+      <dd className="mt-1 font-display text-2xl">{value}</dd>
+      <dd className="mt-1 text-xs text-muted-foreground">{note}</dd>
+    </div>
   );
 }
 
@@ -240,7 +241,7 @@ async function StagePill({ state }: { state: string }) {
   const ready = state === 'UNDER_REVIEW';
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap ${ready ? 'border-field bg-paper-3 text-ink-2' : 'border-line text-muted-foreground'}`}
+      className={`inline-flex items-center rounded-control border px-1.5 py-px text-xs whitespace-nowrap ${ready ? 'border-field bg-paper-3 text-ink-2' : 'border-line text-muted-foreground'}`}
     >
       {t(state)}
     </span>
@@ -250,11 +251,14 @@ async function StagePill({ state }: { state: string }) {
 /** Live projects by how many of the nine DPG indicators they meet. 9 of 9 is the one bar in marigold. */
 async function ReadinessChart({ r }: { r: Overview['readiness'] }) {
   const t = await getTranslations('AdminHome');
-  if (r.scored === 0) return <p className="px-6 pb-6 text-sm text-muted-foreground">{t('readinessNone')}</p>;
+  if (r.scored === 0)
+    return (
+      <p className="border-t border-border px-5 py-5 text-sm text-muted-foreground">{t('readinessNone')}</p>
+    );
   const max = Math.max(...r.byMet, 1);
   return (
-    <div className="px-6 pb-6">
-      <p className="text-2xl font-medium tracking-[-0.01em]" data-num>
+    <div className="border-t border-border px-5 py-5">
+      <p className="text-sm font-medium" data-num>
         {t('readinessReady', { ready: r.ready, scored: r.scored })}
       </p>
       {r.average !== null && (
@@ -262,7 +266,7 @@ async function ReadinessChart({ r }: { r: Overview['readiness'] }) {
           {t('readinessAvg', { n: r.average })}
         </p>
       )}
-      <ol aria-label={t('readinessAxis')} className="mt-6 grid h-36 grid-cols-10 items-end gap-1.5">
+      <ol aria-label={t('readinessAxis')} className="mt-5 grid h-28 grid-cols-10 items-end gap-1.5">
         {r.byMet.map((count, met) => (
           <li key={met} className="flex h-full flex-col justify-end">
             <span className="sr-only">{t('readinessBar', { count, met })}</span>
@@ -271,7 +275,7 @@ async function ReadinessChart({ r }: { r: Overview['readiness'] }) {
             </span>
             <span
               aria-hidden
-              className={`animate-bar block origin-bottom rounded-t-[4px] ${met === 9 ? 'bg-primary' : count ? 'bg-field' : 'bg-paper-3'}`}
+              className={`animate-bar block origin-bottom rounded-t-[2px] ${met === 9 ? 'bg-primary' : count ? 'bg-field' : 'bg-paper-3'}`}
               style={{
                 height: `${count ? Math.max((count / max) * 86, 6) : 2}%`,
                 animationDelay: `${met * 40}ms`,

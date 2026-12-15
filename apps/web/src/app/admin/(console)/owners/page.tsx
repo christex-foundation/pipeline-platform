@@ -17,26 +17,28 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
 
   return (
     <AdminPage title={title} lede={tp('ownersLede')}>
-      <form
-        role="search"
-        className="flex max-w-md items-center gap-2 rounded-card border border-line bg-card px-3 focus-within:border-primary/60"
-      >
-        <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <label htmlFor="owners-q" className="sr-only">
-          {tp('ownersSearch')}
-        </label>
-        <input
-          id="owners-q"
-          name="q"
-          type="search"
-          defaultValue={q}
-          placeholder={tp('ownersSearch')}
-          className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-        />
-      </form>
-      <p className="text-sm text-muted-foreground" aria-live="polite">
-        {tp('ownersCount', { count: rows.length })}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <form
+          role="search"
+          className="flex w-full max-w-md items-center gap-2 rounded-control border border-field bg-card px-3 focus-within:border-primary"
+        >
+          <Search aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <label htmlFor="owners-q" className="sr-only">
+            {tp('ownersSearch')}
+          </label>
+          <input
+            id="owners-q"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder={tp('ownersSearch')}
+            className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          />
+        </form>
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {tp('ownersCount', { count: rows.length })}
+        </p>
+      </div>
       {rows.length === 0 ? (
         <Empty>{tp('ownersEmpty')}</Empty>
       ) : (

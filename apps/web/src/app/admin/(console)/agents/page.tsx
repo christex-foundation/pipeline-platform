@@ -95,7 +95,7 @@ export default async function AgentsPage({
                       {format.number(a?.tokens ?? 0)}
                     </td>
                     <td className={`${tbl.td} text-right text-muted-foreground`} data-num>
-                      {a ? t('seconds', { s: seconds(a.avgLatencyMs) }) : '—'}
+                      {a ? t('seconds', { s: seconds(a.avgLatencyMs) }) : ''}
                     </td>
                     <td className={`${tbl.td} text-right whitespace-nowrap text-muted-foreground`}>
                       {a?.lastRunAt ? format.relativeTime(a.lastRunAt) : t('never')}
@@ -109,10 +109,10 @@ export default async function AgentsPage({
       </Panel>
 
       <section aria-labelledby="runs-h" className="space-y-4">
-        <h2 id="runs-h" className="text-lg font-medium">
+        <h2 id="runs-h" className="max-w-none text-lg">
           {t('runsTitle')}
         </h2>
-        <form className="grid gap-3 rounded-card border border-border bg-card p-5 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto] xl:items-end">
+        <form className="grid gap-3 rounded-card border border-border bg-card p-4 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto] xl:items-end">
           <label className="flex flex-col gap-2 text-sm font-medium">
             {t('agentCol')}
             <select name="agent" defaultValue={filter.agentName ?? ''} className="field w-full font-normal">
@@ -143,9 +143,7 @@ export default async function AgentsPage({
               className="field w-full font-normal"
             />
           </label>
-          <Button type="submit" size="lg">
-            {t('apply')}
-          </Button>
+          <Button type="submit">{t('apply')}</Button>
         </form>
 
         {d.runs.length === 0 ? (
@@ -185,7 +183,7 @@ export default async function AgentsPage({
                         )}
                       </td>
                       <td className={`${tbl.td} max-w-[24rem]`}>
-                        <Pill tone={r.status === 'failed' ? 'danger' : 'signal'}>
+                        <Pill tone={r.status === 'failed' ? 'danger' : 'neutral'}>
                           {t.has(`statusName.${r.status}`) ? t(`statusName.${r.status}`) : r.status}
                         </Pill>
                         {r.error && (
@@ -217,7 +215,7 @@ export default async function AgentsPage({
         )}
         {d.nextBefore && (
           <Link
-            className="inline-flex text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            className="inline-flex text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
             href={`?${new URLSearchParams({ ...raw, before: d.nextBefore.toISOString() })}`}
           >
             {t('older')}

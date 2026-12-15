@@ -1,10 +1,13 @@
+import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { AdminPage, Empty, guarded, Panel, Pill, STEP_UP, StepUpPage, tbl } from '../ui';
 import { JobActions } from './actions';
 
-export default async function JobsPage() {
+const USAGE_CAP = 8;
+
+export default async function JobsPage({ searchParams }: { searchParams: Promise<{ usage?: string }> }) {
   const t = await getTranslations('Jobs');
   const tp = await getTranslations('AdminPages');
   const title = (await getTranslations('AdminShell'))('jobs');
@@ -12,17 +15,48 @@ export default async function JobsPage() {
   const d = await guarded(async () => getContainer().services.jobMonitor.overview(await currentActor()));
   if (d === STEP_UP) return <StepUpPage title={title} lede={tp('jobsLede')} />;
   const waiting = d.backlog.reduce((a, b) => a + b.count, 0);
+  // Long usage lists are capped; ?usage=all shows every project.
+  const all = (await searchParams).usage === 'all';
+  const usage = all ? d.aiUsage : d.aiUsage.slice(0, USAGE_CAP);
 
   return (
     <AdminPage title={title} lede={tp('jobsLede')}>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <section aria-labelledby="failed-h" className="space-y-4">
+        <h2 id="failed-h" className="max-w-none text-lg">
+          {t('failed', { n: d.failed.length })}
+        </h2>
+        {d.failed.length === 0 ? (
+          <Empty>{tp('failedEmpty')}</Empty>
+        ) : (
+          <Panel>
+            <ul className="divide-y divide-border">
+              {d.failed.map((j) => (
+                <li key={j.id} className="flex flex-wrap items-start gap-x-6 gap-y-3 px-5 py-3.5">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="flex flex-wrap items-baseline gap-x-3">
+                      <code className="text-sm">{j.name}</code>
+                      <span className="text-xs text-muted-foreground">
+                        {format.dateTime(j.updatedAt, { dateStyle: 'medium', timeStyle: 'short' })}
+                      </span>
+                    </p>
+                    <p className="text-xs break-words text-destructive">{j.error}</p>
+                  </div>
+                  <JobActions id={j.id} />
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+      </section>
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Panel
           id="backlog-h"
           title={t('backlog')}
           aside={<Pill tone={waiting ? 'amber' : 'neutral'}>{tp('waiting', { n: waiting })}</Pill>}
         >
           {d.backlog.length === 0 ? (
-            <p className="px-6 pb-6 text-sm text-muted-foreground">{t('noBacklog')}</p>
+            <p className="border-t border-border px-5 py-5 text-sm text-muted-foreground">{t('noBacklog')}</p>
           ) : (
             <table className={tbl.table}>
               <thead className={tbl.head}>
@@ -51,7 +85,7 @@ export default async function JobsPage() {
 
         <Panel id="ai-h" title={t('ai', { days: d.aiWindowDays })}>
           {d.aiUsage.length === 0 ? (
-            <p className="px-6 pb-6 text-sm text-muted-foreground">{tp('aiEmpty')}</p>
+            <p className="border-t border-border px-5 py-5 text-sm text-muted-foreground">{tp('aiEmpty')}</p>
           ) : (
             <div
               className="overflow-x-auto"
@@ -69,7 +103,7 @@ export default async function JobsPage() {
                   </tr>
                 </thead>
                 <tbody className={tbl.body}>
-                  {d.aiUsage.map((u) => (
+                  {usage.map((u) => (
                     <tr key={u.projectId ?? 'platform'} className={tbl.row}>
                       <td className={tbl.td}>{u.project}</td>
                       <td className={`${tbl.td} text-right`}>{format.number(u.runs)}</td>
@@ -81,36 +115,18 @@ export default async function JobsPage() {
               </table>
             </div>
           )}
+          {d.aiUsage.length > USAGE_CAP && (
+            <p className="border-t border-border px-5 py-3 text-sm">
+              <Link
+                href={all ? '/admin/jobs' : '?usage=all'}
+                className="underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+              >
+                {all ? tp('showFewer') : tp('showAll', { n: d.aiUsage.length })}
+              </Link>
+            </p>
+          )}
         </Panel>
       </div>
-
-      <section aria-labelledby="failed-h" className="space-y-4">
-        <h2 id="failed-h" className="text-lg font-medium">
-          {t('failed', { n: d.failed.length })}
-        </h2>
-        {d.failed.length === 0 ? (
-          <Empty>{tp('failedEmpty')}</Empty>
-        ) : (
-          <Panel>
-            <ul className="divide-y divide-border">
-              {d.failed.map((j) => (
-                <li key={j.id} className="flex flex-wrap items-start gap-x-6 gap-y-3 px-6 py-4">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="flex flex-wrap items-baseline gap-x-3">
-                      <code className="text-sm">{j.name}</code>
-                      <span className="text-xs text-muted-foreground">
-                        {format.dateTime(j.updatedAt, { dateStyle: 'medium', timeStyle: 'short' })}
-                      </span>
-                    </p>
-                    <p className="text-xs break-words text-destructive">{j.error}</p>
-                  </div>
-                  <JobActions id={j.id} />
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
-      </section>
     </AdminPage>
   );
 }

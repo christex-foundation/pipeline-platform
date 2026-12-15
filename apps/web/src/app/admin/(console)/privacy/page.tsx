@@ -43,7 +43,7 @@ export default async function PrivacyQueuePage() {
                   </span>
                 }
               >
-                <div className="grid gap-8 border-t border-border p-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+                <div className="grid gap-8 border-t border-border p-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
                   <div className="space-y-2 text-sm">
                     <p className="text-muted-foreground">{t('user', { id: r.userId.slice(0, 8) })}</p>
                     {r.note && <p className="whitespace-pre-wrap">{r.note}</p>}

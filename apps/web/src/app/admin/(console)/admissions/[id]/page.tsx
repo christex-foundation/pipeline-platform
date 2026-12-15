@@ -52,13 +52,15 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         </span>
       }
     >
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
           {inReview && (
             <Panel id="glance-h" title={t('glance.title')}>
-              <div className="grid gap-6 border-t border-border p-6 md:grid-cols-2 md:gap-8">
+              <div className="grid gap-6 border-t border-border p-5 md:grid-cols-2 md:gap-8">
                 <div className="space-y-2">
-                  <h3 className="text-sm text-muted-foreground">{t('glance.readiness')}</h3>
+                  <h3 className="max-w-none font-sans text-sm text-muted-foreground">
+                    {t('glance.readiness')}
+                  </h3>
                   {review?.current?.readiness != null ? (
                     <>
                       <Readiness
@@ -74,7 +76,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                   )}
                 </div>
                 <div className="space-y-2 md:border-l md:border-border md:pl-8">
-                  <h3 className="text-sm text-muted-foreground">{t('glance.screening')}</h3>
+                  <h3 className="max-w-none font-sans text-sm text-muted-foreground">
+                    {t('glance.screening')}
+                  </h3>
                   {report ? (
                     <ul className="space-y-1.5 text-sm" data-num>
                       <li>{t('glance.confident', { n: confident, total: items.length })}</li>
@@ -91,14 +95,14 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                   )}
                 </div>
               </div>
-              <p className="border-t border-border px-6 py-3 text-xs text-muted-foreground">
+              <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
                 {t('glance.note')}
               </p>
             </Panel>
           )}
 
           <Panel id="form-h" title={t('submission')}>
-            <div className="border-t border-border p-6">
+            <div className="border-t border-border p-5">
               <Facts
                 items={[
                   [t('summary'), project.summary],
@@ -128,47 +132,49 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
             title={t('screeningTitle')}
             aside={<span className="text-sm text-muted-foreground">{t('screeningAdvisory')}</span>}
           >
-            <div className="border-t border-border p-6">
+            <div className="border-t border-border p-5">
               {!screening && <p className="text-sm text-muted-foreground">{t('screeningPending')}</p>}
               {screening?.status === 'UNAVAILABLE' && (
-                <p className="rounded-card border border-dashed border-line p-4 text-sm text-muted-foreground">
-                  {t('screeningUnavailable')}
-                </p>
+                <p className="text-sm text-muted-foreground">{t('screeningUnavailable')}</p>
               )}
               {report && (
-                <div className="grid gap-3 md:grid-cols-2">
+                <ul className="-mx-5 -my-5 divide-y divide-border">
                   {SECTIONS.map((k) => {
                     const item: EligibilityItem & { concern?: boolean } = report[k];
                     return (
-                      <article
+                      <li
                         key={k}
-                        className={`rounded-card border p-4 ${item.concern ? 'border-destructive/50 bg-destructive/[0.05]' : 'border-border bg-background/40'}`}
+                        className={`grid gap-x-6 gap-y-2 px-5 py-4 md:grid-cols-[12rem_minmax(0,1fr)] ${item.concern ? 'border-l-2 border-l-destructive bg-destructive/[0.05]' : ''}`}
                       >
-                        <h3 className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                          {t(`section.${k}`)}
-                          <Pill>{t(`confidence.${item.confidence}`)}</Pill>
-                          {item.concern && (
-                            <Pill tone="danger">
-                              <TriangleAlert aria-hidden className="size-3" />
-                              {t('harmFlag')}
-                            </Pill>
+                        <div className="space-y-1.5">
+                          <h3 className="max-w-none font-sans text-sm font-medium">{t(`section.${k}`)}</h3>
+                          <div className="flex flex-wrap gap-1.5">
+                            <Pill>{t(`confidence.${item.confidence}`)}</Pill>
+                            {item.concern && (
+                              <Pill tone="danger">
+                                <TriangleAlert aria-hidden className="size-3" />
+                                {t('harmFlag')}
+                              </Pill>
+                            )}
+                          </div>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm whitespace-pre-wrap">{item.finding}</p>
+                          {item.evidenceRefs.length > 0 && (
+                            <p className="mt-2 font-mono text-xs break-all text-muted-foreground">
+                              {item.evidenceRefs.join(', ')}
+                            </p>
                           )}
-                        </h3>
-                        <p className="mt-2 text-sm whitespace-pre-wrap">{item.finding}</p>
-                        {item.evidenceRefs.length > 0 && (
-                          <p className="mt-2 font-mono text-xs break-all text-muted-foreground">
-                            {item.evidenceRefs.join(', ')}
-                          </p>
-                        )}
-                        {item.missingEvidence.length > 0 && (
-                          <p className="mt-2 text-xs text-warn">
-                            {t('missing', { items: item.missingEvidence.join('; ') })}
-                          </p>
-                        )}
-                      </article>
+                          {item.missingEvidence.length > 0 && (
+                            <p className="mt-2 text-xs text-warn">
+                              {t('missing', { items: item.missingEvidence.join('; ') })}
+                            </p>
+                          )}
+                        </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               )}
             </div>
           </Panel>
@@ -189,7 +195,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
               }
             >
               {!review.current ? (
-                <p className="border-t border-border p-6 text-sm text-muted-foreground">
+                <p className="border-t border-border p-5 text-sm text-muted-foreground">
                   {t('noAssessment')}
                 </p>
               ) : (
@@ -197,7 +203,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                   {review.current.rules
                     .filter((r) => r.applicability === 'APPLICABLE')
                     .map((r) => (
-                      <li key={r.id} className="px-6 py-4 text-sm">
+                      <li key={r.id} className="px-5 py-3.5 text-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <code className="text-xs">{r.ruleId}</code>
                           <StatusBadge status={r.status} />
@@ -219,11 +225,11 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           {review && !inReview && (
             <Panel id="answers-h" title={t('answers')}>
               {review.answers.length === 0 ? (
-                <p className="border-t border-border p-6 text-sm text-muted-foreground">{t('noAnswers')}</p>
+                <p className="border-t border-border p-5 text-sm text-muted-foreground">{t('noAnswers')}</p>
               ) : (
                 <ul className="divide-y divide-border border-t border-border">
                   {review.answers.map((a) => (
-                    <li key={a.questionId} className="flex flex-wrap items-start gap-x-6 gap-y-2 px-6 py-4">
+                    <li key={a.questionId} className="flex flex-wrap items-start gap-x-6 gap-y-2 px-5 py-3.5">
                       <div className="min-w-0 flex-1 text-sm">
                         <p className="text-xs text-muted-foreground">
                           {review.questions.find((q) => q.id === a.questionId)?.text ?? a.questionId}
@@ -245,7 +251,10 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           )}
         </div>
 
-        <aside aria-label={tp('decisions')} className="space-y-6 xl:sticky xl:top-24">
+        <aside
+          aria-label={tp('decisions')}
+          className="space-y-4 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto"
+        >
           {project.state === 'UNDER_REVIEW' && <DecisionForm projectId={project.id} />}
           {(live || (project.state === 'ARCHIVED' && project.archivedByAdmin)) && (
             <ModerationForm
@@ -258,11 +267,13 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           )}
           <Panel id="hist-h" title={t('history')}>
             {reviews.length === 0 ? (
-              <p className="px-6 pb-6 text-sm text-muted-foreground">{t('historyEmpty')}</p>
+              <p className="border-t border-border px-5 py-4 text-sm text-muted-foreground">
+                {t('historyEmpty')}
+              </p>
             ) : (
-              <ol className="space-y-4 px-6 pb-6">
+              <ol className="divide-y divide-border border-t border-border">
                 {reviews.map((r) => (
-                  <li key={r.id} className="text-sm">
+                  <li key={r.id} className="px-5 py-3 text-sm">
                     <p className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="font-medium">{t(`decision.${r.decision}`)}</span>
                       <span className="text-xs text-muted-foreground">

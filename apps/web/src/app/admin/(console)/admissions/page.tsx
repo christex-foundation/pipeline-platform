@@ -2,6 +2,7 @@ import type { ProjectState } from '@pipeline/domain';
 import { TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { buttonVariants } from '@/components/ui/button';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { AdminPage, Empty, guarded, Panel, Pill, STEP_UP, StatePill, StepUpPage, tbl } from '../ui';
@@ -28,13 +29,13 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
   return (
     <AdminPage title={title} lede={tp('admissionsLede')}>
       <nav aria-label={t('filters')}>
-        <ul className="inline-flex flex-wrap gap-1 rounded-card border border-line bg-card p-1">
+        <ul className="-mt-2 flex flex-wrap gap-x-6 border-b border-border">
           {FILTERS.map((x) => (
             <li key={x.key}>
               <Link
                 href={`?f=${x.key}`}
                 aria-current={x.key === filter.key ? 'page' : undefined}
-                className="block rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"
+                className="-mb-px block border-b-2 border-transparent py-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:border-signal aria-[current=page]:font-medium aria-[current=page]:text-foreground"
               >
                 {t(`filter.${x.key}`)}
               </Link>
@@ -54,6 +55,9 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
                   <th className={`${tbl.th} pt-4`}>{t('colState')}</th>
                   <th className={`${tbl.th} pt-4`}>{t('colScreening')}</th>
                   <th className={`${tbl.th} pt-4`}>{t('colSubmitted')}</th>
+                  <th className={`${tbl.th} pt-4`}>
+                    <span className="sr-only">{tp('review')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className={tbl.body}>
@@ -62,7 +66,10 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
                   return (
                     <tr key={p.id} className={tbl.row}>
                       <td className={tbl.td}>
-                        <Link href={`/admin/admissions/${p.id}`} className="font-medium hover:text-signal-text">
+                        <Link
+                          href={`/admin/admissions/${p.id}`}
+                          className="font-medium hover:text-signal-text"
+                        >
                           {p.name}
                         </Link>
                       </td>
@@ -76,7 +83,7 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
                               {t(`screening.${s.status}`)}
                             </Pill>
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-muted-foreground">{t('screeningPending')}</span>
                           )}
                           {s?.harmConcern && (
                             <Pill tone="danger">
@@ -86,8 +93,18 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
                           )}
                         </span>
                       </td>
-                      <td className={`${tbl.td} text-muted-foreground`}>
-                        {p.submittedAt ? format.relativeTime(p.submittedAt) : '—'}
+                      <td className={`${tbl.td} whitespace-nowrap text-muted-foreground`}>
+                        {p.submittedAt ? format.relativeTime(p.submittedAt) : tp('none')}
+                      </td>
+                      <td className={`${tbl.td} text-right`}>
+                        <Link
+                          href={`/admin/admissions/${p.id}`}
+                          tabIndex={-1}
+                          aria-hidden
+                          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                        >
+                          {tp('review')}
+                        </Link>
                       </td>
                     </tr>
                   );

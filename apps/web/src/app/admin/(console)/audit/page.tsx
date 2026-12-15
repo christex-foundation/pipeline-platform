@@ -21,16 +21,14 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <AdminPage title={t('title')} lede={tp('auditLede')}>
-      <form className="grid gap-3 rounded-card border border-border bg-card p-5 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:items-end">
+      <form className="grid gap-3 rounded-card border border-border bg-card p-4 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:items-end">
         {(['action', 'targetType', 'targetId', 'actorUserId'] as const).map((k) => (
           <label key={k} className="flex flex-col gap-2 text-sm font-medium">
             {t(`filters.${k}`)}
             <input name={k} defaultValue={raw[k] ?? ''} className="field w-full font-normal" />
           </label>
         ))}
-        <Button type="submit" size="lg">
-          {t('apply')}
-        </Button>
+        <Button type="submit">{t('apply')}</Button>
       </form>
 
       {rows.length === 0 ? (
@@ -58,7 +56,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                       <span className="flex flex-col items-start gap-1">
                         <Pill tone={r.actorKind === 'USER' ? 'ink' : 'neutral'}>{r.actorKind}</Pill>
                         <code className="text-xs text-muted-foreground">
-                          {r.actorUserId ?? r.agentName ?? '—'}
+                          {r.actorUserId ?? r.agentName ?? tp('none')}
                         </code>
                       </span>
                     </td>
@@ -81,7 +79,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       )}
       {last && rows.length === 100 && (
         <Link
-          className="inline-flex text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          className="inline-flex text-sm underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
           href={`?${new URLSearchParams({ ...raw, before: last.createdAt.toISOString() })}`}
         >
           {t('older')}
