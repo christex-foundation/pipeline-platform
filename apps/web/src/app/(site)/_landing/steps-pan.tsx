@@ -5,17 +5,16 @@ import { PipelineStages } from './pipeline-stages';
 
 type Stage = { title: string; body: string };
 
-const MORSE: Record<string, string> = { R: '.-.', A: '.-', I: '..', S: '...', F: '..-.', E: '.', C: '-.-.' };
+const RHYTHM = ['dot', 'dash', 'dot', 'dash', 'dot'] as const;
 
-/** The step's first letter in Morse, set big: the brand's alphabet, read from the step's own name. */
-function Letter({ word }: { word: string }) {
-  const code = MORSE[word[0]?.toUpperCase() ?? ''] ?? '.';
+/** The Raydr mark's dot-dash rhythm, one mark per step, lit up to this step: how far along the project is. */
+function Progress({ step }: { step: number }) {
   return (
-    <span aria-hidden className="flex h-12 items-center gap-5">
-      {[...code].map((c, i) => (
+    <span aria-hidden className="mt-10 flex h-7 items-center gap-3">
+      {RHYTHM.map((m, i) => (
         <span
           key={i}
-          className={`h-full rounded-full bg-signal ${c === '.' ? 'aspect-square' : 'aspect-[2.8]'}`}
+          className={`h-full rounded-full ${m === 'dot' ? 'aspect-square' : 'aspect-[2.8]'} ${i <= step ? 'bg-signal' : 'bg-field'}`}
         />
       ))}
     </span>
@@ -81,7 +80,7 @@ function Pan({ stages, head }: { stages: Stage[]; head: ReactNode }) {
             {stages.map((s, i) => (
               <li
                 key={s.title}
-                className="flex h-[min(26rem,58dvh)] w-[min(30rem,38vw)] shrink-0 flex-col justify-between rounded-card border border-border bg-card p-8 xl:p-10"
+                className="flex h-[min(26rem,58dvh)] w-[min(30rem,38vw)] shrink-0 flex-col rounded-card border border-border bg-card p-8 xl:p-10"
               >
                 <h3 className="text-[length:var(--text-title)]">
                   <span className="mr-3 text-base text-muted-foreground" data-num>
@@ -89,8 +88,8 @@ function Pan({ stages, head }: { stages: Stage[]; head: ReactNode }) {
                   </span>
                   {s.title}
                 </h3>
-                <Letter word={s.title} />
-                <p className="max-w-[34ch] text-lg text-muted-foreground">{s.body}</p>
+                <Progress step={i} />
+                <p className="mt-auto max-w-[34ch] text-lg text-muted-foreground">{s.body}</p>
               </li>
             ))}
             {/* Room at the end, so the last step can come to rest at the left edge of the frame. */}
