@@ -71,7 +71,7 @@ export function Reassess({
           }
         }}
       >
-        {t('reassess')}
+        {primary ? t('runFirst') : t('reassess')}
       </Button>
       <p aria-live="polite" className="text-xs text-muted-foreground">
         {pending

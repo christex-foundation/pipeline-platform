@@ -1015,7 +1015,8 @@
     "savedAll": "Saved",
     "choose": "Choose…",
     "required": "required",
-    "reassessHelp": "Check again after you push changes or update your answers."
+    "reassessHelp": "Check again after you push changes or update your answers.",
+    "runFirst": "Run assessment"
   },
   "GitHubSetup": {
     "title": "Connect GitHub",

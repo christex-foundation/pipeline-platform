@@ -1,5 +1,6 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -24,7 +25,7 @@ type Profile = {
 const PUBLIC = ['headline', 'skills', 'interests', 'sdgInterests', 'portfolioLinks', 'projects'] as const;
 
 const chip = (on: boolean) =>
-  `flex cursor-pointer items-center gap-2 rounded-control border px-2.5 py-1.5 transition-colors duration-(--dur-micro) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${on ? 'border-field bg-paper-3 text-foreground' : 'border-border text-muted-foreground hover:border-ink-3 hover:text-foreground'}`;
+  `flex cursor-pointer items-center gap-2 rounded-control border px-2.5 py-1.5 pointer-coarse:min-h-11 transition-colors duration-(--dur-micro) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${on ? 'border-signal bg-paper-3 text-foreground' : 'border-border text-muted-foreground hover:border-ink-3 hover:text-foreground'}`;
 const label = 'block text-sm font-medium';
 const help = 'text-sm text-muted-foreground';
 
@@ -198,6 +199,7 @@ export function ProfileForm({
                     checked={p.skills.includes(k.slug)}
                     onChange={() => toggle('skills', k.slug)}
                   />
+                  {p.skills.includes(k.slug) && <Check aria-hidden className="size-3.5 text-signal-text" />}
                   {k.name}
                 </label>
               ))}
@@ -246,6 +248,7 @@ export function ProfileForm({
                         })
                       }
                     />
+                    {on && <Check aria-hidden className="size-3.5 text-signal-text" />}
                     <span
                       data-num
                       className={`font-display text-xs tabular-nums ${on ? 'text-signal-text' : ''}`}
@@ -446,7 +449,8 @@ export function ProfileForm({
         </div>
       </aside>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-6 lg:col-start-1">
+      {/* Below lg the form is one long column: Save stays on screen at the bottom while you edit. */}
+      <div className="sticky bottom-0 z-20 -mx-5 flex flex-wrap items-center gap-3 border-t border-border bg-background/95 px-5 py-3 backdrop-blur-md sm:-mx-8 sm:px-8 lg:static lg:col-start-1 lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-6 lg:pb-0 lg:backdrop-blur-none">
         <FormError code={error} />
         <Button type="submit" size="lg" disabled={busy}>
           {t('save')}

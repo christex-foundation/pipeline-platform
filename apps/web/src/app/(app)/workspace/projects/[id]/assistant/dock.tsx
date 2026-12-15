@@ -133,7 +133,7 @@ export function AssistantDock({ projectId }: { projectId: string }) {
         // Matches the visible text, so voice control ("click Ask the assistant") finds it.
         aria-label={open ? t('close') : t('fab')}
         whileTap={reduce ? undefined : { scale: 0.96 }}
-        className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 size-14 items-center justify-center rounded-full bg-primary font-medium sm:w-auto sm:justify-start sm:gap-2 sm:pr-5 sm:pl-2 text-primary-foreground shadow-[0_12px_32px_-8px_rgb(189_226_91/0.45)] transition-colors outline-none hover:bg-[color-mix(in_oklch,var(--color-signal),var(--color-ink)_12%)] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6 sm:bottom-6 ${open ? 'hidden sm:flex' : 'flex'}`}
+        className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 size-14 items-center justify-center rounded-full bg-primary font-medium sm:w-auto sm:justify-start sm:gap-2 sm:pr-5 sm:pl-2 text-primary-foreground ring-4 ring-background transition-colors outline-none hover:bg-[color-mix(in_oklch,var(--color-signal),var(--color-ink)_12%)] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6 sm:bottom-6 ${open ? 'hidden sm:flex' : 'flex'}`}
       >
         {open ? (
           <span className="flex size-10 items-center justify-center">
