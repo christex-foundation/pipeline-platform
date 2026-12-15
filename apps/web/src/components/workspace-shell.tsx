@@ -86,7 +86,7 @@ export async function WorkspaceShell({
   const register = (
     <Link
       href="/workspace/projects/new"
-      className="mt-6 flex items-center gap-2 rounded-lg border border-dashed border-[#3a3a3a] px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+      className="mt-6 flex items-center gap-2 rounded-lg border border-dashed border-field px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-signal-text"
     >
       <Plus aria-hidden className="size-4" />
       {t('newProject')}
@@ -98,7 +98,7 @@ export async function WorkspaceShell({
       <nav aria-label={t('nav')} className="lg:hidden">
         <MenuDisclosure
           className="group relative"
-          summaryClassName="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 text-sm group-open:border-[#4a4a4a]"
+          summaryClassName="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 text-sm group-open:border-ink-3"
           summary={
             <>
               <SideNavCurrent groups={[...groups, ...account]} fallback={t('nav')} />

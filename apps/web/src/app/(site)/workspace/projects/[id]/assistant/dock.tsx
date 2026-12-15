@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { Pip, type PipMood } from '@/components/brand/pip';
+import { Dit, type DitMood } from '@/components/brand/dit';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { EASE } from '@/components/motion';
@@ -133,7 +133,7 @@ export function AssistantDock({ projectId }: { projectId: string }) {
         // Matches the visible text, so voice control ("click Ask the assistant") finds it.
         aria-label={open ? t('close') : t('fab')}
         whileTap={reduce ? undefined : { scale: 0.96 }}
-        className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 size-14 items-center justify-center rounded-full bg-primary font-medium sm:w-auto sm:justify-start sm:gap-2 sm:pr-5 sm:pl-2 text-primary-foreground shadow-[0_12px_32px_-8px_rgb(189_226_91/0.45)] transition-colors outline-none hover:bg-[#cdeb7a] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6 sm:bottom-6 ${open ? 'hidden sm:flex' : 'flex'}`}
+        className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 size-14 items-center justify-center rounded-full bg-primary font-medium sm:w-auto sm:justify-start sm:gap-2 sm:pr-5 sm:pl-2 text-primary-foreground shadow-[0_12px_32px_-8px_rgb(189_226_91/0.45)] transition-colors outline-none hover:bg-[color-mix(in_oklch,var(--color-signal),var(--color-ink)_12%)] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6 sm:bottom-6 ${open ? 'hidden sm:flex' : 'flex'}`}
       >
         {open ? (
           <span className="flex size-10 items-center justify-center">
@@ -141,14 +141,14 @@ export function AssistantDock({ projectId }: { projectId: string }) {
           </span>
         ) : (
           <span className="flex size-12 items-center justify-center rounded-full bg-primary-foreground sm:size-10">
-            <Pip mood={pending ? 'thinking' : 'idle'} crop="face" className="size-9 sm:size-7" />
+            <Dit mood={pending ? 'thinking' : 'idle'} crop="face" className="size-9 sm:size-7" />
           </span>
         )}
         <span className="hidden text-sm sm:inline">{open ? t('close') : t('fab')}</span>
         {!open && (pending || unread) && (
           <span className="absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-background">
             <span
-              className={`size-2.5 rounded-full bg-violet ${pending ? 'motion-safe:animate-pulse' : ''}`}
+              className={`size-2.5 rounded-full bg-ink-2 ${pending ? 'motion-safe:animate-pulse' : ''}`}
             />
             <span className="sr-only">{t(pending ? 'badgePending' : 'badgeNew')}</span>
           </span>
@@ -158,10 +158,10 @@ export function AssistantDock({ projectId }: { projectId: string }) {
   );
 }
 
-function Avatar({ mood = 'idle' }: { mood?: PipMood }) {
+function Avatar({ mood = 'idle' }: { mood?: DitMood }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center overflow-visible rounded-full bg-violet/12 ring-1 ring-violet/30">
-      <Pip mood={mood} crop="face" className="size-6" />
+    <span className="flex size-8 shrink-0 items-center justify-center overflow-visible rounded-full bg-paper-3 ring-1 ring-field">
+      <Dit mood={mood} crop="face" className="size-6" />
     </span>
   );
 }
@@ -243,7 +243,7 @@ function Thread({
             </li>
           ) : messages.length === 0 ? (
             <li className="flex h-full flex-col justify-end gap-4 pb-1">
-              <Pip mood="happy" className="size-20 -ml-2" />
+              <Dit mood="happy" className="size-20 -ml-2" />
               <div className="space-y-1.5">
                 <p className="text-lg font-medium text-balance">{t('emptyTitle')}</p>
                 <p className="max-w-[40ch] text-sm text-muted-foreground">{t('emptyBody')}</p>
@@ -375,7 +375,7 @@ function Typing() {
             key={d}
             aria-hidden
             style={{ animationDelay: `${d * 160}ms` }}
-            className="size-1.5 rounded-full bg-violet motion-safe:animate-typing"
+            className="size-1.5 rounded-full bg-ink-2 motion-safe:animate-typing"
           />
         ))}
         <span className="sr-only">{t('thinking')}</span>
@@ -417,7 +417,7 @@ function AnswerView({ projectId, messageId, a }: { projectId: string; messageId:
       {!!a.recommendations?.length && (
         <div className="space-y-1.5">
           <h3 className="text-xs font-medium text-muted-foreground">{t('recommendations')}</h3>
-          <ul className="list-disc space-y-1 pl-5 marker:text-violet">
+          <ul className="list-disc space-y-1 pl-5 marker:text-ink-3">
             {a.recommendations.map((r, i) => (
               <li key={i}>{r}</li>
             ))}
@@ -437,7 +437,7 @@ function AnswerView({ projectId, messageId, a }: { projectId: string; messageId:
                 {added.includes(i) ? (
                   <Link
                     href={`/workspace/projects/${projectId}/roadmap`}
-                    className="inline-block text-xs text-primary underline underline-offset-2"
+                    className="inline-block text-xs text-signal-text underline underline-offset-2"
                   >
                     {t('added')}
                   </Link>

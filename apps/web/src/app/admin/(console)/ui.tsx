@@ -114,8 +114,8 @@ export const Empty = ({ children }: { children: ReactNode }) => (
 
 const TONES = {
   neutral: 'border-line text-muted-foreground',
-  violet: 'border-violet/40 bg-violet/10 text-violet',
-  lime: 'border-primary/40 bg-primary/10 text-primary',
+  ink: 'border-field bg-paper-3 text-ink-2',
+  signal: 'border-primary/40 bg-primary/10 text-signal-text',
   danger: 'border-destructive/40 bg-destructive/10 text-destructive',
   amber: 'border-amber-300/40 bg-amber-300/10 text-amber-300',
 } as const;
@@ -149,13 +149,13 @@ export const tbl = {
   headRow: 'border-b border-border',
   th: 'py-2.5 font-normal first:pl-6 last:pr-6',
   body: 'divide-y divide-border',
-  row: 'transition-colors hover:bg-white/[0.02]',
+  row: 'transition-colors hover:bg-paper-2',
   td: 'py-3.5 align-top first:pl-6 last:pr-6',
 };
 
 const STATE_TONE: Record<string, keyof typeof TONES> = {
-  UNDER_REVIEW: 'violet',
-  APPROVED: 'lime',
+  UNDER_REVIEW: 'ink',
+  APPROVED: 'signal',
   CHANGES_REQUESTED: 'amber',
   SUSPENDED: 'danger',
   REJECTED: 'danger',

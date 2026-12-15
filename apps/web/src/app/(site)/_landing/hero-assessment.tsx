@@ -9,7 +9,7 @@ export type HeroRow = { id: string; name: string; status: Status };
 
 const STEP_MS = 340;
 const ICON = { MET: Check, PARTIAL: Minus, HUMAN: UserCheck } as const;
-const TONE = { MET: 'text-primary', PARTIAL: 'text-amber-300', HUMAN: 'text-violet' } as const;
+const TONE = { MET: 'text-signal-text', PARTIAL: 'text-amber-300', HUMAN: 'text-ink-2' } as const;
 
 /**
  * The landing page's focal moment: an example assessment checking the nine DPG indicators one by one.
@@ -72,7 +72,7 @@ export function HeroAssessment({
             {running ? labels.checking : labels.done}
           </p>
         </div>
-        <span className="shrink-0 rounded-full border border-violet/40 px-2.5 py-0.5 text-[11px] font-medium text-violet">
+        <span className="shrink-0 rounded-full border border-field px-2.5 py-0.5 text-[11px] font-medium text-ink-2">
           {labels.example}
         </span>
       </div>
@@ -120,7 +120,7 @@ export function HeroAssessment({
               / {rows.length} {labels.met}
             </span>
           </p>
-          <p className="text-2xl font-medium tracking-tight text-primary" data-num>
+          <p className="text-2xl font-medium tracking-tight text-signal-text" data-num>
             {pct}%
           </p>
         </div>

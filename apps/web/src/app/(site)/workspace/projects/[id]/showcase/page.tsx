@@ -35,7 +35,7 @@ export default async function ShowcasePage({ params }: { params: Promise<{ id: s
           limit={data.limit}
         />
       ) : (
-        <p className="rounded-2xl border border-dashed border-[#3a3a3a] p-6 text-muted-foreground">
+        <p className="rounded-2xl border border-dashed border-field p-6 text-muted-foreground">
           {t('notLive')}
         </p>
       )}

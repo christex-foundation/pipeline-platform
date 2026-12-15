@@ -73,7 +73,7 @@ export function ShowcaseEditor({
             {KINDS.map((k) => (
               <label
                 key={k}
-                className="cursor-pointer rounded-full border border-[#3a3a3a] px-3.5 py-1.5 text-sm text-muted-foreground transition-colors has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-primary"
+                className="cursor-pointer rounded-full border border-field px-3.5 py-1.5 text-sm text-muted-foreground transition-colors has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-2 has-focus-visible:outline-primary"
               >
                 <input
                   type="radio"
@@ -100,11 +100,11 @@ export function ShowcaseEditor({
                 void upload([...e.dataTransfer.files]);
               }}
               className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors has-focus-visible:border-primary ${
-                dragging ? 'border-primary bg-primary/5' : 'border-[#3a3a3a] hover:border-[#555]'
+                dragging ? 'border-primary bg-primary/5' : 'border-field hover:border-ink-3'
               }`}
             >
               {progress ? (
-                <Loader2 aria-hidden className="size-6 animate-spin text-primary" />
+                <Loader2 aria-hidden className="size-6 animate-spin text-signal-text" />
               ) : (
                 <ImagePlus aria-hidden className="size-6 text-muted-foreground" />
               )}
@@ -125,7 +125,7 @@ export function ShowcaseEditor({
               />
             </label>
           ) : (
-            <p className="rounded-2xl border border-dashed border-[#3a3a3a] p-6 text-muted-foreground">
+            <p className="rounded-2xl border border-dashed border-field p-6 text-muted-foreground">
               {t('full', { max: limit })}
             </p>
           )}
@@ -179,7 +179,7 @@ function Item({
   const phone = m.kind === 'MOBILE';
   return (
     <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex h-56 items-center justify-center bg-[#0b0b0b] p-3">
+      <div className="flex h-56 items-center justify-center bg-paper p-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route, already sized */}
         <img
           src={`${base}/${m.id}`}
@@ -323,7 +323,7 @@ function DemoVideo({
         )}
       </div>
       {saved && !error && (
-        <p role="status" className="text-sm text-primary">
+        <p role="status" className="text-sm text-signal-text">
           {t('videoSaved')}
         </p>
       )}

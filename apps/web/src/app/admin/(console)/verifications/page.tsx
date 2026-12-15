@@ -17,7 +17,7 @@ export default async function VerificationsPage() {
     <AdminPage
       title={title}
       lede={tp('verificationsLede')}
-      meta={<Pill tone={rows.length ? 'lime' : 'neutral'}>{tp('waiting', { n: rows.length })}</Pill>}
+      meta={<Pill tone={rows.length ? 'signal' : 'neutral'}>{tp('waiting', { n: rows.length })}</Pill>}
     >
       {rows.length === 0 ? (
         <Empty>{tp('verificationsEmpty')}</Empty>
@@ -49,7 +49,7 @@ export default async function VerificationsPage() {
                         <span key="e" className="flex flex-wrap items-center gap-2">
                           {v.officialEmail}
                           {v.emailVerifiedAt ? (
-                            <Pill tone="lime">
+                            <Pill tone="signal">
                               <CircleCheck aria-hidden className="size-3" />
                               {t('emailConfirmed')}
                             </Pill>
@@ -72,7 +72,7 @@ export default async function VerificationsPage() {
                                 href={d}
                                 rel="noopener noreferrer nofollow"
                                 target="_blank"
-                                className="inline-flex items-center gap-1 break-all text-primary hover:underline"
+                                className="inline-flex items-center gap-1 break-all text-signal-text hover:underline"
                               >
                                 {d}
                                 <ExternalLink aria-hidden className="size-3 shrink-0" />

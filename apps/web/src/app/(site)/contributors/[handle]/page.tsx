@@ -105,7 +105,7 @@ export default async function ContributorPage({ params }: { params: Promise<{ ha
               {p.sdgInterests.map((n) => (
                 <li
                   key={`sdg-${n}`}
-                  className="rounded-full border border-violet/40 px-3 py-1 text-sm text-violet"
+                  className="rounded-full border border-field px-3 py-1 text-sm text-ink-2"
                 >
                   <span className="tabular-nums">{n}</span> {goal.get(n) ?? t('sdg', { n })}
                 </li>
@@ -147,7 +147,7 @@ export default async function ContributorPage({ params }: { params: Promise<{ ha
                   <span>
                     <span className="font-medium">{c.title}</span>
                     <span className="text-muted-foreground"> · </span>
-                    <Link href={`/projects/${c.project.slug}`} className="text-primary hover:underline">
+                    <Link href={`/projects/${c.project.slug}`} className="text-signal-text hover:underline">
                       {c.project.name}
                     </Link>
                   </span>

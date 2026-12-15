@@ -70,9 +70,9 @@ export async function ProjectUpdates({
         <ol className="mt-6">
           {updates.map((u, i) => (
             <li key={u.id} className="flex gap-4 pb-8 last:pb-0">
-              {/* The rail: a dot per update (the newest in lime) and a line down to the next one. */}
+              {/* The rail: a dot per update (the newest in marigold) and a line down to the next one. */}
               <span aria-hidden className="flex shrink-0 flex-col items-center">
-                <span className={`mt-1.5 size-2.5 rounded-full ${i === 0 ? 'bg-primary' : 'bg-[#3a3a3a]'}`} />
+                <span className={`mt-1.5 size-2.5 rounded-full ${i === 0 ? 'bg-primary' : 'bg-field'}`} />
                 <span className="mt-2 w-px flex-1 bg-border" />
               </span>
               <article aria-labelledby={`update-${u.id}`} className="min-w-0 flex-1">

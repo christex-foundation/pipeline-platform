@@ -25,7 +25,7 @@ export function Backdrop({
   tone?: 'light' | 'dark';
   glow?: boolean;
 }) {
-  const pulse = tone === 'light' ? 'via-primary' : 'via-black/35';
+  const pulse = tone === 'light' ? 'via-primary' : 'via-ink/20';
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       {glow && (

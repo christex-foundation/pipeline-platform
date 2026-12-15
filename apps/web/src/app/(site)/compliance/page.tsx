@@ -37,7 +37,7 @@ export default async function CompliancePage() {
                 <div>
                   <h2 className="text-xl font-medium">{name(id)}</h2>
                   <p className="mt-3 flex gap-2 text-sm">
-                    <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-signal-text" />
                     <span>
                       <span className="sr-only">{t('done')}: </span>
                       {t(`items.${id}.done`)}

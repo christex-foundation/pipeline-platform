@@ -8,7 +8,7 @@ import { StatusBadge } from '@/components/status';
 import { buttonVariants } from '@/components/ui/button';
 import { IndicatorAnswers } from './answers';
 import { Reassess } from './reassess';
-import { PipeMosaic } from '@/components/brand/pipe-mosaic';
+import { MorsePattern } from '@/components/brand/morse-pattern';
 
 type Data = Awaited<ReturnType<AssessmentService['dashboard']>>;
 const TOP = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -99,7 +99,7 @@ export async function Dashboard({
           ) : (
             <div className="space-y-3">
               <p className="text-sm">{pending ? t('firstRunning') : t('notAssessed')}</p>
-              <PipeMosaic
+              <MorsePattern
                 seed={9}
                 mood={pending ? 'thinking' : 'idle'}
                 cols={9}
@@ -179,7 +179,7 @@ export async function Dashboard({
                   key={id}
                   id={`indicator-${id}`}
                   open={openIndicator === id}
-                  className="faq group scroll-mt-28 rounded-xl border border-border bg-card transition-colors open:border-[#3a3a3a]"
+                  className="faq group scroll-mt-28 rounded-xl border border-border bg-card transition-colors open:border-field"
                 >
                   <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
                     <span className="flex min-w-0 items-center gap-3 font-medium">

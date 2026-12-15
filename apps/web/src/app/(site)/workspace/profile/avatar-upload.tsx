@@ -10,7 +10,7 @@ import { api } from '@/lib/api';
 import { prepareImage } from '@/lib/prepare-image';
 import { useAction } from '@/lib/use-action';
 
-/** Profile photo: upload or remove. Without one, Pip stands in everywhere your face would be. */
+/** Profile photo: upload or remove. Without one, Dit stands in everywhere your face would be. */
 export function AvatarUpload({ src, uploaded }: { src: string | null; uploaded: boolean }) {
   const t = useTranslations('Profile');
   const { run, busy, error } = useAction();

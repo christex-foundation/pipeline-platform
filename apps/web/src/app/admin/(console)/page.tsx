@@ -95,9 +95,9 @@ export default async function AdminHome() {
                 </thead>
                 <tbody className="divide-y divide-border">
                   {o.queue.map((p) => (
-                    <tr key={p.id} className="transition-colors hover:bg-white/[0.02]">
+                    <tr key={p.id} className="transition-colors hover:bg-paper-2">
                       <td className="py-3.5 pl-6">
-                        <Link href={`/admin/admissions/${p.id}`} className="font-medium hover:text-primary">
+                        <Link href={`/admin/admissions/${p.id}`} className="font-medium hover:text-signal-text">
                           {p.name}
                         </Link>
                         {p.harm && (
@@ -140,7 +140,7 @@ export default async function AdminHome() {
                   )}
                   <span
                     aria-hidden
-                    className={`relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 border-card ${r.actorKind === 'USER' ? 'bg-violet' : 'bg-[#525252]'}`}
+                    className={`relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 border-card ${r.actorKind === 'USER' ? 'bg-ink-2' : 'bg-ink-3'}`}
                   />
                   <div className="min-w-0 flex-1 text-sm">
                     <p>
@@ -153,7 +153,7 @@ export default async function AdminHome() {
                         <code className="text-xs text-muted-foreground">{r.action}</code>
                       )}{' '}
                       {r.target && (
-                        <Link href={`/admin/admissions/${r.targetId}`} className="hover:text-primary">
+                        <Link href={`/admin/admissions/${r.targetId}`} className="hover:text-signal-text">
                           {r.target}
                         </Link>
                       )}
@@ -174,12 +174,12 @@ export default async function AdminHome() {
                 <li key={key}>
                   <Link
                     href={href}
-                    className="group flex items-center gap-3 px-6 py-3.5 text-sm transition-colors hover:bg-white/[0.02]"
+                    className="group flex items-center gap-3 px-6 py-3.5 text-sm transition-colors hover:bg-paper-2"
                   >
                     <span className={n ? '' : 'text-muted-foreground'}>{t(`att.${key}`)}</span>
                     <span className="ml-auto" data-num>
                       {n ? (
-                        <span className="rounded-md bg-primary/12 px-2 py-0.5 font-medium text-primary">
+                        <span className="rounded-md bg-primary/12 px-2 py-0.5 font-medium text-signal-text">
                           {n}
                         </span>
                       ) : (
@@ -221,7 +221,7 @@ function Stat({
       <p className="text-sm text-muted-foreground" title={title}>
         {label}
       </p>
-      <p className={`mt-3 text-4xl font-medium tracking-[-0.02em] ${lead ? 'text-primary' : ''}`}>{value}</p>
+      <p className={`mt-3 text-4xl font-medium tracking-[-0.02em] ${lead ? 'text-signal-text' : ''}`}>{value}</p>
       <p className="mt-2 text-sm text-muted-foreground">{note}</p>
     </>
   );
@@ -240,14 +240,14 @@ async function StagePill({ state }: { state: string }) {
   const ready = state === 'UNDER_REVIEW';
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap ${ready ? 'border-violet/40 bg-violet/10 text-violet' : 'border-line text-muted-foreground'}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap ${ready ? 'border-field bg-paper-3 text-ink-2' : 'border-line text-muted-foreground'}`}
     >
       {t(state)}
     </span>
   );
 }
 
-/** Live projects by how many of the nine DPG indicators they meet. 9 of 9 is the one bar in lime. */
+/** Live projects by how many of the nine DPG indicators they meet. 9 of 9 is the one bar in marigold. */
 async function ReadinessChart({ r }: { r: Overview['readiness'] }) {
   const t = await getTranslations('AdminHome');
   if (r.scored === 0) return <p className="px-6 pb-6 text-sm text-muted-foreground">{t('readinessNone')}</p>;
@@ -271,7 +271,7 @@ async function ReadinessChart({ r }: { r: Overview['readiness'] }) {
             </span>
             <span
               aria-hidden
-              className={`animate-bar block origin-bottom rounded-t-[4px] ${met === 9 ? 'bg-primary' : count ? 'bg-[#3a3a3a]' : 'bg-[#1f1f1f]'}`}
+              className={`animate-bar block origin-bottom rounded-t-[4px] ${met === 9 ? 'bg-primary' : count ? 'bg-field' : 'bg-paper-3'}`}
               style={{
                 height: `${count ? Math.max((count / max) * 86, 6) : 2}%`,
                 animationDelay: `${met * 40}ms`,
@@ -285,7 +285,7 @@ async function ReadinessChart({ r }: { r: Overview['readiness'] }) {
         className="mt-2 grid grid-cols-10 gap-1.5 text-center text-[11px] text-muted-foreground"
       >
         {r.byMet.map((_, met) => (
-          <span key={met} data-num className={met === 9 ? 'text-primary' : ''}>
+          <span key={met} data-num className={met === 9 ? 'text-signal-text' : ''}>
             {met}
           </span>
         ))}

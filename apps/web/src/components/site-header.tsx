@@ -39,7 +39,7 @@ export async function SiteHeader() {
         {unread > 0 && (
           <span
             aria-hidden
-            className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] leading-5 font-semibold text-primary-foreground ring-2 ring-black"
+            className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] leading-5 font-semibold text-primary-foreground ring-2 ring-background"
             data-num
           >
             {count}
@@ -64,9 +64,9 @@ export async function SiteHeader() {
     </>
   );
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-black/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-scrim/85 backdrop-blur-md">
       <nav aria-label={t('main')} className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
-        <Link href="/" className="shrink-0 text-primary transition-opacity hover:opacity-80">
+        <Link href="/" className="shrink-0 text-signal-text transition-opacity hover:opacity-80">
           <Wordmark className="h-[15px] w-auto" />
         </Link>
         <div className="hidden md:block">
@@ -76,7 +76,7 @@ export async function SiteHeader() {
         {/* Small screens: a disclosure that still opens without JavaScript. */}
         <MenuDisclosure
           className="group relative ml-auto md:hidden"
-          summaryClassName="relative flex size-11 items-center justify-center rounded-md border border-border group-open:border-[#4a4a4a]"
+          summaryClassName="relative flex size-11 items-center justify-center rounded-md border border-border group-open:border-ink-3"
           summary={
             <>
               <Menu aria-hidden className="size-5 group-open:hidden" />

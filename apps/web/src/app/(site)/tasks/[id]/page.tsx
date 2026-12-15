@@ -71,7 +71,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           {task.indicators.map((i) => (
             <li
               key={i.ruleId}
-              className="rounded-md border border-primary/30 px-2 py-0.5 text-xs text-primary"
+              className="rounded-md border border-primary/30 px-2 py-0.5 text-xs text-signal-text"
             >
               {t('indicator', { n: i.indicator })} · {name(i.indicator)}
             </li>
@@ -92,7 +92,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{task.description}</p>
               {g.aiWritten && (
                 <p className="mt-4 flex items-start gap-1.5 text-xs text-muted-foreground">
-                  <Sparkles aria-hidden className="mt-px size-3.5 shrink-0 text-violet" />
+                  <Sparkles aria-hidden className="mt-px size-3.5 shrink-0 text-ink-2" />
                   {td('aiNote')}
                 </p>
               )}
@@ -169,7 +169,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               ) : (
                 <Link
                   href={`/signin?callbackUrl=/tasks/${task.id}`}
-                  className="text-sm font-medium text-primary hover:underline"
+                  className="text-sm font-medium text-signal-text hover:underline"
                 >
                   {t('signInToHelp')}
                 </Link>
@@ -198,7 +198,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                       href={task.github.issue.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+                      className="group inline-flex items-center gap-1.5 font-medium text-signal-text hover:underline"
                     >
                       {td('issue', { repo: task.github.repo, n: task.github.issue.number })}
                       <ArrowUpRight aria-hidden className="size-4" />

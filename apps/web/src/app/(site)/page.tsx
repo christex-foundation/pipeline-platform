@@ -12,8 +12,8 @@ import { Backdrop } from './_landing/backdrop';
 import { HeroAssessment, type HeroRow } from './_landing/hero-assessment';
 import { SmoothScroll } from './_landing/smooth-scroll';
 import { PipelineStages } from './_landing/pipeline-stages';
-import { PipeMosaic } from '@/components/brand/pipe-mosaic';
-import { Pip } from '@/components/brand/pip';
+import { MorsePattern } from '@/components/brand/morse-pattern';
+import { Dit } from '@/components/brand/dit';
 import { JsonLd } from '@/components/json-ld';
 import { siteUrl, staticMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -84,7 +84,7 @@ export default async function Home() {
         >
           <div className="animate-rise min-w-0">
             <h1 className="text-[2.75rem] leading-[1.02] font-medium tracking-[-0.035em] sm:text-6xl lg:text-[4rem]">
-              {t.rich('headline', { em: (c) => <span className="text-primary">{c}</span> })}
+              {t.rich('headline', { em: (c) => <span className="text-signal-text">{c}</span> })}
             </h1>
             <p className="mt-6 max-w-[52ch] text-lg text-muted-foreground sm:text-xl">{t('lede')}</p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -132,7 +132,7 @@ export default async function Home() {
             </h2>
             <p className="mt-4 text-lg text-muted-foreground">{t('howLede')}</p>
           </div>
-          <PipeMosaic seed={11} mood="happy" cols={10} rows={5} className="hidden w-full lg:block" />
+          <MorsePattern seed={11} mood="happy" cols={10} rows={5} className="hidden w-full lg:block" />
         </div>
         <div className="mt-16">
           <PipelineStages
@@ -164,7 +164,7 @@ export default async function Home() {
               href={STANDARD_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-signal-text hover:underline"
             >
               {t('standardLink')}
               <ArrowUpRight aria-hidden className="size-4" />
@@ -201,22 +201,22 @@ export default async function Home() {
         <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2">
           {(
             [
-              ['contributors', '/tasks', 'violet'],
-              ['funders', '/explore?ready=50', 'lime'],
+              ['contributors', '/tasks', 'ink'],
+              ['funders', '/explore?ready=50', 'signal'],
             ] as const
           ).map(([k, href, tone]) => (
             <div key={k} className="flex flex-col bg-background p-8 sm:p-10">
               <h3 className="flex items-center gap-3 text-2xl font-medium tracking-tight sm:text-3xl">
                 <span
                   aria-hidden
-                  className={`size-2.5 rounded-full ${tone === 'violet' ? 'bg-violet' : 'bg-primary'}`}
+                  className={`size-2.5 rounded-full ${tone === 'ink' ? 'bg-ink-2' : 'bg-primary'}`}
                 />
                 {t(`${k}.title`)}
               </h3>
               <p className="mt-4 max-w-[48ch] text-muted-foreground">{t(`${k}.body`)}</p>
               <Link
                 href={href}
-                className="group mt-8 inline-flex items-center gap-1.5 self-start text-sm font-medium hover:text-primary"
+                className="group mt-8 inline-flex items-center gap-1.5 self-start text-sm font-medium hover:text-signal-text"
               >
                 {t(`${k}.cta`)}
                 <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
@@ -244,7 +244,7 @@ export default async function Home() {
           <Link
             href="/tour"
             aria-label={t('tourCta')}
-            className="group block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-[#3a3a3a]"
+            className="group block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-field"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot below the fold */}
             <img
@@ -299,7 +299,7 @@ export default async function Home() {
               <p className="text-sm text-muted-foreground">
                 {t.rich('openSource', {
                   link: (c) => (
-                    <Link href="/compliance" className="text-foreground underline hover:text-primary">
+                    <Link href="/compliance" className="text-foreground underline hover:text-signal-text">
                       {c}
                     </Link>
                   ),
@@ -318,7 +318,7 @@ export default async function Home() {
           <h2 id="faq-h" className="text-3xl font-medium sm:text-5xl">
             {t('faqTitle')}
           </h2>
-          <PipeMosaic
+          <MorsePattern
             seed={21}
             mood="thinking"
             cols={7}
@@ -357,8 +357,8 @@ export default async function Home() {
               { at: 16, dur: 14, delay: 9, axis: 'y' },
             ]}
           />
-          {/* Pip signs off, aligned to the content edges; its eyes follow the pointer. */}
-          <Pip
+          {/* Dit signs off, aligned to the content edges; its eyes follow the pointer. */}
+          <Dit
             mood="idle"
             className="absolute right-8 bottom-8 size-16 sm:top-14 sm:right-14 sm:bottom-auto sm:size-24"
           />

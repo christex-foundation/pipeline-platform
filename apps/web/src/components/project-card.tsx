@@ -1,7 +1,7 @@
 import { Activity, ArrowUpRight, Images, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Pip } from './brand/pip';
+import { Dit } from './brand/dit';
 import { Readiness } from './readiness';
 import { SdgTile } from './sdg-tile';
 
@@ -43,7 +43,7 @@ function Faces({ people, others }: Contributors) {
           <span
             key={name}
             style={{ zIndex: shown.length - i }}
-            className={`${dot} relative ${src ? 'bg-[#262626]' : 'bg-[#1f2612]'}`}
+            className={`${dot} relative ${src ? 'bg-rule' : 'bg-paper-3'}`}
           >
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element -- 24px avatar from GitHub or the sign-in provider
@@ -58,13 +58,13 @@ function Faces({ people, others }: Contributors) {
                 className="size-full object-cover"
               />
             ) : (
-              <Pip crop="face" animate={false} className="size-[78%] translate-y-[4%]" />
+              <Dit crop="face" animate={false} className="size-[78%] translate-y-[4%]" />
             )}
           </span>
         );
       })}
       {extra > 0 && (
-        <span className={`${dot} relative bg-[#1f1f1f] text-[10px] text-muted-foreground tabular-nums`}>
+        <span className={`${dot} relative bg-paper-3 text-[10px] text-muted-foreground tabular-nums`}>
           +{extra}
         </span>
       )}
@@ -93,21 +93,21 @@ export function ProjectCard({
   const total = contributors ? contributors.people.length + contributors.others : 0;
   const cover = p.showcase?.cover;
   return (
-    <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-[#3a3a3a] hover:bg-[#171717]">
-      {/* No screenshots yet: Pip stands in, so every card in a grid keeps the same shape. */}
+    <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-field hover:bg-paper-3">
+      {/* No screenshots yet: Dit stands in, so every card in a grid keeps the same shape. */}
       {!cover && (
         <div
           aria-hidden
-          className="relative -mx-6 -mt-6 mb-5 flex aspect-[16/9] items-center justify-center overflow-hidden rounded-t-2xl border-b border-border bg-[#0b0b0b] bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-size-[32px_32px] bg-center"
+          className="relative -mx-6 -mt-6 mb-5 flex aspect-[16/9] items-center justify-center overflow-hidden rounded-t-2xl border-b border-border bg-paper bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-size-[32px_32px] bg-center"
         >
-          <Pip
+          <Dit
             animate={false}
             className="size-[46%] transition-transform duration-700 ease-(--ease-out-expo) group-hover:-translate-y-1 group-hover:scale-[1.03]"
           />
         </div>
       )}
       {cover && (
-        <div className="relative -mx-6 -mt-6 mb-5 aspect-[16/9] overflow-hidden rounded-t-2xl border-b border-border bg-[#0b0b0b]">
+        <div className="relative -mx-6 -mt-6 mb-5 aspect-[16/9] overflow-hidden rounded-t-2xl border-b border-border bg-paper">
           {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
           <img
             src={`/api/v1/public/media/${cover.id}?size=thumb`}
@@ -118,7 +118,7 @@ export function ProjectCard({
               cover.kind === 'MOBILE' ? 'object-contain py-3' : 'object-cover object-top'
             }`}
           />
-          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-xs backdrop-blur-sm">
+          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-scrim/75 px-2.5 py-1 text-xs backdrop-blur-sm">
             <Images aria-hidden className="size-3.5" />
             {t('images', { n: p.showcase!.count })}
           </span>
@@ -133,7 +133,7 @@ export function ProjectCard({
         </h3>
         <ArrowUpRight
           aria-hidden
-          className="size-5 shrink-0 text-muted-foreground transition-[transform,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+          className="size-5 shrink-0 text-muted-foreground transition-[transform,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal-text"
         />
       </div>
       {(p.category || pulse?.accepted) && (
@@ -164,7 +164,7 @@ export function ProjectCard({
             {active ? (
               <div className="ml-auto flex items-center gap-4">
                 <p className="flex items-center gap-1.5 text-foreground tabular-nums">
-                  <Activity aria-hidden className="size-3.5 text-primary" />
+                  <Activity aria-hidden className="size-3.5 text-signal-text" />
                   {active}
                 </p>
                 {comments}

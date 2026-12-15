@@ -9,7 +9,7 @@ type Item = { href: string; label: string; exact?: boolean };
 const isActive = (path: string, i: Item) =>
   i.exact || i.href === '/' ? path === i.href : path.startsWith(i.href);
 
-/** Top-level links with a lime marker that slides to the current section. */
+/** Top-level links with a marigold marker that slides to the current section. */
 export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: number }) {
   const path = usePathname();
   const list = useRef<HTMLUListElement>(null);

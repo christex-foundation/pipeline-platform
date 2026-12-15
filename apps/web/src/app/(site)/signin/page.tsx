@@ -45,14 +45,14 @@ export default async function SignIn({
   return (
     <main className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_28rem] lg:gap-20">
       <div className="animate-rise hidden lg:block">
-        <Wordmark className="h-4 w-auto text-primary" />
+        <Wordmark className="h-4 w-auto text-signal-text" />
         {/* One h1 per state: on large screens the form's own title is hidden, and the sent state titles itself. */}
         <Title className="mt-10 text-5xl leading-[1.05] font-medium tracking-[-0.03em]">{t('title')}</Title>
         <p className="mt-5 max-w-[44ch] text-lg text-muted-foreground">{t('lede')}</p>
         <ul className="mt-10 space-y-4">
           {(['register', 'tasks', 'fund'] as const).map((k) => (
             <li key={k} className="flex gap-3">
-              <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+              <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-signal-text">
                 <Check aria-hidden className="size-3.5" />
               </span>
               {t(`perks.${k}`)}
@@ -64,7 +64,7 @@ export default async function SignIn({
       <div className="animate-rise rounded-3xl border border-border bg-card p-7 [animation-delay:100ms] sm:p-9">
         {sent ? (
           <div role="status" className="text-center">
-            <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+            <span className="mx-auto inline-flex size-14 items-center justify-center rounded-2xl bg-primary/15 text-signal-text">
               <MailCheck aria-hidden className="size-7" />
             </span>
             <h1 className="mt-6 text-2xl font-medium">{t('sentTitle')}</h1>

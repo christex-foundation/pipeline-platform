@@ -9,7 +9,7 @@ import { Sparkles } from 'lucide-react';
 import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import { RequestTask } from './request';
-import { PipeMosaic } from '@/components/brand/pipe-mosaic';
+import { MorsePattern } from '@/components/brand/morse-pattern';
 import { EmptyState } from '@/components/empty-state';
 import { staticMeta } from '@/lib/seo';
 
@@ -37,12 +37,12 @@ function TaskCard({
   const chip = 'rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground';
   return (
     <article
-      className={`flex h-full flex-col gap-3 rounded-2xl border p-5 transition-colors duration-300 ${featured ? 'border-violet/30 bg-violet/[0.06] hover:border-violet/50' : 'border-border bg-card hover:border-[#3a3a3a]'}`}
+      className={`flex h-full flex-col gap-3 rounded-2xl border p-5 transition-colors duration-300 ${featured ? 'border-field bg-paper-3 hover:border-field' : 'border-border bg-card hover:border-field'}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-medium">
-            <Link href={`/tasks/${task.id}`} className="hover:text-primary hover:underline">
+            <Link href={`/tasks/${task.id}`} className="hover:text-signal-text hover:underline">
               {task.title}
             </Link>
           </h3>
@@ -58,7 +58,7 @@ function TaskCard({
         ) : (
           <Link
             href={`/signin?callbackUrl=/tasks`}
-            className="text-sm font-medium text-primary hover:underline"
+            className="text-sm font-medium text-signal-text hover:underline"
           >
             {t('signInToHelp')}
           </Link>
@@ -66,7 +66,7 @@ function TaskCard({
       </div>
       {aiWhy && (
         <p className="text-sm">
-          <span className="mr-1.5 inline-flex items-center gap-1 rounded-md border border-violet/40 px-1.5 py-px text-[11px] font-medium text-violet">
+          <span className="mr-1.5 inline-flex items-center gap-1 rounded-md border border-field px-1.5 py-px text-[11px] font-medium text-ink-2">
             <Sparkles aria-hidden className="size-3" />
             {t('aiLabel')}
           </span>
@@ -79,7 +79,7 @@ function TaskCard({
       )}
       <ul className="mt-auto flex flex-wrap gap-1.5 pt-1">
         {task.indicators.map((i) => (
-          <li key={i.ruleId} className="rounded-md border border-primary/30 px-2 py-0.5 text-xs text-primary">
+          <li key={i.ruleId} className="rounded-md border border-primary/30 px-2 py-0.5 text-xs text-signal-text">
             {t('indicator', { n: i.indicator })}
           </li>
         ))}
@@ -156,7 +156,7 @@ export default async function TasksPage({
               </Button>
             </form>
           </div>
-          <PipeMosaic
+          <MorsePattern
             seed={8}
             mood="happy"
             cols={8}
@@ -189,8 +189,8 @@ export default async function TasksPage({
           </section>
         )}
         {signedIn && recommended.length === 0 && (
-          <p className="rounded-2xl border border-violet/30 bg-violet/[0.06] p-5 text-sm">
-            <Link href="/workspace/profile" className="font-medium text-violet hover:underline">
+          <p className="rounded-2xl border border-field bg-paper-3 p-5 text-sm">
+            <Link href="/workspace/profile" className="font-medium text-ink-2 hover:underline">
               {t('addProfile')}
             </Link>
           </p>
@@ -207,7 +207,7 @@ export default async function TasksPage({
               title={t('empty')}
               body={t('emptyBody')}
               action={
-                <Link href="/tasks" className="text-sm text-primary underline underline-offset-4">
+                <Link href="/tasks" className="text-sm text-signal-text underline underline-offset-4">
                   {t('clearFilters')}
                 </Link>
               }

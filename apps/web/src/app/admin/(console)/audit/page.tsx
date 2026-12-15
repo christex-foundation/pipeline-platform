@@ -56,7 +56,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                     </td>
                     <td className={tbl.td}>
                       <span className="flex flex-col items-start gap-1">
-                        <Pill tone={r.actorKind === 'USER' ? 'violet' : 'neutral'}>{r.actorKind}</Pill>
+                        <Pill tone={r.actorKind === 'USER' ? 'ink' : 'neutral'}>{r.actorKind}</Pill>
                         <code className="text-xs text-muted-foreground">
                           {r.actorUserId ?? r.agentName ?? '—'}
                         </code>

@@ -58,7 +58,7 @@ export default async function AdminSignIn({
   else if (sent)
     body = (
       <div role="status">
-        <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+        <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-signal-text">
           <MailCheck aria-hidden className="size-6" />
         </span>
         <h1 className="mt-6 text-2xl font-medium">{ts('sentTitle')}</h1>
@@ -135,7 +135,7 @@ export default async function AdminSignIn({
   return (
     <div id="main" className="flex min-h-dvh flex-col bg-surface">
       <header className="flex h-16 items-center gap-2.5 px-6 sm:px-10">
-        <Wordmark className="h-3.5 w-auto text-primary" />
+        <Wordmark className="h-3.5 w-auto text-signal-text" />
         <span className="text-sm text-muted-foreground">{tc('console')}</span>
       </header>
       <main className="flex flex-1 items-center justify-center px-5 py-10">

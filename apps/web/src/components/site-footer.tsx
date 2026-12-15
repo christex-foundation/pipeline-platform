@@ -42,7 +42,7 @@ export async function SiteFooter() {
     <footer className="mt-24 border-t border-border bg-surface">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="max-w-xs space-y-4">
-          <Wordmark className="h-3.5 w-auto text-primary" />
+          <Wordmark className="h-3.5 w-auto text-signal-text" />
           <p className="text-sm text-muted-foreground">{t('blurb')}</p>
           <Partners label={t('partners')} size={40} />
         </div>

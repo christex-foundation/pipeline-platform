@@ -92,7 +92,7 @@ export default async function ProjectPage({
           }
         />
       ) : ['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state) ? (
-        <section className="rounded-2xl border border-violet/30 bg-violet/[0.06] p-5">
+        <section className="rounded-2xl border border-field bg-paper-3 p-5">
           <h2 className="font-semibold">{t('inReview')}</h2>
           <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{t('inReviewHelp')}</p>
         </section>

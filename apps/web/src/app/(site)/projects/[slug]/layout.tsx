@@ -49,7 +49,7 @@ export default async function ProjectLayout({
           </nav>
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
             <div className="min-w-0 animate-rise">
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-signal-text">
                 <BadgeCheck aria-hidden className="size-3.5" />
                 {t('acceptedLabel')}
               </p>
@@ -65,7 +65,7 @@ export default async function ProjectLayout({
                           href={
                             owner.kind === 'org' ? `/orgs/${owner.slug}` : `/contributors/${owner.handle}`
                           }
-                          className="text-foreground underline-offset-4 hover:text-primary hover:underline"
+                          className="text-foreground underline-offset-4 hover:text-signal-text hover:underline"
                         >
                           {chunks}
                         </Link>

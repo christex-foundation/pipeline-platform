@@ -20,7 +20,7 @@ export default async function UpdatesPage({ params }: { params: Promise<{ id: st
   // Updates live on the public page, which exists only while the project is accepted and public.
   if (project.state !== 'APPROVED' || project.visibility !== 'PUBLIC')
     return (
-      <p className="rounded-2xl border border-dashed border-[#3a3a3a] p-6 text-muted-foreground">
+      <p className="rounded-2xl border border-dashed border-field p-6 text-muted-foreground">
         {t('notLive')}
       </p>
     );

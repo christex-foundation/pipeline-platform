@@ -62,7 +62,7 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
                   return (
                     <tr key={p.id} className={tbl.row}>
                       <td className={tbl.td}>
-                        <Link href={`/admin/admissions/${p.id}`} className="font-medium hover:text-primary">
+                        <Link href={`/admin/admissions/${p.id}`} className="font-medium hover:text-signal-text">
                           {p.name}
                         </Link>
                       </td>

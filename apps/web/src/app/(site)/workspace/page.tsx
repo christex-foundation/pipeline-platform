@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronRight } from 'lucide-react';
-import { Pip } from '@/components/brand/pip';
+import { Dit } from '@/components/brand/dit';
 import Link from 'next/link';
 import { Reveal } from '@/components/motion';
 import { getTranslations } from 'next-intl/server';
@@ -36,7 +36,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
           role="status"
           className="animate-rise flex flex-col gap-5 rounded-2xl border border-primary/25 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:p-6"
         >
-          <Pip mood="happy" className="size-14 shrink-0" />
+          <Dit mood="happy" className="size-14 shrink-0" />
           <div className="min-w-0 flex-1 space-y-1">
             <h2 className="font-medium text-balance">
               {t('joinedTitle', {
@@ -62,7 +62,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
           aria-labelledby="share-h"
           className="flex flex-col gap-5 rounded-2xl border border-primary/25 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:p-6"
         >
-          <Pip mood="happy" className="size-14 shrink-0" />
+          <Dit mood="happy" className="size-14 shrink-0" />
           <div className="min-w-0 flex-1 space-y-1">
             <h2 id="share-h" className="font-medium text-balance">
               {t(nudge.kind === 'create' ? 'shareCreateTitle' : 'shareProjectsTitle', {
@@ -169,7 +169,7 @@ function ProjectRow({
     </>
   );
   return href ? (
-    <Link href={href} className={`${className} transition-colors hover:border-[#3a3a3a]`}>
+    <Link href={href} className={`${className} transition-colors hover:border-field`}>
       {body}
     </Link>
   ) : (

@@ -233,7 +233,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                         </p>
                       </div>
                       {a.verifiedAt ? (
-                        <Pill tone="lime">{t('verifiedLabel')}</Pill>
+                        <Pill tone="signal">{t('verifiedLabel')}</Pill>
                       ) : (
                         <VerifyAnswer projectId={project.id} questionId={a.questionId} />
                       )}

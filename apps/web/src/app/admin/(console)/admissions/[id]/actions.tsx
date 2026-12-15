@@ -71,7 +71,7 @@ export function DecisionForm({ projectId }: { projectId: string }) {
           {DECISIONS.map((d) => (
             <label
               key={d}
-              className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3.5 py-2.5 text-sm transition-colors hover:border-[#4a4a4a] has-checked:border-primary/60 has-checked:bg-primary/[0.06]"
+              className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3.5 py-2.5 text-sm transition-colors hover:border-ink-3 has-checked:border-primary/60 has-checked:bg-primary/[0.06]"
             >
               <input
                 type="radio"

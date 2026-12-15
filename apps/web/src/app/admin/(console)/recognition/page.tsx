@@ -19,7 +19,7 @@ export default async function RecognitionPage() {
     <AdminPage
       title={title}
       lede={t('help')}
-      meta={<Pill tone={rows.length ? 'lime' : 'neutral'}>{tp('waiting', { n: rows.length })}</Pill>}
+      meta={<Pill tone={rows.length ? 'signal' : 'neutral'}>{tp('waiting', { n: rows.length })}</Pill>}
     >
       {rows.length === 0 ? (
         <Empty>{tp('recognitionEmpty')}</Empty>
@@ -36,7 +36,7 @@ export default async function RecognitionPage() {
                         href={r.registryUrl}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
-                        className="mt-1 inline-flex items-center gap-1 text-sm break-all text-primary hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 text-sm break-all text-signal-text hover:underline"
                       >
                         {r.registryUrl}
                         <ExternalLink aria-hidden className="size-3 shrink-0" />

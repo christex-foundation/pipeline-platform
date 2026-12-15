@@ -185,7 +185,7 @@ export default async function AgentsPage({
                         )}
                       </td>
                       <td className={`${tbl.td} max-w-[24rem]`}>
-                        <Pill tone={r.status === 'failed' ? 'danger' : 'lime'}>
+                        <Pill tone={r.status === 'failed' ? 'danger' : 'signal'}>
                           {t.has(`statusName.${r.status}`) ? t(`statusName.${r.status}`) : r.status}
                         </Pill>
                         {r.error && (

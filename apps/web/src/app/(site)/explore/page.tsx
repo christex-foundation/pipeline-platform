@@ -8,7 +8,7 @@ import { Reveal } from '@/components/motion';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
 import { contributorsBySlug } from '@/server/contributors';
-import { PipeMosaic } from '@/components/brand/pipe-mosaic';
+import { MorsePattern } from '@/components/brand/morse-pattern';
 import { EmptyState } from '@/components/empty-state';
 import { staticMeta } from '@/lib/seo';
 
@@ -70,7 +70,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
                   type="search"
                   defaultValue={q.q ?? ''}
                   placeholder={t('searchPlaceholder')}
-                  className="h-14 w-full rounded-xl border border-[#333] bg-card pr-4 pl-12 text-base placeholder:text-muted-foreground focus-visible:border-primary"
+                  className="h-14 w-full rounded-xl border border-rule bg-card pr-4 pl-12 text-base placeholder:text-muted-foreground focus-visible:border-primary"
                 />
               </label>
               <div className="flex flex-wrap items-end gap-3">
@@ -135,7 +135,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
               </div>
             </form>
           </div>
-          <PipeMosaic
+          <MorsePattern
             seed={3}
             mood="thinking"
             cols={8}

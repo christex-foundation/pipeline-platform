@@ -12,7 +12,7 @@ import { JsonLd } from '@/components/json-ld';
 import { FundingInterest } from '@/components/funding-interest';
 import { currentActor } from '@/server/actor';
 import { Readiness } from '@/components/readiness';
-import { PipeMosaic } from '@/components/brand/pipe-mosaic';
+import { MorsePattern } from '@/components/brand/morse-pattern';
 import { Report } from '@/components/report';
 import { Reveal } from '@/components/motion';
 import { SdgTile } from '@/components/sdg-tile';
@@ -83,7 +83,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                 </h2>
                 <Link
                   href={`/projects/${p.slug}/showcase`}
-                  className="group inline-flex items-center gap-1 text-sm font-medium text-primary"
+                  className="group inline-flex items-center gap-1 text-sm font-medium text-signal-text"
                 >
                   {t('seeAllImages', { n: showcase.media.length })}
                   <ArrowRight
@@ -97,7 +97,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                   <Reveal as="li" key={m.id} delay={n * 0.05}>
                     <Link
                       href={`/projects/${p.slug}/showcase`}
-                      className="group block aspect-[16/10] overflow-hidden rounded-xl border border-border bg-[#0b0b0b] hover:border-[#3a3a3a]"
+                      className="group block aspect-[16/10] overflow-hidden rounded-xl border border-border bg-paper hover:border-field"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
                       <img
@@ -210,7 +210,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                 href={recognition.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-primary underline"
+                className="font-medium text-signal-text underline"
               >
                 {t('registryEntry')}
               </a>
@@ -274,7 +274,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           )}
           <section
             aria-labelledby="help-h"
-            className="rounded-2xl border border-violet/30 bg-violet/[0.07] p-6"
+            className="rounded-2xl border border-field bg-paper-3 p-6"
           >
             <h2 id="help-h" className="font-medium">
               {t('helpTitle')}
@@ -282,7 +282,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
             <p className="mt-2 text-sm text-muted-foreground">{t('helpBody')}</p>
             <Link
               href={`/tasks?project=${p.slug}`}
-              className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-violet"
+              className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-2"
             >
               {t('helpCta')}
               <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
@@ -291,7 +291,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           <div className="flex flex-wrap gap-3 px-1 text-sm">
             {funderOrgs.length > 0 && <FundingInterest slug={p.slug} orgs={funderOrgs} />}
             <Report targetType="PROJECT" targetId={p.slug} />
-            <PipeMosaic seed={52} cols={7} rows={5} className="hidden w-full max-w-xs pt-4 lg:block" />
+            <MorsePattern seed={52} cols={7} rows={5} className="hidden w-full max-w-xs pt-4 lg:block" />
           </div>
         </aside>
       </div>

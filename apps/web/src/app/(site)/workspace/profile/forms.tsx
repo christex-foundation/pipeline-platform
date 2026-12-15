@@ -187,7 +187,7 @@ export function ProfileForm({
             return (
               <label
                 key={g.id}
-                className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${on ? 'border-violet/50 bg-violet/10 text-foreground' : 'border-border text-muted-foreground hover:border-[#444] hover:text-foreground'}`}
+                className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${on ? 'border-field bg-paper-3 text-foreground' : 'border-border text-muted-foreground hover:border-ink-3 hover:text-foreground'}`}
               >
                 <input
                   type="checkbox"
@@ -202,7 +202,7 @@ export function ProfileForm({
                     })
                   }
                 />
-                <span className={`tabular-nums ${on ? 'text-violet' : ''}`}>{g.id}</span>
+                <span className={`tabular-nums ${on ? 'text-ink-2' : ''}`}>{g.id}</span>
                 {g.title}
               </label>
             );

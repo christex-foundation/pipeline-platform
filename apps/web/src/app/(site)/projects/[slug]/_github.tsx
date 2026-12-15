@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { Pip } from '@/components/brand/pip';
+import { Dit } from '@/components/brand/dit';
 
 type Repo = {
   fullName: string;
@@ -22,13 +22,13 @@ type Repo = {
   activityAt: Date | null;
 };
 
-// GitHub's state colours, in the brand's palette: open is lime, merged is violet, closed recedes.
+// GitHub's state colours, in the brand's palette: open is marigold, merged is indigo, closed recedes.
 /** Rows per list: enough to show momentum, short enough to keep the page about the project. */
 const SHOWN = 3;
 
 const PULL = {
-  open: { Icon: GitPullRequest, tone: 'text-primary' },
-  merged: { Icon: GitMerge, tone: 'text-violet' },
+  open: { Icon: GitPullRequest, tone: 'text-signal-text' },
+  merged: { Icon: GitMerge, tone: 'text-ink-2' },
   closed: { Icon: GitPullRequestClosed, tone: 'text-muted-foreground' },
 } as const;
 
@@ -64,7 +64,7 @@ export async function GitHubActivitySection({ repo }: { repo: Repo }) {
             </span>
           </p>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-[#0b0b0b] px-2 py-1 font-mono text-foreground">
+            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-paper px-2 py-1 font-mono text-foreground">
               <GitBranch aria-hidden className="size-3.5 text-muted-foreground" />
               {repo.defaultBranch}
             </span>
@@ -76,7 +76,7 @@ export async function GitHubActivitySection({ repo }: { repo: Repo }) {
           href={repo.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#3a3a3a] px-3 text-sm font-medium transition-colors hover:border-[#555] hover:bg-accent"
+          className="group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-field px-3 text-sm font-medium transition-colors hover:border-ink-3 hover:bg-accent"
         >
           {t('viewOnGitHub')}
           <ArrowUpRight
@@ -106,7 +106,7 @@ export async function GitHubActivitySection({ repo }: { repo: Repo }) {
                 title={c.message}
                 meta={c.author ? t('committed', { author: c.author, when: ago(c.at) }) : ago(c.at)}
                 trail={
-                  <span className="rounded-md border border-border bg-[#0b0b0b] px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                  <span className="rounded-md border border-border bg-paper px-2 py-0.5 font-mono text-xs text-muted-foreground">
                     {c.sha}
                   </span>
                 }
@@ -149,7 +149,7 @@ export async function GitHubActivitySection({ repo }: { repo: Repo }) {
               {a.issues.slice(0, SHOWN).map((i) => (
                 <Row
                   key={i.number}
-                  lead={<CircleDot aria-hidden className="size-4 text-primary" />}
+                  lead={<CircleDot aria-hidden className="size-4 text-signal-text" />}
                   href={i.url}
                   title={i.title}
                   meta={t('issueMeta', { number: i.number, author: who(i.author), when: ago(i.at) })}
@@ -181,12 +181,12 @@ function Box({
 }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border">
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-[#141414] px-4 py-2.5">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-paper-2 px-4 py-2.5">
         <h3 className="flex items-center gap-2 text-sm font-medium">
           <Icon aria-hidden className="size-4 text-muted-foreground" />
           {title}
           {counter && (
-            <span className="rounded-full bg-[#262626] px-2 py-px text-xs font-normal text-muted-foreground tabular-nums">
+            <span className="rounded-full bg-rule px-2 py-px text-xs font-normal text-muted-foreground tabular-nums">
               {counter}
             </span>
           )}
@@ -196,7 +196,7 @@ function Box({
             href={more.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-muted-foreground hover:text-primary"
+            className="text-xs text-muted-foreground hover:text-signal-text"
           >
             {more.label}
           </a>
@@ -206,7 +206,7 @@ function Box({
         <ul className="divide-y divide-border">{children}</ul>
       ) : (
         <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
-          <Pip crop="face" animate={false} className="size-9 opacity-80" />
+          <Dit crop="face" animate={false} className="size-9 opacity-80" />
           <p className="text-sm text-muted-foreground">{empty}</p>
         </div>
       )}
@@ -228,14 +228,14 @@ function Row({
   trail?: ReactNode;
 }) {
   return (
-    <li className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[#171717]">
+    <li className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-paper-3">
       <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center">{lead}</span>
       <div className="min-w-0 flex-1">
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="block truncate text-sm font-medium hover:text-primary"
+          className="block truncate text-sm font-medium hover:text-signal-text"
         >
           {title}
         </a>
@@ -259,6 +259,6 @@ function Avatar({ src }: { src?: string | null }) {
       className="size-5 rounded-full"
     />
   ) : (
-    <span aria-hidden className="size-5 rounded-full bg-[#262626]" />
+    <span aria-hidden className="size-5 rounded-full bg-rule" />
   );
 }

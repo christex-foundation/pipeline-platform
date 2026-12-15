@@ -1,9 +1,9 @@
-import type { PipMood } from './brand/pip';
-import { PipeMosaic } from './brand/pipe-mosaic';
+import type { DitMood } from './brand/dit';
+import { MorsePattern } from './brand/morse-pattern';
 
 /**
- * The header band shared by the content pages (DPG explainer, compliance, legal, tour). On wide screens Pip's pipe
- * mosaic fills the space beside the title; each page passes its own seed so no two draw the same network.
+ * The header band shared by the content pages (DPG explainer, compliance, legal, tour). On wide screens the Morse
+ * pattern fills the space beside the title; each page passes its own seed so no two draw the same pattern.
  */
 export function PageHeader({
   title,
@@ -14,7 +14,7 @@ export function PageHeader({
   title: string;
   lede: string;
   note?: string;
-  pip?: { seed: number; mood?: PipMood };
+  pip?: { seed: number; mood?: DitMood };
 }) {
   return (
     <header className="border-b border-border">
@@ -33,7 +33,7 @@ export function PageHeader({
           <p className="mt-6 max-w-[60ch] text-lg text-muted-foreground sm:text-xl">{lede}</p>
         </div>
         {pip && (
-          <PipeMosaic
+          <MorsePattern
             seed={pip.seed}
             mood={pip.mood}
             cols={9}

@@ -97,7 +97,7 @@ export function ProjectShowcase({
             href={demoVideoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#3a3a3a] pr-4 pl-1.5 text-sm hover:border-[#555] hover:bg-accent"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-field pr-4 pl-1.5 text-sm hover:border-ink-3 hover:bg-accent"
           >
             <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Play aria-hidden className="size-3 fill-current" />
@@ -120,9 +120,9 @@ export function ProjectShowcase({
                 {m.kind === 'DESKTOP' ? (
                   <div className="overflow-hidden rounded-xl border border-border bg-card">
                     <div aria-hidden className="flex h-6 items-center gap-1 border-b border-border px-3">
-                      <span className="size-1.5 rounded-full bg-[#3a3a3a]" />
-                      <span className="size-1.5 rounded-full bg-[#3a3a3a]" />
-                      <span className="size-1.5 rounded-full bg-[#3a3a3a]" />
+                      <span className="size-1.5 rounded-full bg-field" />
+                      <span className="size-1.5 rounded-full bg-field" />
+                      <span className="size-1.5 rounded-full bg-field" />
                     </div>
                     {thumb(m, 'aspect-[16/10]', { w: m.width, h: m.height })}
                   </div>
@@ -150,12 +150,12 @@ export function ProjectShowcase({
                 className="w-40 shrink-0 snap-start sm:w-48"
               >
                 <figure>
-                  <div className="rounded-[1.75rem] border border-[#333] bg-[#111] p-1.5 shadow-[inset_0_0_0_1px_#000]">
+                  <div className="rounded-[1.75rem] border border-rule bg-paper-2 p-1.5 shadow-[inset_0_0_0_1px_var(--color-rule)]">
                     {/* Follow the screen's own shape (keypad phones are 3:4), from 4:3 up to a tall smartphone;
                         only longer captures are cropped, from the top. */}
                     {thumb(
                       m,
-                      'rounded-[1.35rem] bg-black',
+                      'rounded-[1.35rem] bg-scrim',
                       { w: m.width, h: m.height },
                       { aspectRatio: `1 / ${Math.min(Math.max(m.height / m.width, 0.75), 19.5 / 9)}` },
                     )}
@@ -185,7 +185,7 @@ export function ProjectShowcase({
           const dx = e.changedTouches[0]!.clientX - touchX.current;
           if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
         }}
-        className="m-auto max-h-none max-w-none bg-transparent p-0 text-foreground backdrop:bg-black/90"
+        className="m-auto max-h-none max-w-none bg-transparent p-0 text-foreground backdrop:bg-scrim/90"
       >
         {cur && (
           <div className="flex w-[min(96vw,1400px)] flex-col items-center">
@@ -254,7 +254,7 @@ const IconButton = ({
     type="button"
     onClick={onClick}
     aria-label={label}
-    className="inline-flex size-9 items-center justify-center rounded-full border border-[#3a3a3a] hover:bg-accent"
+    className="inline-flex size-9 items-center justify-center rounded-full border border-field hover:bg-accent"
   >
     {children}
   </button>

@@ -95,7 +95,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col border-r border-sidebar-border bg-surface lg:flex">
           <div className="flex h-16 shrink-0 items-center gap-2.5 px-6">
-            <Wordmark className="h-3.5 w-auto text-primary" />
+            <Wordmark className="h-3.5 w-auto text-signal-text" />
             <span className="text-sm text-muted-foreground">{t('console')}</span>
           </div>
           <div className="flex-1 overflow-y-auto px-3 py-4">{nav}</div>
@@ -108,7 +108,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               {nav}
               <div className="mt-4 border-t border-sidebar-border pt-3">{siteLink}</div>
             </MobileNav>
-            <Wordmark className="h-3 w-auto shrink-0 text-primary lg:hidden max-sm:hidden" />
+            <Wordmark className="h-3 w-auto shrink-0 text-signal-text lg:hidden max-sm:hidden" />
             <div className="min-w-0 flex-1">
               <JumpMenu
                 items={groups.flatMap((g) =>
@@ -125,7 +125,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <div className="flex items-center gap-3">
               <span
                 aria-hidden
-                className="inline-flex size-9 items-center justify-center rounded-full bg-violet/15 text-xs font-medium text-violet"
+                className="inline-flex size-9 items-center justify-center rounded-full bg-paper-3 text-xs font-medium text-ink-2"
               >
                 {initials}
               </span>

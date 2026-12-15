@@ -17,7 +17,7 @@ export default async function PrivacyQueuePage() {
     <AdminPage
       title={title}
       lede={t('help')}
-      meta={<Pill tone={rows.length ? 'lime' : 'neutral'}>{t('queue', { n: rows.length })}</Pill>}
+      meta={<Pill tone={rows.length ? 'signal' : 'neutral'}>{t('queue', { n: rows.length })}</Pill>}
     >
       {rows.length === 0 ? (
         <Empty>{tp('privacyEmpty')}</Empty>

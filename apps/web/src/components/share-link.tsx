@@ -25,7 +25,7 @@ export function ShareLink({ path, title, label }: { path: string; title: string;
         setTimeout(() => setCopied(false), 2400);
       }}
     >
-      {copied ? <Check aria-hidden className="text-primary" /> : <Share2 aria-hidden />}
+      {copied ? <Check aria-hidden className="text-signal-text" /> : <Share2 aria-hidden />}
       {label ?? t('share')}
       <span role="status" className="sr-only">
         {copied ? t('shareCopied') : ''}

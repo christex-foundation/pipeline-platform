@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { Pip } from './brand/pip';
+import { Dit } from './brand/dit';
 
 type Person =
   | { source: 'pipeline'; handle: string; image: string | null; count: number; lastAt: Date }
@@ -45,9 +45,9 @@ export async function AvatarStack({ people, others }: { people: Person[]; others
                 className="size-full object-cover"
               />
             ) : (
-              <Pip crop="face" className="size-[78%] translate-y-[4%]" />
+              <Dit crop="face" className="size-[78%] translate-y-[4%]" />
             );
-          const linkClass = `peer ${circle} ${image ? 'bg-[#262626]' : 'bg-[#1f2612]'} text-sm font-medium text-primary transition-transform duration-200 ease-out group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`;
+          const linkClass = `peer ${circle} ${image ? 'bg-rule' : 'bg-paper-3'} text-sm font-medium text-signal-text transition-transform duration-200 ease-out group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`;
           return (
             <li
               key={`${p.source}:${name}`}
@@ -72,11 +72,11 @@ export async function AvatarStack({ people, others }: { people: Person[]; others
               {/* Hover card: decorative for pointer users; the link's label already says all of this. */}
               <div
                 aria-hidden
-                className="pointer-events-none invisible absolute bottom-full left-0 mb-3 w-72 translate-y-1 rounded-xl border border-border bg-[#141414] p-3 opacity-0 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] transition-[opacity,transform,visibility] duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100"
+                className="pointer-events-none invisible absolute bottom-full left-0 mb-3 w-72 translate-y-1 rounded-xl border border-border bg-paper-2 p-3 opacity-0 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] transition-[opacity,transform,visibility] duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100"
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className={`flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ${image ? 'bg-[#262626]' : 'bg-[#1f2612]'}`}
+                    className={`flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ${image ? 'bg-rule' : 'bg-paper-3'}`}
                   >
                     {face(40)}
                   </span>
@@ -88,16 +88,16 @@ export async function AvatarStack({ people, others }: { people: Person[]; others
                   </div>
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border text-xs">
-                  <div className="bg-[#0b0b0b] px-2.5 py-2">
+                  <div className="bg-paper px-2.5 py-2">
                     <dt className="text-muted-foreground">{t('contributorWork')}</dt>
                     <dd className="mt-0.5 text-sm font-medium text-foreground tabular-nums">{p.count}</dd>
                   </div>
-                  <div className="bg-[#0b0b0b] px-2.5 py-2">
+                  <div className="bg-paper px-2.5 py-2">
                     <dt className="text-muted-foreground">{t('contributorLast')}</dt>
                     <dd className="mt-0.5 text-sm font-medium text-foreground tabular-nums">{last}</dd>
                   </div>
                 </dl>
-                <p className="mt-3 flex items-center gap-1 text-xs text-primary">
+                <p className="mt-3 flex items-center gap-1 text-xs text-signal-text">
                   {github ? t('contributorOpenGithub') : t('contributorOpenPortfolio')}
                   {github ? (
                     <ArrowUpRight aria-hidden className="size-3.5" />

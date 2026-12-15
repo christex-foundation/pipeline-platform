@@ -45,7 +45,7 @@ export default async function AboutPage() {
             </h2>
             <Link
               href="/tour"
-              className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+              className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-signal-text"
             >
               {t('tourCta')}
               <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
@@ -91,7 +91,7 @@ export default async function AboutPage() {
                     href={`${REPO}${path}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#3a3a3a] px-4 text-sm hover:border-[#555] hover:bg-accent"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-field px-4 text-sm hover:border-ink-3 hover:bg-accent"
                   >
                     {t(`links.${k}`)}
                     <ArrowUpRight aria-hidden className="size-3.5 text-muted-foreground" />
@@ -111,10 +111,10 @@ export default async function AboutPage() {
           <div>
             <p className="max-w-[62ch] text-muted-foreground">{t('limits')}</p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-              <Link href="/compliance" className="text-primary hover:underline">
+              <Link href="/compliance" className="text-signal-text hover:underline">
                 {t('limitsLink')}
               </Link>
-              <Link href="/digital-public-goods" className="text-primary hover:underline">
+              <Link href="/digital-public-goods" className="text-signal-text hover:underline">
                 {t('dpgLink')}
               </Link>
             </div>

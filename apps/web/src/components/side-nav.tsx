@@ -40,7 +40,7 @@ export function SideNav({ groups }: { groups: { title?: string; items: SideItem[
                 <Link
                   href={i.href}
                   aria-current={active(i) ? 'page' : undefined}
-                  className="relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground pointer-coarse:py-3 transition-colors hover:text-foreground aria-[current=page]:text-primary [&_svg]:size-4 [&_svg]:shrink-0"
+                  className="relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground pointer-coarse:py-3 transition-colors hover:text-foreground aria-[current=page]:text-signal-text [&_svg]:size-4 [&_svg]:shrink-0"
                 >
                   {i.icon}
                   <span className="truncate">{i.label}</span>

@@ -1,6 +1,6 @@
-import { Pip } from './brand/pip';
+import { Dit } from './brand/dit';
 
-/** A person's round picture, or Pip's face when they have none. Decorative: the name sits next to it. */
+/** A person's round picture, or Dit's face when they have none. Decorative: the name sits next to it. */
 export function Avatar({
   src,
   size,
@@ -12,7 +12,7 @@ export function Avatar({
 }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#1f2612] ${className}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-paper-3 ${className}`}
       style={{ width: size, height: size }}
     >
       {src ? (
@@ -28,7 +28,7 @@ export function Avatar({
           className="size-full object-cover"
         />
       ) : (
-        <Pip crop="face" className="size-[78%] translate-y-[4%]" />
+        <Dit crop="face" className="size-[78%] translate-y-[4%]" />
       )}
     </span>
   );

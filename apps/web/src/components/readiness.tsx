@@ -29,7 +29,7 @@ export function Readiness({
       <div>
         <div className="flex items-baseline justify-between text-sm">
           <span className="text-muted-foreground">{t('count', { met: metCount, total: 9 })}</span>
-          <span className="font-medium text-primary" data-num>
+          <span className="font-medium text-signal-text" data-num>
             {readiness}%
           </span>
         </div>
@@ -39,7 +39,7 @@ export function Readiness({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
-        <p className="text-5xl font-medium tracking-tight text-primary">
+        <p className="text-5xl font-medium tracking-tight text-signal-text">
           <CountUp value={readiness} suffix="%" />
         </p>
         <p className="text-sm text-muted-foreground">{t('count', { met: metCount, total: 9 })}</p>

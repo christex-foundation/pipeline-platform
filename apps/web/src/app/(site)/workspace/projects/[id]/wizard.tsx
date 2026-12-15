@@ -184,7 +184,7 @@ export function Wizard(props: {
                   <span
                     aria-hidden
                     className={`grid size-6 shrink-0 place-items-center rounded-full border text-xs tabular-nums ${
-                      done[x] ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border'
+                      done[x] ? 'border-primary/40 bg-primary/10 text-signal-text' : 'border-border'
                     }`}
                   >
                     {done[x] ? <Check className="size-3.5" /> : i + 1}
@@ -426,7 +426,7 @@ export function Wizard(props: {
                 </ul>
               </div>
             ) : (
-              <p role="status" className="text-sm font-medium text-primary">
+              <p role="status" className="text-sm font-medium text-signal-text">
                 {t('ready')}
               </p>
             )}
@@ -502,7 +502,7 @@ function Attestation({
         {attestation.text}
       </blockquote>
       {attested ? (
-        <p role="status" className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+        <p role="status" className="inline-flex items-center gap-2 text-sm font-medium text-signal-text">
           <Check aria-hidden className="size-4" />
           {t('attested')}
         </p>

@@ -14,7 +14,7 @@ export function LegalPage({
   note: string;
   table?: { caption: string; head: string[]; rows: string[][]; footnote?: string };
   sections: { t: string; b: string }[];
-  /** Seed for Pip's mosaic in the header. */
+  /** Seed for the Morse pattern in the header. */
   seed?: number;
 }) {
   return (
