@@ -202,6 +202,7 @@ export default async function Home() {
         >
           <MorsePattern
             cover
+            late
             seed={17}
             mood="happy"
             cols={10}
@@ -346,6 +347,7 @@ export default async function Home() {
       <section data-flush aria-labelledby="close-h" className="night relative isolate overflow-hidden">
         <MorsePattern
           dit={false}
+          late
           seed={29}
           cols={30}
           rows={10}
