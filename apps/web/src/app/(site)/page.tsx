@@ -87,6 +87,7 @@ export default async function Home() {
             <MorsePattern
               dit={false}
               cover
+              late
               seed={3}
               cols={60}
               rows={26}

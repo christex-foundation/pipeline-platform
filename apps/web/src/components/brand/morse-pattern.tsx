@@ -1,6 +1,7 @@
 'use client';
 
 // A client component so its thousands of marks are sent once, as HTML, and not repeated in the page's RSC payload.
+import { useEffect, useState } from 'react';
 import { Dit, type DitMood } from './dit';
 
 const U = 24; // one grid unit in SVG units, the same footprint the old pipe mosaic had
@@ -110,6 +111,7 @@ export function MorsePattern({
   density = 0.55,
   className = '',
   cover = false,
+  late = false,
 }: {
   cols?: number;
   rows?: number;
@@ -121,18 +123,25 @@ export function MorsePattern({
   className?: string;
   /** Fill the box like a photograph, cropping the edges, instead of fitting inside it. */
   cover?: boolean;
+  /** Draw the marks in the browser after load instead of sending them in the HTML: for big fields, where they would
+   *  weigh more than the page's words. */
+  late?: boolean;
 }) {
+  const [drawn, setDrawn] = useState(!late);
+  useEffect(() => setDrawn(true), []);
   const W = cols * U;
   const H = rows * U;
   const size = Math.min(H * 0.62, U * 4);
   const spot = { x: W * 0.62, y: H * 0.5 };
-  const marks = morseMarks(cols, rows, seed, density, dit ? { ...spot, r: size * 0.62 } : undefined);
+  const marks = drawn
+    ? morseMarks(cols, rows, seed, density, dit ? { ...spot, r: size * 0.62 } : undefined)
+    : [];
   const dye = `morse-dye-${seed}`;
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio={cover ? 'xMidYMid slice' : undefined}
-      className={`text-foreground ${className}`}
+      className={`text-foreground ${late ? 'transition-opacity duration-(--dur-long) ease-out' : ''} ${late && !drawn ? 'opacity-0' : ''} ${className}`}
       aria-hidden="true"
       focusable="false"
     >
@@ -147,13 +156,14 @@ export function MorsePattern({
         {marks.map((m, i) => (
           <rect
             key={i}
-            x={m.x}
-            y={m.y - U * 0.3}
-            width={m.w}
-            height={U * 0.6}
-            rx={U * 0.3}
+            // Rounded: full float precision drew nothing finer and made the landing's HTML ~40% heavier.
+            x={+m.x.toFixed(1)}
+            y={+(m.y - U * 0.3).toFixed(1)}
+            width={+m.w.toFixed(1)}
+            height={14.4}
+            rx={7.2}
             className={m.lit ? 'fill-signal' : 'fill-current'}
-            opacity={m.lit ? m.o : m.o * 0.2}
+            opacity={+(m.lit ? m.o : m.o * 0.2).toFixed(2)}
           />
         ))}
       </g>
