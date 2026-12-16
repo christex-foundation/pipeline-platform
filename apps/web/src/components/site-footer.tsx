@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Wordmark } from './brand/wordmark';
 
 // Raydr's own source code (public). Update if the repository moves.
-export const REPO = 'https://github.com/saidubundukamara/pipeline-platform';
+export const REPO = 'https://github.com/christex-foundation/raydr';
 
 export async function SiteFooter() {
   const t = await getTranslations('Footer');
