@@ -4,7 +4,7 @@ import type { AiConfig } from './ai/models';
 /** Parses adapter configuration from the environment. Only the composition roots call this. */
 const Env = z.object({
   EMAIL_PROVIDER: z.enum(['smtp', 'resend']).default('smtp'),
-  EMAIL_FROM: z.string().default('Pipeline <no-reply@localhost>'),
+  EMAIL_FROM: z.string().default('Raydr <no-reply@localhost>'),
   SMTP_URL: z.string().default('smtp://localhost:1025'),
   RESEND_API_KEY: z.string().optional(),
 

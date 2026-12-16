@@ -12,7 +12,7 @@ type Fixture = {
   sessions: Record<'owner' | 'funder' | 'admin', string>;
 };
 const fx = JSON.parse(readFileSync(new URL('./.fixture.json', import.meta.url), 'utf8')) as Fixture;
-const OWNER_ATTESTATION_VERSION = '2026-12-v1'; // packages/domain OWNER_ATTESTATION.version
+const OWNER_ATTESTATION_VERSION = '2026-12-v2'; // packages/domain OWNER_ATTESTATION.version
 
 async function as(role: keyof Fixture['sessions'], baseURL: string): Promise<APIRequestContext> {
   return pw.newContext({
