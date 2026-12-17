@@ -15,6 +15,7 @@ export * from './jobs/job.service';
 export * from './outbox/outbox-relay.service';
 export * from './demo/summary.service';
 export * from './identity/identity.service';
+export * from './identity/api-token.service';
 export * from './authz/access.service';
 export * from './audit/audit.service';
 export * from './orgs/organization.service';
