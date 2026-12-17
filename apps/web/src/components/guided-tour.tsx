@@ -20,14 +20,12 @@ export function GuidedTour({
   steps,
   autoStart,
   claim,
-  buttonLabel,
 }: {
   namespace: string;
   tourKey: string;
   steps: readonly GuidedTourStep[];
   autoStart: boolean;
   claim: () => Promise<boolean>;
-  buttonLabel?: string;
 }) {
   const t = useTranslations(namespace);
   const driverRef = useRef<Driver | null>(null);
@@ -36,16 +34,13 @@ export function GuidedTour({
   const restoreFocus = useRef(false);
   const claimPromises = useRef(new Map<string, Promise<boolean>>());
   const autoStarted = useRef(new Set<string>());
-  const currentKey = useRef(tourKey);
-  currentKey.current = tourKey;
 
   const run = useCallback(async () => {
     if (driverRef.current || loading.current) return;
     loading.current = true;
-    const key = tourKey;
     try {
       const { driver } = await import('driver.js');
-      if (currentKey.current !== key || driverRef.current) return;
+      if (!trigger.current?.isConnected || driverRef.current) return;
       const driverSteps: DriveStep[] = steps.flatMap((step) => {
         const element = step.target
           ? [...document.querySelectorAll(step.target)].find((candidate) => candidate.getClientRects().length)
@@ -97,7 +92,7 @@ export function GuidedTour({
     } finally {
       loading.current = false;
     }
-  }, [steps, t, tourKey]);
+  }, [steps, t]);
 
   useEffect(() => {
     if (!autoStart || autoStarted.current.has(tourKey)) return;
@@ -119,19 +114,20 @@ export function GuidedTour({
 
   useEffect(() => () => driverRef.current?.destroy(), []);
 
-  return buttonLabel ? (
+  return (
     <Button
       ref={trigger}
       type="button"
       variant="ghost"
       size="sm"
       onClick={() => {
+        autoStarted.current.add(tourKey);
         restoreFocus.current = true;
         void run();
       }}
     >
       <CircleHelp aria-hidden />
-      {buttonLabel}
+      {t('open')}
     </Button>
-  ) : null;
+  );
 }
