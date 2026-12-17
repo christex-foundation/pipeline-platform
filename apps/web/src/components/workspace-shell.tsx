@@ -53,7 +53,7 @@ export async function WorkspaceShell({
       items: [
         { href: '/workspace', label: t('overview'), icon: <LayoutGrid aria-hidden />, exact: true },
         { href: '/inbox', label: tn('inbox'), icon: <Inbox aria-hidden /> },
-        { href: '/workspace/profile', label: t('profile'), icon: <UserRound aria-hidden /> },
+        { href: '/workspace/profile', label: t('profile'), icon: <UserRound aria-hidden />, tour: 'profile' },
       ],
     },
     ...(projects.length
@@ -175,6 +175,7 @@ export async function WorkspaceShell({
           </Link>
           {/* Small screens: the sidebar opens from the top bar, and still opens without JavaScript. */}
           <MenuDisclosure
+            summaryId="workspace-menu"
             className="group relative lg:hidden"
             summaryClassName="flex size-11 items-center justify-center rounded-control border border-field group-open:border-ink-3"
             summary={

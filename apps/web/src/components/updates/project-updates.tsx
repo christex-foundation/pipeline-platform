@@ -26,8 +26,8 @@ export async function ProjectUpdates({
   const t = await getTranslations('Updates');
   const format = await getFormatter();
   return (
-    <section aria-labelledby="updates-h" className={className}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section data-project-tour="updates-content" aria-labelledby="updates-h" className={className}>
+      <div data-project-tour="updates-intro" className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="updates-h" className={manage ? 'text-xl font-semibold' : 'text-lg font-medium'}>
             {t(manage ? 'manageTitle' : 'title')}
@@ -62,12 +62,15 @@ export async function ProjectUpdates({
         )}
       </div>
       {updates.length === 0 ? (
-        <p className="mt-5 rounded-card border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        <p
+          data-project-tour="updates-history"
+          className="mt-5 rounded-card border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground"
+        >
           {t('emptyTeam')}
         </p>
       ) : (
         // A timeline: a rail with a node per update, the date leading each entry.
-        <ol className="mt-6">
+        <ol data-project-tour="updates-history" className="mt-6">
           {updates.map((u, i) => (
             <li key={u.id} className="flex gap-4 pb-8 last:pb-0">
               {/* The rail: a dot per update (the newest in marigold) and a line down to the next one. */}

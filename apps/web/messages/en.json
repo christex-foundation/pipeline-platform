@@ -708,6 +708,15 @@
     "tokenNeverUsed": "Never used",
     "tokenHowTo": "How to connect an AI tool"
   },
+  "TourControls": {
+    "close": "Close tour",
+    "skip": "Skip tour",
+    "dismiss": "Don't show again",
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "progress": "{current} of {total}"
+  },
   "Workspace": {
     "projects": "Your projects",
     "newProject": "Register a project",
@@ -736,6 +745,32 @@
     "overview": "Overview",
     "title": "Your workspace",
     "lede": "Your projects and organizations in one place.",
+    "fundingTitle": "Funding",
+    "fundingHelp": "Track proposals and commitments on a project’s Overview or in your funder organization.",
+    "exploreProjects": "Explore projects",
+    "tour": {
+      "open": "Take a tour",
+      "projects": {
+        "title": "Projects",
+        "body": "Register and track projects you own or help maintain. New projects start as drafts you can finish over time."
+      },
+      "organizations": {
+        "title": "Organizations",
+        "body": "Create or join an organization to manage projects, work with your team, or coordinate funding."
+      },
+      "profile": {
+        "title": "Your public profile",
+        "body": "Choose the name, photo, bio, and projects people can see when they visit your profile."
+      },
+      "mobileProfile": {
+        "title": "Your public profile",
+        "body": "Open this menu and choose Public profile to manage the name, photo, bio, and projects people see."
+      },
+      "funding": {
+        "title": "Funding",
+        "body": "Explore projects to find work to support. Verified funders can propose funding from a project’s public page. Raydr tracks commitments without transferring money."
+      }
+    },
     "joinedTitle": "You’ve joined {name} as {role}",
     "joinedPublic": "You are on the team. The project’s public page shows its progress.",
     "joinedPrivate": "You are on the team. This project is not public yet; it will open from your list once it is.",
@@ -808,6 +843,139 @@
     "exportProject": "Download project data",
     "sections": "Project sections",
     "overview": "Overview",
+    "tour": {
+      "open": "Show me around",
+      "first": {
+        "tabs": {
+          "title": "Your project workspace",
+          "body": "Use Overview to prepare your draft and Settings to manage your team. After approval, more tabs open for planning work and preparing your application."
+        },
+        "readiness": {
+          "title": "How readiness works",
+          "body": "This bar tracks draft setup. After approval, your readiness score shows the percentage of the nine Digital Public Goods indicators your project meets. Use it to decide what to improve next."
+        },
+        "start": {
+          "title": "Start with Basics",
+          "body": "Write a one-line summary of what your project does and who it helps, then choose a category. If you’ve already completed Basics, continue with the next unfinished step."
+        }
+      },
+      "tabs": {
+        "overview": {
+          "navigation": {
+            "title": "Project sections",
+            "body": "Start with Overview and use the tabs here to explore the sections available to your project."
+          },
+          "indicators": {
+            "title": "Explore the indicators",
+            "body": "After an assessment, review each indicator here to see where your project meets the standard and where it needs work."
+          },
+          "readiness": {
+            "title": "Readiness and setup",
+            "body": "Finish the draft setup first. After the project is accepted and assessed, the readiness score summarizes progress across the nine Digital Public Goods indicators; it is a guide to gaps, not a pass or fail."
+          },
+          "next": {
+            "title": "What to do next",
+            "body": "Work through the setup steps on a draft. Once assessed, this area points to a useful next action, such as answering a question or moving a roadmap task forward."
+          }
+        },
+        "roadmap": {
+          "navigation": {
+            "title": "Project sections",
+            "body": "The roadmap is where you turn gaps and ideas into trackable work."
+          },
+          "intro": {
+            "title": "Plan the work",
+            "body": "Use the roadmap to organize proposed tasks, active work, and completed contributions."
+          },
+          "stages": {
+            "title": "Work at a glance",
+            "body": "These groups summarize work to decide, work in progress, and finished tasks."
+          },
+          "tasks": {
+            "title": "Filter and manage tasks",
+            "body": "Filter tasks by indicator, priority, or skill. Project maintainers can add tasks and publish eligible issues to GitHub."
+          }
+        },
+        "application": {
+          "navigation": {
+            "title": "Project sections",
+            "body": "The application uses the project information and evidence gathered elsewhere in Raydr."
+          },
+          "checklist": {
+            "title": "Application checklist",
+            "body": "This checklist shows what is complete and what still needs an answer or confirmation before you submit."
+          },
+          "answers": {
+            "title": "Application answers",
+            "body": "Review and complete each requested answer. You can export the application for the external submission portal."
+          }
+        },
+        "showcase": {
+          "navigation": {
+            "title": "Project sections",
+            "body": "The showcase is the public-facing view of your project's work."
+          },
+          "intro": {
+            "title": "Showcase",
+            "body": "Add selected images and a demo video to help visitors understand what your project does."
+          },
+          "upload": {
+            "title": "Add project media",
+            "body": "Choose media types, upload images, and add a demo video URL when you have one."
+          },
+          "media": {
+            "title": "Manage your showcase",
+            "body": "Review the media that will appear on your public project page and update it as the project changes."
+          }
+        },
+        "updates": {
+          "navigation": {
+            "title": "Project sections",
+            "body": "Updates are short announcements from your team about project progress."
+          },
+          "intro": {
+            "title": "Share an update",
+            "body": "Post a concise progress note for contributors, funders, and other people following the project."
+          },
+          "history": {
+            "title": "Update history",
+            "body": "Updates are kept in a dated timeline and appear on the public project page."
+          }
+        },
+        "rewards": {
+          "navigation": {
+            "title": "Project sections",
+            "body": "Rewards connect project tasks with commitments and sponsorship settings."
+          },
+          "intro": {
+            "title": "When you can offer rewards",
+            "body": "The proposal form appears when you have an open task and either sponsorship enabled or a funding milestone available."
+          },
+          "propose": {
+            "title": "Propose a reward",
+            "body": "Propose a reward for an open task or funding milestone, subject to the project's sponsorship setup."
+          },
+          "commitments": {
+            "title": "Track commitments",
+            "body": "Review the reward commitments connected to project tasks and follow their status."
+          }
+        },
+        "settings": {
+          "navigation": {
+            "title": "Project sections",
+            "body": "Settings holds the project details owners and maintainers manage less often."
+          },
+          "team": {
+            "title": "Project team",
+            "body": "Manage who can work on the project and what each member is allowed to do."
+          },
+          "repositories": {
+            "title": "Connected repositories",
+            "body": "During setup, connect repositories from Overview. After approval, review the connected repositories here."
+          }
+        }
+      }
+    },
     "showcase": "Showcase",
     "archiveTitle": "Archive this project",
     "archive": "Archive project",

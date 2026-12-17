@@ -9,11 +9,13 @@ import { useEffect, useRef, type ReactNode } from 'react';
  */
 export function MenuDisclosure({
   summary,
+  summaryId,
   summaryClassName,
   className,
   children,
 }: {
   summary: ReactNode;
+  summaryId?: string;
   summaryClassName?: string;
   className?: string;
   children: ReactNode;
@@ -54,6 +56,7 @@ export function MenuDisclosure({
       }}
     >
       <summary
+        id={summaryId}
         className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${summaryClassName ?? ''}`}
       >
         {summary}

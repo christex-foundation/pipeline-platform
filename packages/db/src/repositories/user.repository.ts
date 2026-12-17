@@ -39,6 +39,17 @@ export function createUserRepository(db: DbClient) {
     },
     findByEmail: (email: string) =>
       db.user.findUnique({ where: { email }, select: { id: true, email: true } }),
+    findPendingWorkspaceTour: (id: string) =>
+      db.user.findFirst({ where: { id, workspaceTourPending: true }, select: { id: true } }),
+    claimWorkspaceTour: async (id: string) =>
+      (
+        await db.user.updateMany({
+          where: { id, workspaceTourPending: true },
+          data: { workspaceTourPending: false },
+        })
+      ).count === 1,
+    claimTour: async (userId: string, tourKey: string) =>
+      (await db.userTour.createMany({ data: [{ userId, tourKey }], skipDuplicates: true })).count === 1,
     upsertProfile: (userId: string, patch: ProfilePatch) =>
       db.userProfile.upsert({
         where: { userId },

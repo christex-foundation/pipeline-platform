@@ -39,6 +39,51 @@ async function user(email: string, handle: string, roles: ('ADMIN' | 'MODERATOR'
   return { id: u.id, token };
 }
 
+// Separate sessions for the same account, isolated from the journey and accessibility tests.
+async function workspaceVisitor(device: string) {
+  const visitor = await user(`workspace-${device}@e2e.test`, `workspace-${device}`);
+  await prisma.user.update({
+    where: { id: visitor.id },
+    data: { workspaceTourPending: true, tours: { deleteMany: { tourKey: 'workspace' } } },
+  });
+  return visitor.token;
+}
+const workspaceSessions = {
+  desktop: await workspaceVisitor('desktop'),
+  mobile: await workspaceVisitor('mobile'),
+};
+
+const tourUser = await user('tour@e2e.test', 'tour');
+const secondDevice = await user('tour@e2e.test', 'tour');
+await prisma.user.update({
+  where: { id: tourUser.id },
+  data: { workspaceTourPending: true, tours: { deleteMany: {} } },
+});
+const tourProject = await prisma.project.upsert({
+  where: { slug: 'e2e-tour' },
+  create: {
+    slug: 'e2e-tour',
+    name: 'Tour test',
+    ownerUserId: tourUser.id,
+    members: { create: { userId: tourUser.id, role: 'OWNER' } },
+  },
+  update: {},
+});
+
+// The fixture bypasses createDraft, so supply its creation event for first-project eligibility.
+if (!(await prisma.auditEvent.findFirst({ where: { actorUserId: tourUser.id, action: 'project.create' } }))) {
+  await prisma.auditEvent.create({
+    data: {
+      actorKind: 'USER',
+      actorUserId: tourUser.id,
+      action: 'project.create',
+      targetType: 'project',
+      targetId: tourProject.id,
+    },
+  });
+}
+const newCreator = await user(`journey-tour-${Date.now()}@e2e.test`, 'new-creator');
+
 const owner = await user('owner@e2e.test', 'owner');
 const funder = await user('funder@e2e.test', 'funder');
 const admin = await user('admin@e2e.test', 'admin', ['ADMIN'], true);
@@ -74,6 +119,17 @@ const project = await prisma.project.upsert({
   // e2e-cleanup.ts hides it after each run; the tests need it public.
   update: { visibility: 'PUBLIC' },
 });
+// Keep first visits independent of the owner used by accessibility and journey tests.
+const tabTester = await user('project-tabs@e2e.test', 'project-tabs');
+await prisma.userTour.deleteMany({ where: { userId: tabTester.id } });
+for (const projectId of [tourProject.id, project.id]) {
+  await prisma.projectMembership.upsert({
+    where: { projectId_userId: { projectId, userId: tabTester.id } },
+    create: { projectId, userId: tabTester.id, role: 'MAINTAINER' },
+    update: {},
+  });
+}
+
 await prisma.task.upsert({
   where: { id: '00000000-0000-7000-8000-00000000e2e1' },
   create: {
@@ -127,6 +183,10 @@ writeFileSync(
       orgId: org.id,
       proposalId: proposal.id,
       journeyTaskId: JOURNEY_TASK,
+      creatorSession: newCreator.token,
+      workspaceSessions,
+      tabSession: tabTester.token,
+      tour: { projectId: tourProject.id, first: tourUser.token, second: secondDevice.token },
       sessions: { owner: owner.token, funder: funder.token, admin: admin.token },
     },
     null,

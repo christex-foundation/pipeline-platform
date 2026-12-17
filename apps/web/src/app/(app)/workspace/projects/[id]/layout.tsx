@@ -1,4 +1,5 @@
 import { DomainError } from '@pipeline/domain';
+import { Suspense } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -10,6 +11,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { AssistantDock } from './assistant/dock';
+import { ProjectWorkspaceTour } from './project-workspace-tour';
+import { claimProjectTour } from '../../actions';
 
 /** Every project page shares the name, the state and the tabs, so the owner always knows where they are. */
 export default async function ProjectLayout({
@@ -66,17 +69,27 @@ export default async function ProjectLayout({
             </p>
           </div>
           {/* The public page sits with the name, not as a card between the tabs and the work. */}
-          {isPublic && (
-            <div className="flex flex-wrap items-center gap-2">
-              <a href={`/projects/${project.slug}`} className={buttonVariants({ variant: 'ghost' })}>
-                {t('publicView')}
-                <ExternalLink aria-hidden data-icon="inline-end" />
-              </a>
-              <ShareLink path={`/projects/${project.slug}`} title={project.name} />
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Suspense fallback={null}>
+              <ProjectWorkspaceTour
+                claim={claimProjectTour.bind(null, id)}
+                draft={project.state === 'DRAFT'}
+                tabPaths={tabs.map(({ href }) => href)}
+                base={base}
+              />
+            </Suspense>
+            {isPublic && (
+              <>
+                <a href={`/projects/${project.slug}`} className={buttonVariants({ variant: 'ghost' })}>
+                  {t('publicView')}
+                  <ExternalLink aria-hidden data-icon="inline-end" />
+                </a>
+                <ShareLink path={`/projects/${project.slug}`} title={project.name} />
+              </>
+            )}
+          </div>
         </div>
-        <nav aria-label={t('sections')} className="border-b border-border">
+        <nav data-project-tour="navigation" aria-label={t('sections')} className="border-b border-border">
           <NavLinks offset={-1} items={tabs} />
         </nav>
       </header>

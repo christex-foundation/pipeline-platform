@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-export type SideItem = { href: string; label: string; icon?: ReactNode; exact?: boolean };
+export type SideItem = { href: string; label: string; icon?: ReactNode; exact?: boolean; tour?: string };
 
 /** Workspace sidebar: the highlight, with its marigold edge, slides between items as you navigate. */
 export function SideNav({ groups }: { groups: { title?: string; items: SideItem[] }[] }) {
@@ -41,6 +41,7 @@ export function SideNav({ groups }: { groups: { title?: string; items: SideItem[
                 <Link
                   href={i.href}
                   aria-current={active(i) ? 'page' : undefined}
+                  data-workspace-tour={i.tour}
                   className="relative flex items-center gap-2.5 rounded-control px-3 py-2 text-sm text-muted-foreground pointer-coarse:py-3 transition-colors duration-(--dur-micro) hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
                 >
                   {i.icon}

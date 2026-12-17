@@ -32,21 +32,25 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
 
   return (
     <div className="space-y-10 [&>:first-child]:border-t-0 [&>:first-child]:pt-0">
-      <SettingsRow id="repos-h" title={t('repositories')}>
-        {editable && canEdit ? (
-          <p className="max-w-[70ch] text-sm text-muted-foreground">{t('reposInSetup')}</p>
-        ) : (
-          <Repositories
-            projectId={project.id}
-            repos={repos}
-            canManage={canEdit}
-            requested={requested}
-            locked={['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state)}
-          />
-        )}
-      </SettingsRow>
+      <div data-project-tour="settings-repositories">
+        <SettingsRow id="repos-h" title={t('repositories')}>
+          {editable && canEdit ? (
+            <p className="max-w-[70ch] text-sm text-muted-foreground">{t('reposInSetup')}</p>
+          ) : (
+            <Repositories
+              projectId={project.id}
+              repos={repos}
+              canManage={canEdit}
+              requested={requested}
+              locked={['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state)}
+            />
+          )}
+        </SettingsRow>
+      </div>
 
-      <Members projectId={project.id} team={team} myRole={me ?? null} />
+      <div data-project-tour="settings-team">
+        <Members projectId={project.id} team={team} myRole={me ?? null} />
+      </div>
 
       {runs.length > 0 && <Runs runs={runs} />}
 

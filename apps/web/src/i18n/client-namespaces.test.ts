@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ADMIN_NAMESPACES, CLIENT_NAMESPACES } from './client-namespaces';
 
-const SRC = new URL('..', import.meta.url).pathname;
+const SRC = fileURLToPath(new URL('..', import.meta.url));
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
@@ -18,11 +19,13 @@ describe('client messages', () => {
       const s = readFileSync(file, 'utf8');
       const client = /^\s*['"]use client['"]/.test(s);
       // Files without the directive outside app/ (components, lib) may be rendered by client components.
-      if (!client && file.includes(`${SRC}app/`)) continue;
+      if (!client && file.startsWith(join(SRC, 'app') + sep)) continue;
       for (const m of s.matchAll(/useTranslations\(([^)]*)\)/g)) {
         const arg = m[1]!.trim();
         expect(arg, `${file}: use a literal namespace so it can be shipped`).toMatch(/^['"][\w.]+['"]$/);
-        (file.includes(`${SRC}app/admin/`) ? admin : used).add(arg.slice(1, -1).split('.')[0]!);
+        (file.startsWith(join(SRC, 'app', 'admin') + sep) ? admin : used).add(
+          arg.slice(1, -1).split('.')[0]!,
+        );
       }
     }
     const site: readonly string[] = CLIENT_NAMESPACES;

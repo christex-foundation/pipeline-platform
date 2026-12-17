@@ -33,6 +33,7 @@ model User {
   image              String?
   status             UserStatus          @default(ACTIVE)
   revision           Int                 @default(0)
+  workspaceTourPending Boolean            @default(false)
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
   accounts           Account[]
@@ -47,6 +48,17 @@ model User {
   contributorProfile ContributorProfile?
   matchExplanations  MatchExplanation[]
   platformAdmin      PlatformAdmin?      @relation("AdminUser")
+  tours               UserTour[]
+}
+
+/// A guided tour is offered once per user and tour key; closing it counts as seen.
+model UserTour {
+  userId  String   @db.Uuid
+  tourKey String
+  seenAt  DateTime @default(now())
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tourKey])
 }
 
 model Account {
