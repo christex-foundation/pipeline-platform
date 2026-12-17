@@ -49,6 +49,6 @@ export const DatasetQuery = z.object({ format: z.enum(['json', 'csv']).default('
 
 export const datasetSchema = (kind: DatasetKind) => ({
   $id: `pipeline:dataset:${kind}`,
-  title: `Pipeline public ${kind}`,
+  title: `Raydr public ${kind}`,
   ...z.toJSONSchema(z.array(DATASETS[kind])),
 });
