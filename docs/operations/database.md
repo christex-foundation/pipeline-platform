@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL via Prisma 7 (`packages/db`). Supabase hosts Postgres in staging/production; Compose runs it locally.
+PostgreSQL via Prisma 7 (`packages/db`). Neon hosts Postgres in production; Compose runs it locally.
 
 ## Roles
 
@@ -9,14 +9,18 @@ PostgreSQL via Prisma 7 (`packages/db`). Supabase hosts Postgres in staging/prod
 | `pipeline_migrator` | `prisma migrate deploy`, seed | Owns the `public` schema (DDL) |
 | `pipeline_app` | web and worker at runtime | `SELECT/INSERT/UPDATE/DELETE` on tables via default privileges; **no** `UPDATE/DELETE/TRUNCATE` on `AuditEvent` |
 
-Locally, `docker/postgres/init.sql` creates both roles the first time the volume is created. On Supabase, run the
-same statements once as the `postgres` user (drop `CREATEDB`, use generated passwords), then run migrations as
-`pipeline_migrator` so the default privileges apply to every table it creates.
+Locally, `docker/postgres/init.sql` creates both roles the first time the volume is created. On Neon, either run the
+same statements once as the project owner (drop `CREATEDB`, use generated passwords), or use the owner role for both
+URLs. Whichever role the web app uses must be able to read every table the migrations create: with separate roles,
+run migrations as `pipeline_migrator` so the default privileges apply.
 
 ## Connections
 
-- `DATABASE_URL` — runtime, as `pipeline_app`. Hosted: the Supabase **pooler in transaction mode**.
-- `MIGRATE_DATABASE_URL` — migrations and seed, as `pipeline_migrator`, over a **direct** connection.
+- `DATABASE_URL` — runtime, as `pipeline_app`. Hosted: Neon's **pooled** connection string (host contains `-pooler`).
+- `MIGRATE_DATABASE_URL` — migrations and seed, as `pipeline_migrator`, over a **direct** connection (Neon's
+  connection string with pooling off: no `-pooler` in the host). Prisma migrations don't work through the pooler.
+  It must point at the same Neon project and branch as `DATABASE_URL`, or migrations run against the wrong database and
+  the deploy still reports success.
 
 ## Commands
 
