@@ -25,7 +25,7 @@
 
 ## Processors (to confirm with agreements)
 
-Vercel (web hosting), Railway (worker host), Supabase or other Postgres host, Upstash (Redis), Resend (email),
+Vercel (web hosting), Railway (worker host), Neon (Postgres), Upstash (Redis), Resend (email),
 Cloudinary (object storage), GitHub (identity, repositories), Google (identity), Anthropic (AI). Self-hosters can replace each with the
 documented open alternative (see `docs/compliance/indicator-4.md`).
 

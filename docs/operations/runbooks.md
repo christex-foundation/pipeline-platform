@@ -50,7 +50,7 @@ Vercel → Deployments → promote the previous production deployment. Migration
 build works against the newer schema.
 
 ## Backups and restore
-- **Backups:** the managed Postgres host's daily backups with point-in-time recovery (Supabase: enable PITR). Object
+- **Backups:** the managed Postgres host's daily backups with point-in-time recovery (Neon: keep the history retention window long enough for point-in-time restore). Object
   storage: bucket versioning on. Redis holds no unique data (the outbox is in Postgres).
 - **Targets (👤 confirm):** RPO ≤ 24 h (≤ 5 min with PITR), RTO ≤ 8 h.
 - **Restore:** restore into a **new** database, point `DATABASE_URL`/`MIGRATE_DATABASE_URL` at it, run

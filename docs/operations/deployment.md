@@ -3,8 +3,8 @@
 | Environment | Web | Worker | Postgres / Redis | Trigger |
 | --- | --- | --- | --- | --- |
 | `local` | `pnpm dev` or Compose `app` profile | Compose or `pnpm --filter @pipeline/worker dev` | Compose | — |
-| `preview` | Vercel preview per PR | none (jobs wait in the outbox) | preview database (Neon/Supabase branch optional) | every PR |
-| `production` | Vercel, production domain | Railway (`apps/worker/Dockerfile`) | managed Postgres + Redis | merge to `main` (both deploy automatically) |
+| `preview` | Vercel preview per PR | none (jobs wait in the outbox) | preview database (Neon branch optional) | every PR |
+| `production` | Vercel, production domain | Railway (`apps/worker/Dockerfile`) | Neon Postgres + managed Redis | merge to `main` (both deploy automatically) |
 
 Keep web, worker, Postgres and Redis in the same region (or adjacent ones). Everything goes over TLS: `sslmode=require` on
 Postgres URLs, `rediss://` for Redis, HTTPS only for the web app (which also enables the `__Host-` session cookie).
@@ -33,8 +33,10 @@ and the reference-data seed (an upsert), all as the migrator role. Railway runs 
 traffic; if it fails, the deploy stops and the previous worker keeps running. The Compose `migrate` service runs the
 same script.
 
-The Railway worker service needs `MIGRATE_DATABASE_URL` (the migrator role, direct connection) next to
-`DATABASE_URL`. Keep migrations expand/contract so the live web and worker keep working during the change.
+The Railway worker service needs `MIGRATE_DATABASE_URL` (the migrator role, Neon's direct connection) next to
+`DATABASE_URL`, both pointing at the production Neon database that Vercel's `DATABASE_URL` uses. If it points
+anywhere else, the pre-deploy step migrates that database, the deploy still succeeds, and the web app fails on the
+missing tables. After a deploy with a migration, check `_prisma_migrations` in production. Keep migrations expand/contract so the live web and worker keep working during the change.
 
 ## Supply chain
 

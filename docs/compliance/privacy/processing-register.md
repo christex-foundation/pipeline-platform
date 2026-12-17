@@ -35,7 +35,7 @@ Lawful bases and retention periods below are **proposals for legal review** (ðŸ‘
 | --- | --- | --- | --- |
 | Vercel | web hosting | all web traffic | DPA + SCCs |
 | AWS | worker host, secrets | job data, secrets | DPA + SCCs |
-| Supabase (or other Postgres host) | database | everything stored | DPA + SCCs |
+| Neon (Postgres host) | database | everything stored | DPA + SCCs |
 | Upstash | Redis queue | job ids and payload references (no personal content by design) | DPA + SCCs |
 | Resend | email delivery | email addresses, message content | DPA + SCCs |
 | Cloudinary | object storage | uploaded profile and project images | DPA + SCCs |

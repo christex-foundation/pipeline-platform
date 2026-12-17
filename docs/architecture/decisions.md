@@ -13,7 +13,7 @@ Status: **Proposed** (awaiting owner) · **Accepted** · **Replaced**.
 | D-03 | Auth fallback | GitHub + Google OAuth; email magic link as the provider-independent path (built); generic OIDC (Keycloak) documented for self-hosters | Proposed | — (magic link already works) |
 | D-04 | Privileged MFA | Pipeline-enforced TOTP step-up for platform admins | Proposed | P1 admin features |
 | D-05 | AI data-handling policy | see below | Proposed | Live AI provider use |
-| D-06 | Hosting | Vercel (web), EC2 (worker), Supabase Postgres, Upstash Redis fixed plan, Resend email + Cloudinary storage, one region close to users | Proposed | staging setup, credentials |
+| D-06 | Hosting | Vercel (web), Railway (worker), Neon Postgres, Upstash Redis fixed plan, Resend email + Cloudinary storage, one region close to users | Accepted | staging setup, credentials |
 | D-07 | Public contacts | a shared mailbox for security, conduct and privacy (e.g. `security@`, `conduct@`, `privacy@` on the owner's domain) | Proposed | `GOVERNANCE.md` contacts, `CODE_OF_CONDUCT.md` reporting |
 | D-08 | Contributor activity window | 90 days, configurable per deployment | Proposed | P2 |
 | D-09 | Retention periods | proposed in P4.3 with legal input | Deferred | P4.3 |
