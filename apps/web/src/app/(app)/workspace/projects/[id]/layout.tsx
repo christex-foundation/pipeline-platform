@@ -72,7 +72,8 @@ export default async function ProjectLayout({
           <div className="flex flex-wrap items-center gap-2">
             <Suspense fallback={null}>
               <ProjectWorkspaceTour
-                claim={claimProjectTour}
+                claim={claimProjectTour.bind(null, id)}
+                draft={project.state === 'DRAFT'}
                 tabPaths={tabs.map(({ href }) => href)}
                 base={base}
               />

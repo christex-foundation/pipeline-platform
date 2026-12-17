@@ -109,6 +109,13 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
       });
     },
 
+    async claimFirstProjectTour(actor: Actor, projectId: string) {
+      const { userId } = requireUser(actor);
+      const first = await uow.read.audit.firstProjectCreatedBy(userId);
+      if (!first || first.targetId !== projectId) return false;
+      return uow.read.users.claimTour(userId, 'project.first');
+    },
+
     /** Drafts and private data: members and scoped admins only. Everyone else gets 404. */
     async getForOwner(actor: Actor, projectId: string) {
       const { project, ctx } = await loadProjectForAuthz(uow.read, actor, projectId, clock.now());

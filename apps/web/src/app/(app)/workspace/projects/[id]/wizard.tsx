@@ -157,7 +157,7 @@ export function Wizard(props: {
   return (
     // Steps down the side on wide screens, so the step in hand gets the width and the path stays in view.
     <section aria-labelledby="wizard-h" className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
-      <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
+      <div data-project-tour="setup-progress" className="space-y-3 lg:sticky lg:top-24 lg:self-start">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="wizard-h" className="text-lg font-medium">
             {t('title')}
@@ -213,7 +213,7 @@ export function Wizard(props: {
         data-project-tour="overview-next"
         className="min-w-0 space-y-6 rounded-card border border-border bg-card p-5 sm:p-7"
       >
-        <header className="space-y-1">
+        <header data-project-tour="setup-start" className="space-y-1">
           <p className="text-xs text-muted-foreground tabular-nums">
             {t('stepOf', { n: step + 1, total: STEPS.length })}
           </p>
