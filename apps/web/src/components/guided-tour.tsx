@@ -4,7 +4,7 @@ import type { DriveStep, Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
 import { CircleHelp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import styles from './guided-tour.module.css';
 
@@ -29,6 +29,7 @@ export function GuidedTour({
 }) {
   const t = useTranslations(namespace);
   const driverRef = useRef<Driver | null>(null);
+  const [suppressed, setSuppressed] = useState(false);
   const loading = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
@@ -53,13 +54,21 @@ export function GuidedTour({
               title: t(`${step.copy}.title`),
               description: t(`${step.copy}.body`),
               ...(step.side ? { side: step.side } : {}),
-              onPopoverRender: ({ footerButtons }, { driver: active }) => {
+              onPopoverRender: ({ description, footerButtons }, { driver: active }) => {
                 const skip = document.createElement('button');
                 skip.type = 'button';
                 skip.className = styles.skip ?? '';
                 skip.textContent = t('skip');
                 skip.addEventListener('click', () => active.destroy());
                 footerButtons.prepend(skip);
+                if (!restoreFocus.current) {
+                  const dismiss = document.createElement('button');
+                  dismiss.type = 'button';
+                  dismiss.className = styles.dismiss ?? '';
+                  dismiss.textContent = t('dismiss');
+                  dismiss.addEventListener('click', () => active.destroy());
+                  description.after(dismiss);
+                }
               },
             },
           },
@@ -95,13 +104,15 @@ export function GuidedTour({
   }, [steps, t]);
 
   useEffect(() => {
-    if (!autoStart || autoStarted.current.has(tourKey)) return;
+    if (autoStarted.current.has(tourKey)) return;
     let mounted = true;
-    const pending = claimPromises.current.get(tourKey) ?? claim();
-    claimPromises.current.set(tourKey, pending);
+    const pending = autoStart ? (claimPromises.current.get(tourKey) ?? claim()) : Promise.resolve(false);
+    if (autoStart) claimPromises.current.set(tourKey, pending);
     void pending
       .then((claimed) => {
-        if (!mounted || !claimed || autoStarted.current.has(tourKey)) return;
+        if (!mounted) return;
+        setSuppressed(!claimed);
+        if (!claimed || autoStarted.current.has(tourKey)) return;
         autoStarted.current.add(tourKey);
         return run();
       })
@@ -117,6 +128,7 @@ export function GuidedTour({
   return (
     <Button
       ref={trigger}
+      data-tour-suppressed={suppressed}
       type="button"
       variant="ghost"
       size="sm"

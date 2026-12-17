@@ -72,3 +72,16 @@
   order: -1;
   margin-right: auto;
 }
+
+.popover button.dismiss {
+  display: block;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  cursor: pointer;
+}

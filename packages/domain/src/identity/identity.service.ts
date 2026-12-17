@@ -74,7 +74,12 @@ export function createIdentityService({ uow, clock, totp, secretBox, stepUpRequi
     },
 
     async claimWorkspaceTour(actor: Actor) {
-      return uow.read.users.claimWorkspaceTour(requireUser(actor).userId);
+      const { userId } = requireUser(actor);
+      // Keep first-login eligibility and the per-user history in sync across devices.
+      return uow.run(async ({ users }) => {
+        if (!(await users.claimWorkspaceTour(userId))) return false;
+        return users.claimTour(userId, 'workspace');
+      });
     },
 
     async claimTour(actor: Actor, tourKey: string) {
