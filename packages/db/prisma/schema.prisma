@@ -37,6 +37,7 @@ model User {
   updatedAt          DateTime            @updatedAt
   accounts           Account[]
   sessions           Session[]
+  apiTokens          ApiToken[]
   profile            UserProfile?
   totp               TotpCredential?
   memberships        Membership[]
@@ -80,6 +81,23 @@ model Session {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Personal access token for the MCP server (#146). Only the SHA-256 hash is stored; the token is shown once.
+model ApiToken {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  name       String
+  tokenHash  String    @unique
+  /// First characters of the token, so the user can tell tokens apart.
+  prefix     String
+  scopes     String[]
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
