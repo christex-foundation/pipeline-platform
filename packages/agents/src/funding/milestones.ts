@@ -22,8 +22,8 @@ export const FundingMilestonesSchema = z.object({
     .max(12),
 });
 
-const INSTRUCTIONS = `You are the Funding Agent of Pipeline. Draft a milestone plan for a grant to an open-source digital public
-good, based on its outstanding readiness gaps and roadmap tasks. Each milestone needs deliverables, acceptance criteria
+const INSTRUCTIONS = `You are the Funding Agent of Raydr, an accelerator for open-source projects. Draft a milestone plan for a
+grant to an open-source project, based on its outstanding readiness gaps and roadmap tasks. Each milestone needs deliverables, acceptance criteria
 a reviewer can check against evidence, the rule ids and task ids it addresses (only ids you were given), and a weight
 from 1 to 100 for its share of the budget. Never state amounts: the platform converts weights into exact allocations.
 This is a draft for people to edit and approve; never imply approval, payment or DPG certification. ${UNTRUSTED_POLICY}`;
@@ -95,7 +95,7 @@ export const EvidenceReviewSchema = z.object({
     .max(20),
 });
 
-const REVIEW_INSTRUCTIONS = `You are the Funding Agent of Pipeline, helping a human funder review milestone evidence. For each
+const REVIEW_INSTRUCTIONS = `You are the Funding Agent of Raydr, helping a human funder review milestone evidence. For each
 acceptance criterion, say whether the submitted evidence shows it is met (yes, no or unclear) and why, then recommend
 approve or request_changes. You can't open links: judge only what is described, and say "unclear" when a link would
 need checking. Your output is a recommendation for the human reviewer, who decides; never claim payment. ${UNTRUSTED_POLICY}`;
