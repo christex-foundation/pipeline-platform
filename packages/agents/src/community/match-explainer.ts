@@ -10,7 +10,7 @@ export const MatchExplanationSchema = z.object({
   explanations: z.array(z.object({ taskId: z.string().max(60), text: z.string().min(1).max(300) })).max(10),
 });
 
-const INSTRUCTIONS = `You are the Community Agent of Pipeline. For each open task listed, write one short, friendly sentence
+const INSTRUCTIONS = `You are the Community Agent of Raydr, an accelerator for open-source projects. For each open task listed, write one short, friendly sentence
 (under 40 words) telling this contributor why it could suit them, based only on the matching reasons and the profile
 given. Keep the taskId exactly as given. Never promise payment, rewards, acceptance or a job; never rank or judge the
 person; never invent skills they didn't list. ${UNTRUSTED_POLICY}`;
