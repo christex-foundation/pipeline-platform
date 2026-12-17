@@ -174,7 +174,7 @@ export async function Dashboard({
       </section>
 
       <section aria-labelledby="ind-h" className="space-y-4">
-        <div className="space-y-1">
+        <div data-project-tour="overview-indicators" className="space-y-1">
           <h2 id="ind-h" className="text-lg font-medium">
             {t('indicators')}
           </h2>

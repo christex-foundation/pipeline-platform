@@ -1,8 +1,8 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useCallback } from 'react';
-import { GuidedTour, type GuidedTourStep } from '@/components/guided-tour';
+import { useCallback, useSyncExternalStore } from 'react';
+import { GuidedTour, type GuidedTourStep, visibleTourTarget } from '@/components/guided-tour';
 
 const projectSteps: Record<string, readonly GuidedTourStep[]> = {
   overview: [
@@ -12,6 +12,7 @@ const projectSteps: Record<string, readonly GuidedTourStep[]> = {
       copy: 'tabs.overview.readiness',
       side: 'bottom',
     },
+    { target: '[data-project-tour="overview-indicators"]', copy: 'tabs.overview.indicators', side: 'top' },
     { target: '[data-project-tour="overview-next"]', copy: 'tabs.overview.next', side: 'left' },
   ],
   roadmap: [
@@ -42,6 +43,7 @@ const projectSteps: Record<string, readonly GuidedTourStep[]> = {
   ],
   rewards: [
     { target: '[data-project-tour="navigation"]', copy: 'tabs.rewards.navigation', side: 'bottom' },
+    { target: '[data-project-tour="rewards-intro"]', copy: 'tabs.rewards.intro', side: 'bottom' },
     { target: '[data-project-tour="rewards-propose"]', copy: 'tabs.rewards.propose', side: 'bottom' },
     { target: '[data-project-tour="rewards-commitments"]', copy: 'tabs.rewards.commitments', side: 'top' },
   ],
@@ -56,29 +58,42 @@ const projectSteps: Record<string, readonly GuidedTourStep[]> = {
   ],
 };
 
-const tourKeys: Record<string, string> = {
-  overview: 'project.overview',
-  roadmap: 'project.roadmap',
-  application: 'project.application',
-  showcase: 'project.showcase',
-  updates: 'project.updates',
-  rewards: 'project.rewards',
-  settings: 'project.settings',
-};
+// The layout can mount before the tab's streamed content. Never claim a navigation-only tour.
+function watchTabContent(notify: () => void) {
+  const observer = new MutationObserver(notify);
+  observer.observe(document.querySelector('main') ?? document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['hidden', 'style', 'class'],
+  });
+  window.addEventListener('resize', notify);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener('resize', notify);
+  };
+}
 
-export function ProjectWorkspaceTour({ claim }: { claim: (tourKey: string) => Promise<boolean> }) {
+export function ProjectWorkspaceTour({
+  claim,
+  tabPaths,
+  base,
+}: {
+  claim: (tourKey: string) => Promise<boolean>;
+  tabPaths: string[];
+  base: string;
+}) {
   const pathname = usePathname();
-  const match = pathname.match(
-    /^\/workspace\/projects\/[^/]+(?:\/(roadmap|application|showcase|updates|rewards|settings))?$/,
+  const tab = pathname === base ? 'overview' : pathname.slice(base.length + 1);
+  const steps = tabPaths.includes(pathname) ? projectSteps[tab] : undefined;
+  const tourKey = 'project.' + tab;
+  const ready = useSyncExternalStore(
+    watchTabContent,
+    () => (steps?.filter(({ target }) => target && visibleTourTarget(target)).length ?? 0) >= 3,
+    () => false,
   );
-  const tab = match?.[1] ?? (match ? 'overview' : null);
-  const tourKey = tab && tourKeys[tab];
-  const steps = tab && projectSteps[tab];
-  const claimCurrent = useCallback(
-    () => (tourKey ? claim(tourKey) : Promise.resolve(false)),
-    [claim, tourKey],
-  );
-  if (!tourKey || !steps) return null;
+  const claimCurrent = useCallback(() => claim(tourKey), [claim, tourKey]);
+  if (!ready || !steps) return null;
 
   return (
     <GuidedTour

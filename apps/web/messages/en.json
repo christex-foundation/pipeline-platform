@@ -826,7 +826,11 @@
         "overview": {
           "navigation": {
             "title": "Project sections",
-            "body": "Use these tabs to move between project progress, planning, applications, updates, and settings."
+            "body": "Start with Overview and use the tabs here to explore the sections available to your project."
+          },
+          "indicators": {
+            "title": "Explore the indicators",
+            "body": "After an assessment, review each indicator here to see where your project meets the standard and where it needs work."
           },
           "readiness": {
             "title": "Readiness and setup",
@@ -906,6 +910,10 @@
             "title": "Project sections",
             "body": "Rewards connect project tasks with commitments and sponsorship settings."
           },
+          "intro": {
+            "title": "When you can offer rewards",
+            "body": "The proposal form appears when you have an open task and either sponsorship enabled or a funding milestone available."
+          },
           "propose": {
             "title": "Propose a reward",
             "body": "Propose a reward for an open task or funding milestone, subject to the project's sponsorship setup."
@@ -926,7 +934,7 @@
           },
           "repositories": {
             "title": "Connected repositories",
-            "body": "Connect or manage the GitHub repositories used for project evidence and roadmap issues."
+            "body": "During setup, connect repositories from Overview. After approval, review the connected repositories here."
           }
         }
       }

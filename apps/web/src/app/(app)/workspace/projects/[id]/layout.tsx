@@ -71,7 +71,11 @@ export default async function ProjectLayout({
           {/* The public page sits with the name, not as a card between the tabs and the work. */}
           <div className="flex flex-wrap items-center gap-2">
             <Suspense fallback={null}>
-              <ProjectWorkspaceTour claim={claimProjectTour} />
+              <ProjectWorkspaceTour
+                claim={claimProjectTour}
+                tabPaths={tabs.map(({ href }) => href)}
+                base={base}
+              />
             </Suspense>
             {isPublic && (
               <>

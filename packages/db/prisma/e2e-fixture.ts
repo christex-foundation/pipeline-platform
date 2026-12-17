@@ -92,6 +92,17 @@ const project = await prisma.project.upsert({
   // e2e-cleanup.ts hides it after each run; the tests need it public.
   update: { visibility: 'PUBLIC' },
 });
+// Keep first visits independent of the owner used by accessibility and journey tests.
+const tabTester = await user('project-tabs@e2e.test', 'project-tabs');
+await prisma.userTour.deleteMany({ where: { userId: tabTester.id } });
+for (const projectId of [tourProject.id, project.id]) {
+  await prisma.projectMembership.upsert({
+    where: { projectId_userId: { projectId, userId: tabTester.id } },
+    create: { projectId, userId: tabTester.id, role: 'MAINTAINER' },
+    update: {},
+  });
+}
+
 await prisma.task.upsert({
   where: { id: '00000000-0000-7000-8000-00000000e2e1' },
   create: {
@@ -145,6 +156,7 @@ writeFileSync(
       orgId: org.id,
       proposalId: proposal.id,
       journeyTaskId: JOURNEY_TASK,
+      tabSession: tabTester.token,
       tour: { projectId: tourProject.id, first: tourUser.token, second: secondDevice.token },
       sessions: { owner: owner.token, funder: funder.token, admin: admin.token },
     },
