@@ -49,6 +49,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     '/tour',
     '/terms',
     '/guidelines',
+    '/ai-tools',
     '/signin',
     '/admin/signin',
     `/projects/${fx.slug}`,
