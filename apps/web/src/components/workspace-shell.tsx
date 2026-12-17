@@ -175,6 +175,7 @@ export async function WorkspaceShell({
           </Link>
           {/* Small screens: the sidebar opens from the top bar, and still opens without JavaScript. */}
           <MenuDisclosure
+            summaryId="workspace-menu"
             className="group relative lg:hidden"
             summaryClassName="flex size-11 items-center justify-center rounded-control border border-field group-open:border-ink-3"
             summary={

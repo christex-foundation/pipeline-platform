@@ -40,6 +40,19 @@ async function user(email: string, handle: string, roles: ('ADMIN' | 'MODERATOR'
 }
 
 // Separate sessions for the same account, isolated from the journey and accessibility tests.
+async function workspaceVisitor(device: string) {
+  const visitor = await user(`workspace-${device}@e2e.test`, `workspace-${device}`);
+  await prisma.user.update({
+    where: { id: visitor.id },
+    data: { workspaceTourPending: true, tours: { deleteMany: { tourKey: 'workspace' } } },
+  });
+  return visitor.token;
+}
+const workspaceSessions = {
+  desktop: await workspaceVisitor('desktop'),
+  mobile: await workspaceVisitor('mobile'),
+};
+
 const tourUser = await user('tour@e2e.test', 'tour');
 const secondDevice = await user('tour@e2e.test', 'tour');
 await prisma.user.update({
@@ -171,6 +184,7 @@ writeFileSync(
       proposalId: proposal.id,
       journeyTaskId: JOURNEY_TASK,
       creatorSession: newCreator.token,
+      workspaceSessions,
       tabSession: tabTester.token,
       tour: { projectId: tourProject.id, first: tourUser.token, second: secondDevice.token },
       sessions: { owner: owner.token, funder: funder.token, admin: admin.token },

@@ -151,35 +151,50 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
             </ul>
           )}
         </section>
-        <section
-          data-workspace-tour="organizations"
-          aria-labelledby="orgs-h"
-          className="space-y-4 lg:border-l lg:border-border lg:pl-8"
-        >
-          <h2 id="orgs-h" className="text-lg font-medium">
-            {t('orgs')}
-          </h2>
-          {orgs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('noOrgs')}</p>
-          ) : (
-            <ul className="divide-y divide-border border-y border-border">
-              {orgs.map((m) => (
-                <li key={m.org.id}>
-                  <Link
-                    href={`/workspace/orgs/${m.org.id}`}
-                    className="flex items-center justify-between gap-3 py-3 text-sm hover:text-signal-text"
-                  >
-                    <span className="truncate font-medium">{m.org.name}</span>
-                    <span className="shrink-0 text-muted-foreground">{t(`orgRoles.${m.role}`)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link href="/workspace/orgs/new" className={buttonVariants({ variant: 'outline' })}>
-            {t('newOrg')}
-          </Link>
-        </section>
+        <div className="space-y-8 lg:border-l lg:border-border lg:pl-8">
+          <section data-workspace-tour="organizations" aria-labelledby="orgs-h" className="space-y-4">
+            <h2 id="orgs-h" className="text-lg font-medium">
+              {t('orgs')}
+            </h2>
+            {orgs.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('noOrgs')}</p>
+            ) : (
+              <ul className="divide-y divide-border border-y border-border">
+                {orgs.map((m) => (
+                  <li key={m.org.id}>
+                    <Link
+                      href={`/workspace/orgs/${m.org.id}`}
+                      className="flex items-center justify-between gap-3 py-3 text-sm hover:text-signal-text"
+                    >
+                      <span className="truncate font-medium">{m.org.name}</span>
+                      <span className="shrink-0 text-muted-foreground">{t(`orgRoles.${m.role}`)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link href="/workspace/orgs/new" className={buttonVariants({ variant: 'outline' })}>
+              {t('newOrg')}
+            </Link>
+          </section>
+          <section
+            data-workspace-tour="funding"
+            aria-labelledby="funding-h"
+            className="space-y-3 border-t border-border pt-6"
+          >
+            <h2 id="funding-h" className="text-lg font-medium">
+              {t('fundingTitle')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('fundingHelp')}</p>
+            <Link
+              href="/explore"
+              className="inline-flex items-center gap-2 text-sm font-medium text-signal-text hover:underline"
+            >
+              {t('exploreProjects')}
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </section>
+        </div>
       </div>
     </main>
   );
