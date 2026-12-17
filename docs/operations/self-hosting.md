@@ -1,6 +1,6 @@
 # Self-hosting Pipeline (P4.6)
 
-Pipeline runs on any machine with Docker. No Vercel, AWS, Cloudflare, Supabase, Upstash, Google or Anthropic account
+Pipeline runs on any machine with Docker. No Vercel, AWS, Cloudflare, Neon, Upstash, Google or Anthropic account
 is needed: every provider sits behind an adapter with an open alternative. CI proves this on every change to the
 stack (`.github/workflows/selfhost.yml`): on every change it boots Compose on a clean runner with no cloud credentials
 and runs the core journeys (magic-link sign-in, registration through worker screening to admission and public
@@ -10,7 +10,7 @@ listing, task requests, application export) and the accessibility suite against 
 
 | Service | Image | Replaces |
 | --- | --- | --- |
-| `postgres` | PostgreSQL 18 | Supabase |
+| `postgres` | PostgreSQL 18 | Neon |
 | `redis` | Redis 8 (`noeviction`, AOF) | Upstash |
 | `s3` | RustFS (Apache-2.0, S3 API; MinIO or Garage work too) | Cloudinary |
 | `mailpit` | Mailpit (dev); use your SMTP server in production | Resend |

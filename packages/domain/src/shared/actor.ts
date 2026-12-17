@@ -11,6 +11,8 @@ export type Actor =
       sessionId?: string;
       /** Admin step-up (TOTP) is valid until this time; set from the session, never from the client. */
       elevatedUntil?: Date;
+      /** Set only for a personal access token (MCP server): what the token may do. Never elevated, never staff. */
+      tokenScopes?: readonly string[];
     }
   | { kind: 'system'; name: string }
   | { kind: 'agent'; agentName: string; onBehalfOfUserId?: string; capabilities: readonly string[] };

@@ -17,6 +17,12 @@ export const ProfilePatchBody = z
   })
   .partial()
   .strict();
+export const API_TOKEN_SCOPES = ['read', 'tasks:write'] as const;
+export type ApiTokenScope = (typeof API_TOKEN_SCOPES)[number];
+export const ApiTokenCreateBody = z.object({
+  name: z.string().trim().min(1).max(60),
+  scopes: z.array(z.enum(API_TOKEN_SCOPES)).min(1).max(API_TOKEN_SCOPES.length),
+});
 export const TotpCodeBody = z.object({ code: z.string().regex(/^\d{6}$/) });
 export const DeletionRequestBody = z.object({ note: z.string().max(2000).optional() });
 export const AccessGrantBody = z.object({

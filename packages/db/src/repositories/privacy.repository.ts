@@ -32,6 +32,7 @@ export function createPrivacyRepository(db: DbClient) {
         user,
         accounts,
         sessions,
+        apiTokens,
         totp,
         profile,
         contributor,
@@ -68,6 +69,17 @@ export function createPrivacyRepository(db: DbClient) {
         db.session.findMany({
           where: { userId },
           select: { createdAt: true, expires: true, userAgent: true },
+        }),
+        db.apiToken.findMany({
+          where: { userId },
+          select: {
+            name: true,
+            prefix: true,
+            scopes: true,
+            createdAt: true,
+            expiresAt: true,
+            lastUsedAt: true,
+          },
         }),
         db.totpCredential.findUnique({ where: { userId }, select: { confirmedAt: true } }),
         db.userProfile.findUnique({ where: { userId } }),
@@ -118,6 +130,7 @@ export function createPrivacyRepository(db: DbClient) {
         user,
         accounts,
         sessions,
+        apiTokens,
         totp,
         profile,
         contributor,
@@ -161,6 +174,7 @@ export function createPrivacyRepository(db: DbClient) {
     async anonymizeUser(userId: string) {
       await db.account.deleteMany({ where: { userId } });
       await db.session.deleteMany({ where: { userId } });
+      await db.apiToken.deleteMany({ where: { userId } });
       await db.totpCredential.deleteMany({ where: { userId } });
       // A deleted person keeps no staff role; the row stays (pseudonymous) as the record of past grants.
       await db.platformAdmin.updateMany({
@@ -203,6 +217,8 @@ export function createPrivacyRepository(db: DbClient) {
     // ---- retention (daily) ----
     purgeExpiredSessions: async (now: Date) =>
       (await db.session.deleteMany({ where: { expires: { lt: now } } })).count,
+    purgeExpiredApiTokens: async (now: Date) =>
+      (await db.apiToken.deleteMany({ where: { expiresAt: { lt: now } } })).count,
     purgeExpiredTokens: async (now: Date) =>
       (await db.verificationToken.deleteMany({ where: { expires: { lt: now } } })).count,
     /** Keep the delivery row (dedupe) but drop the payload once processed and older than the cutoff. */

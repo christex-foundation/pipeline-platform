@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { currentActor } from '@/server/actor';
 import { signOut } from '@/server/auth';
 import { getContainer } from '@/server/container';
-import { DataRequests, DeletionRequest, ProfileForm, SessionList, TotpSetup } from './forms';
+import { ApiTokens, DataRequests, DeletionRequest, ProfileForm, SessionList, TotpSetup } from './forms';
 import { SettingsSection, SettingsTabs } from './tabs';
 
 export const dynamic = 'force-dynamic';
@@ -19,9 +19,10 @@ export default async function Account() {
   const t = await getTranslations('Account');
   const format = await getFormatter();
   const s = getContainer().services.identity;
-  const [me, sessions, dataRequests] = await Promise.all([
+  const [me, sessions, apiTokens, dataRequests] = await Promise.all([
     s.getMe(actor),
     s.listSessions(actor),
+    getContainer().services.apiTokens.list(actor),
     getContainer().services.privacy.myRequests(actor),
   ]);
   return (
@@ -91,6 +92,31 @@ export default async function Account() {
               expires: format.dateTime(x.expires, { dateStyle: 'medium' }),
             }))}
           />
+        </SettingsSection>
+
+        <SettingsSection id="tokens-h" title={t('aiTools')} help={t('aiToolsHelp')}>
+          <ApiTokens
+            tokens={apiTokens.map((k) => ({
+              id: k.id,
+              name: k.name,
+              prefix: k.prefix,
+              scopes: k.scopes,
+              meta: [
+                k.lastUsedAt
+                  ? t('tokenLastUsed', { date: format.dateTime(k.lastUsedAt, { dateStyle: 'medium' }) })
+                  : t('tokenNeverUsed'),
+                t('expires', { date: format.dateTime(k.expiresAt, { dateStyle: 'medium' }) }),
+              ].join(' · '),
+            }))}
+          />
+          <p className="mt-4 text-sm text-muted-foreground">
+            <Link
+              href="/ai-tools"
+              className="text-foreground underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+            >
+              {t('tokenHowTo')}
+            </Link>
+          </p>
         </SettingsSection>
 
         {me.platformRoles.length > 0 && (
