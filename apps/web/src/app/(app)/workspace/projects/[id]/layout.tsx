@@ -69,23 +69,25 @@ export default async function ProjectLayout({
             </p>
           </div>
           {/* The public page sits with the name, not as a card between the tabs and the work. */}
-          {isPublic && (
-            <div className="flex flex-wrap items-center gap-2">
-              <a href={`/projects/${project.slug}`} className={buttonVariants({ variant: 'ghost' })}>
-                {t('publicView')}
-                <ExternalLink aria-hidden data-icon="inline-end" />
-              </a>
-              <ShareLink path={`/projects/${project.slug}`} title={project.name} />
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Suspense fallback={null}>
+              <ProjectWorkspaceTour claim={claimProjectTour} />
+            </Suspense>
+            {isPublic && (
+              <>
+                <a href={`/projects/${project.slug}`} className={buttonVariants({ variant: 'ghost' })}>
+                  {t('publicView')}
+                  <ExternalLink aria-hidden data-icon="inline-end" />
+                </a>
+                <ShareLink path={`/projects/${project.slug}`} title={project.name} />
+              </>
+            )}
+          </div>
         </div>
         <nav data-project-tour="navigation" aria-label={t('sections')} className="border-b border-border">
           <NavLinks offset={-1} items={tabs} />
         </nav>
       </header>
-      <Suspense fallback={null}>
-        <ProjectWorkspaceTour claim={claimProjectTour} />
-      </Suspense>
       {children}
       {/* The assistant floats over every tab of a live project, so a question never means leaving the page. */}
       {live && <AssistantDock projectId={id} />}

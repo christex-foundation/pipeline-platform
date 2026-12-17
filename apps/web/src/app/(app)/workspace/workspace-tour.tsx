@@ -1,4 +1,3 @@
-import { getTranslations } from 'next-intl/server';
 import { GuidedTour, type GuidedTourStep } from '@/components/guided-tour';
 import { claimWorkspaceTour } from './actions';
 
@@ -9,8 +8,7 @@ const steps: readonly GuidedTourStep[] = [
   { copy: 'funding' },
 ];
 
-export async function WorkspaceTour({ offerTour }: { offerTour: boolean }) {
-  const t = await getTranslations('Workspace.tour');
+export function WorkspaceTour({ offerTour }: { offerTour: boolean }) {
   return (
     <GuidedTour
       namespace="Workspace.tour"
@@ -18,7 +16,6 @@ export async function WorkspaceTour({ offerTour }: { offerTour: boolean }) {
       steps={steps}
       autoStart={offerTour}
       claim={claimWorkspaceTour}
-      buttonLabel={t('open')}
     />
   );
 }

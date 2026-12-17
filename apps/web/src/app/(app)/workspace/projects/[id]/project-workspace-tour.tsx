@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { useCallback } from 'react';
 import { GuidedTour, type GuidedTourStep } from '@/components/guided-tour';
 
 const projectSteps: Record<string, readonly GuidedTourStep[]> = {
@@ -71,18 +72,22 @@ export function ProjectWorkspaceTour({ claim }: { claim: (tourKey: string) => Pr
     /^\/workspace\/projects\/[^/]+(?:\/(roadmap|application|showcase|updates|rewards|settings))?$/,
   );
   const tab = match?.[1] ?? (match ? 'overview' : null);
-  if (!tab) return null;
-  const tourKey = tourKeys[tab];
-  const steps = projectSteps[tab];
+  const tourKey = tab && tourKeys[tab];
+  const steps = tab && projectSteps[tab];
+  const claimCurrent = useCallback(
+    () => (tourKey ? claim(tourKey) : Promise.resolve(false)),
+    [claim, tourKey],
+  );
   if (!tourKey || !steps) return null;
 
   return (
     <GuidedTour
+      key={pathname}
       namespace="Project.tour"
       tourKey={tourKey}
       steps={steps}
       autoStart
-      claim={() => claim(tourKey)}
+      claim={claimCurrent}
     />
   );
 }
