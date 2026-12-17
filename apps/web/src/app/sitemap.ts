@@ -14,6 +14,7 @@ const STATIC = [
   '/digital-public-goods',
   '/compliance',
   '/guidelines',
+  '/ai-tools',
   '/privacy',
   '/terms',
   '/cookies',

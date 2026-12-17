@@ -109,6 +109,14 @@ export default async function Account() {
               ].join(' · '),
             }))}
           />
+          <p className="mt-4 text-sm text-muted-foreground">
+            <Link
+              href="/ai-tools"
+              className="text-foreground underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+            >
+              {t('tokenHowTo')}
+            </Link>
+          </p>
         </SettingsSection>
 
         {me.platformRoles.length > 0 && (

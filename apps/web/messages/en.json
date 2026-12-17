@@ -705,7 +705,8 @@
     "tokenRevoke": "Revoke",
     "tokenNone": "No tokens yet.",
     "tokenLastUsed": "Last used {date}",
-    "tokenNeverUsed": "Never used"
+    "tokenNeverUsed": "Never used",
+    "tokenHowTo": "How to connect an AI tool"
   },
   "Workspace": {
     "projects": "Your projects",
@@ -1972,7 +1973,8 @@
     "tour": "Product tour",
     "cookies": "Cookies",
     "dpa": "Data processing",
-    "partners": "Supported by"
+    "partners": "Supported by",
+    "aiTools": "AI tools (MCP)"
   },
   "Pages": {
     "draft": "Draft. Christex Foundation hasn't reviewed this page yet, so it isn't final.",
@@ -2267,6 +2269,75 @@
           "t": "Review new projects",
           "b": "A person reviews every project before it is accepted into Raydr."
         }
+      }
+    },
+    "aiTools": {
+      "title": "Use Raydr from your AI tools",
+      "lede": "Raydr has an MCP server. Connect Claude or another AI tool to it, then find tasks, check your project's readiness and manage your roadmap from chat.",
+      "stepsTitle": "Three steps",
+      "steps": {
+        "token": {
+          "t": "Create a token",
+          "b": "In <account>account settings</account>, under AI tools, name a token and choose what it can do. Copy it: you see it once."
+        },
+        "connect": {
+          "t": "Connect your tool",
+          "b": "Add the Raydr server to your AI tool with the token as a bearer header. Commands are below."
+        },
+        "ask": {
+          "t": "Ask",
+          "b": "Try \"Find me an open task that fits my skills\" or \"Why is my readiness score low, and what should we fix first?\""
+        }
+      },
+      "connectTitle": "Connect",
+      "claudeCode": "Claude Code",
+      "otherTools": "Other tools",
+      "otherToolsBody": "Any MCP client that supports Streamable HTTP and custom headers. Most take a config like this:",
+      "noToken": "Without a token you get the public tools only: open tasks and public project pages. Tools that need you to sign in through a browser (OAuth) can't connect with a token yet.",
+      "toolsTitle": "What it can do",
+      "groups": {
+        "public": {
+          "t": "Public",
+          "b": "No token needed."
+        },
+        "contributor": {
+          "t": "For contributors",
+          "b": "Needs a token with the read permission."
+        },
+        "owner": {
+          "t": "For project teams",
+          "b": "Needs the read permission. You see only projects you're on, as in the app."
+        },
+        "write": {
+          "t": "Roadmap actions",
+          "b": "Needs the manage-tasks permission, and the same role you'd need in the app."
+        }
+      },
+      "tools": {
+        "search_open_tasks": "Find open tasks by skill, SDG, readiness indicator or project.",
+        "get_project": "A public project: what it does, its SDGs and readiness summary.",
+        "get_task": "One task in full.",
+        "my_recommended_tasks": "Open tasks that match your skills and interests.",
+        "my_assignments": "Tasks you asked for or are working on, and your verified contributions.",
+        "my_projects": "Projects you're on, with your role.",
+        "get_readiness": "Readiness results: failing checks, evidence and what changed.",
+        "get_roadmap": "The project's tasks.",
+        "get_application_status": "Where the DPG registry application stands.",
+        "pending_requests": "Contributors asking for tasks, and open correction requests.",
+        "project_activity": "The team's activity feed.",
+        "create_task": "Add a task, linked to the readiness checks it fixes.",
+        "update_task": "Edit a task.",
+        "set_task_state": "Accept, defer, reject or reopen a task.",
+        "merge_duplicate_task": "Merge two tasks that are the same.",
+        "publish_task_issue": "Post a task as a GitHub issue, if you've turned that on.",
+        "rerun_assessment": "Run a fresh readiness assessment.",
+        "sync_repository": "Refresh a repository's data from GitHub."
+      },
+      "limitsTitle": "What stays in Raydr",
+      "limits": {
+        "never": "Decisions about other people's work (approving requests, accepting or reviewing work), attestation answers, funding, team and settings changes, and anything for admins. Do these in Raydr yourself.",
+        "data": "The AI tool you connect receives what you ask it to read, including readiness evidence from private repositories. Its provider's terms apply to that data.",
+        "revoke": "Tokens last 90 days. Revoke one any time in account settings; it stops working at once."
       }
     }
   },
@@ -2714,6 +2785,10 @@
       "workspace": "Workspace",
       "settings": "Settings",
       "inbox": "Inbox"
+    },
+    "aiTools": {
+      "title": "Use Raydr from your AI tools",
+      "description": "Connect Claude and other AI tools to Raydr with an MCP server: find tasks, check readiness and manage your roadmap from chat."
     }
   }
 }

@@ -24,6 +24,7 @@ export async function SiteFooter() {
         ['/digital-public-goods', t('dpg')],
         ['/compliance', t('compliance')],
         ['/guidelines', t('guidelines')],
+        ['/ai-tools', t('aiTools')],
         [REPO, t('source')],
       ],
     },
