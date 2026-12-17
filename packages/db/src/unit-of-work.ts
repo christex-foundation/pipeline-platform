@@ -36,6 +36,7 @@ import { createPrivacyRepository } from './repositories/privacy.repository';
 import { createRewardRepository } from './repositories/reward.repository';
 import { createSdgRepository } from './repositories/sdg.repository';
 import { createSessionRepository } from './repositories/session.repository';
+import { createApiTokenRepository } from './repositories/api-token.repository';
 import { createUserRepository } from './repositories/user.repository';
 
 export const createRepositories = (db: DbClient) => ({
@@ -45,6 +46,7 @@ export const createRepositories = (db: DbClient) => ({
   jobs: createJobRecordRepository(db),
   agentRuns: createAgentRunRepository(db),
   sessions: createSessionRepository(db),
+  apiTokens: createApiTokenRepository(db),
   users: createUserRepository(db),
   accessGrants: createAccessGrantRepository(db),
   organizations: createOrganizationRepository(db),

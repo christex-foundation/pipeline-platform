@@ -170,6 +170,7 @@ export function createRetentionService({ uow, clock }: { uow: UnitOfWork; clock:
       return uow.run(async (r) => ({
         sessions: await r.privacy.purgeExpiredSessions(now),
         verificationTokens: await r.privacy.purgeExpiredTokens(now),
+        apiTokens: await r.privacy.purgeExpiredApiTokens(now),
         webhookPayloads: await r.privacy.purgeWebhookPayloads(days(RETENTION.webhookPayloadDays)),
         rateLimitBuckets: await r.privacy.purgeRateLimitBuckets(days(RETENTION.rateLimitBucketDays)),
       }));

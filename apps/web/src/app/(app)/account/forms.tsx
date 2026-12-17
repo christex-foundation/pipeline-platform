@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
+import { API_TOKEN_SCOPES } from '@pipeline/contracts';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
 
@@ -111,6 +112,108 @@ export function SessionList({
         )}
       </div>
       <FormError code={error} />
+    </div>
+  );
+}
+
+type ApiTokenRow = { id: string; name: string; prefix: string; scopes: string[]; meta: string };
+
+export function ApiTokens({ tokens }: { tokens: ApiTokenRow[] }) {
+  const t = useTranslations('Account');
+  const { run, busy, error } = useAction();
+  const [name, setName] = useState('');
+  const [scopes, setScopes] = useState<string[]>(['read']);
+  const [created, setCreated] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="space-y-5">
+      {created && (
+        <div role="status" className="space-y-2 rounded-card border border-border bg-card p-4 text-sm">
+          <p className="font-medium">{t('tokenCreated')}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="min-w-0 break-all">{created}</code>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigator.clipboard.writeText(created).then(() => setCopied(true))}
+            >
+              {copied ? t('tokenCopied') : t('tokenCopy')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {tokens.length > 0 ? (
+        <ul className="divide-y divide-border border-y border-border text-sm">
+          {tokens.map((k) => (
+            <li key={k.id} className="flex items-center justify-between gap-3 py-3">
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{k.name}</span>
+                <span className="text-muted-foreground">
+                  <code>{k.prefix}…</code> ·{' '}
+                  {k.scopes.map((s) => t(`scope_${s.replace(':', '_')}`)).join(', ')} · {k.meta}
+                </span>
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={busy}
+                onClick={() => run(() => api(`/api/v1/me/api-tokens/${k.id}`, { method: 'DELETE' }))}
+              >
+                {t('tokenRevoke')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t('tokenNone')}</p>
+      )}
+      <form
+        className="space-y-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setCopied(false);
+          const r = await run(() =>
+            api<{ token: string }>('/api/v1/me/api-tokens', { method: 'POST', body: { name, scopes } }),
+          );
+          if (r) {
+            setCreated(r.token);
+            setName('');
+          }
+        }}
+      >
+        <div className="space-y-1.5">
+          <label htmlFor="acct-token-name" className={label}>
+            {t('tokenName')}
+          </label>
+          <input
+            id="acct-token-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t('tokenNamePlaceholder')}
+            maxLength={60}
+            required
+            className="field w-full max-w-sm"
+          />
+        </div>
+        <fieldset className="space-y-2">
+          <legend className={label}>{t('tokenScopes')}</legend>
+          {API_TOKEN_SCOPES.map((s) => (
+            <label key={s} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4"
+                checked={scopes.includes(s)}
+                onChange={(e) => setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))}
+              />
+              {t(`scope_${s.replace(':', '_')}`)}
+            </label>
+          ))}
+        </fieldset>
+        <FormError code={error} />
+        <Button type="submit" disabled={busy || !name.trim() || scopes.length === 0}>
+          {t('tokenCreate')}
+        </Button>
+      </form>
     </div>
   );
 }

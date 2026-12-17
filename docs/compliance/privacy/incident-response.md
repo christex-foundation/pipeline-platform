@@ -16,7 +16,7 @@
 
 ## Steps
 
-1. **Contain:** revoke sessions (`Session` delete), rotate secrets (`docs/operations/secrets.md`), revoke the GitHub App
+1. **Contain:** revoke sessions (`Session` delete) and AI tool tokens (`ApiToken` delete), rotate secrets (`docs/operations/secrets.md`), revoke the GitHub App
    key, switch AI off with the kill switch, take affected routes down.
 2. **Preserve evidence:** audit log (append-only), logs by correlation id, job records. Don't delete anything.
 3. **Assess:** what data, whose, how many people, since when, likely consequences.

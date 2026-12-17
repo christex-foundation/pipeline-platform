@@ -9,6 +9,7 @@ Lawful bases and retention periods below are **proposals for legal review** (ðŸ‘
 | --- | --- | --- | --- | --- | --- | --- |
 | Accounts and sign-in | name, email, avatar, provider account ids (`User`, `Account`); OAuth tokens (Restricted) | all users | providing the service | contract | identity providers (GitHub, Google), email provider (magic links) | life of the account; anonymized on deletion |
 | Sessions | session token, user agent, step-up time (`Session`) | all users | keeping people signed in, security | contract; legitimate interest (security) | none | until expiry (30 days); expired rows purged daily |
+| AI tool tokens | token name, token hash, scopes, last use (`ApiToken`) | users who connect an AI tool | letting the user's own AI tool use Raydr as them (MCP server) | contract | the AI provider the user connects, at the user's choice | 90 days; expired rows purged daily, deleted with the account |
 | Magic-link tokens | email, hashed token (`VerificationToken`) | people signing in | sign-in | contract | email provider | 15 minutes; expired rows purged daily |
 | Admin security | TOTP secret (encrypted), step-up time (`TotpCredential`) | admins | protecting admin actions | legitimate interest (security) | none | while the person is an admin |
 | Projects and teams | project profiles, memberships, invitations (`Project`, `ProjectMembership`, `Invitation`) | owners, maintainers | admission, readiness, collaboration | contract | public (published profiles only) | life of the project; memberships removed on deletion |
