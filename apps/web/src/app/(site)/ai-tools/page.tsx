@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/page-header';
+import { REPO } from '@/components/site-footer';
 import { siteUrl, staticMeta } from '@/lib/seo';
 
 export const generateMetadata = () => staticMeta('aiTools', '/ai-tools');
@@ -102,6 +103,19 @@ export default async function AiToolsPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="skills-h" className={`${shell} max-w-4xl pt-[var(--section-gap-s)]`}>
+        <h2 id="skills-h">{t('skillsTitle')}</h2>
+        <p className="mt-6 text-ink-2">
+          {t.rich('skillsBody', {
+            repo: (c) => (
+              <a href={`${REPO}/tree/main/skills`} className={link}>
+                {c}
+              </a>
+            ),
+          })}
+        </p>
       </section>
 
       <section aria-labelledby="limits-h" className={`${shell} max-w-4xl py-[var(--section-gap-s)]`}>

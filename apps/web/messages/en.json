@@ -2338,7 +2338,9 @@
         "never": "Decisions about other people's work (approving requests, accepting or reviewing work), attestation answers, funding, team and settings changes, and anything for admins. Do these in Raydr yourself.",
         "data": "The AI tool you connect receives what you ask it to read, including readiness evidence from private repositories. Its provider's terms apply to that data.",
         "revoke": "Tokens last 90 days. Revoke one any time in account settings; it stops working at once."
-      }
+      },
+      "skillsTitle": "Agent skills",
+      "skillsBody": "Two skills teach an agent how to use these tools well: one helps contributors find and finish a task, the other helps project teams improve readiness. Get them from <repo>Raydr's repository</repo> and add them to your agent."
     }
   },
   "Showcase": {
