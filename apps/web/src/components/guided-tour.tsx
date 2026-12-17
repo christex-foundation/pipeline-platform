@@ -14,6 +14,13 @@ export type GuidedTourStep = {
   side?: 'top' | 'right' | 'bottom' | 'left';
 };
 
+export function visibleTourTarget(selector: string) {
+  return [...document.querySelectorAll<HTMLElement>(selector)].find((element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return width > 0 && height > 0 && getComputedStyle(element).visibility === 'visible';
+  });
+}
+
 export function GuidedTour({
   namespace,
   tourKey,
@@ -43,9 +50,7 @@ export function GuidedTour({
       const { driver } = await import('driver.js');
       if (!trigger.current?.isConnected || driverRef.current) return;
       const driverSteps: DriveStep[] = steps.flatMap((step) => {
-        const element = step.target
-          ? [...document.querySelectorAll(step.target)].find((candidate) => candidate.getClientRects().length)
-          : undefined;
+        const element = step.target ? visibleTourTarget(step.target) : undefined;
         if (step.target && !element) return [];
         return [
           {
