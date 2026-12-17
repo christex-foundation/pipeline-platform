@@ -30,6 +30,7 @@ export const CLIENT_NAMESPACES = [
   'Showcase',
   'Status',
   'Tasks',
+  'TourControls',
   'Wizard',
   'Workspace',
 ] as const;
