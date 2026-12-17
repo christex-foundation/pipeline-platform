@@ -92,6 +92,8 @@ export default async function Home() {
               cols={60}
               rows={26}
               density={0.55}
+              // Easter egg: one row, upper right, spells SAIDU in Morse, lit like the R's.
+              egg={{ text: 'SAIDU', row: 7, col: 34 }}
               className="size-full"
             />
           </PhotoSlot>

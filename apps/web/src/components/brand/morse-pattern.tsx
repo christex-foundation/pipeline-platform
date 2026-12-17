@@ -57,6 +57,9 @@ function rng(seed: number) {
 
 type Mark = { x: number; y: number; w: number; lit: boolean; o: number };
 
+/** A word hidden in one row: sent whole and lit, starting at the first word gap past `col`. */
+export type MorseEgg = { text: string; row: number; col: number };
+
 /** Lays phrases in Morse along each row; every R (dot, dash, dot) is lit, the rest fade toward the edges. */
 export function morseMarks(
   cols: number,
@@ -64,6 +67,7 @@ export function morseMarks(
   seed: number,
   density: number,
   hole?: { x: number; y: number; r: number },
+  egg?: MorseEgg,
 ) {
   const W = cols * U;
   const H = rows * U;
@@ -75,13 +79,22 @@ export function morseMarks(
     let x = -r() * U * 2;
     let text = '';
     while (text.length < cols * 2) text += PHRASES[Math.floor(r() * PHRASES.length)]! + ' ';
-    for (const ch of text) {
+    let eggDue = egg?.row === row;
+    let eggAt = Infinity; // index in `text` where the egg starts, once placed
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i]!;
       if (x > W) break;
       if (ch === ' ') {
         x += U * 1.2;
+        if (eggDue && x >= egg!.col * U) {
+          text = text.slice(0, i + 1) + egg!.text + ' ' + text.slice(i + 1);
+          eggAt = i + 1;
+          eggDue = false;
+        }
         continue;
       }
-      const keep = r() < density + 0.35;
+      const inEgg = i >= eggAt && i < eggAt + egg!.text.length;
+      const keep = r() < density + 0.35 || inEgg;
       for (const sym of MORSE[ch] ?? '') {
         const w = sym === '.' ? dot * 2 : dot * 5;
         const cx = x + w / 2;
@@ -89,7 +102,8 @@ export function morseMarks(
         // Fade toward the edges so the field sits inside whatever holds it.
         const edge = Math.min(cx / W, 1 - cx / W, y / H, 1 - y / H);
         const o = Math.max(0, Math.min(1, edge * 4));
-        if (keep && !inHole && x + w > 0 && x < W && o > 0.05) marks.push({ x, y, w, lit: ch === 'R', o });
+        if (keep && !inHole && x + w > 0 && x < W && o > 0.05)
+          marks.push({ x, y, w, lit: ch === 'R' || inEgg, o });
         x += w + dot * 0.9;
       }
       x += dot * 2;
@@ -112,6 +126,7 @@ export function MorsePattern({
   className = '',
   cover = false,
   late = false,
+  egg,
 }: {
   cols?: number;
   rows?: number;
@@ -126,6 +141,8 @@ export function MorsePattern({
   /** Draw the marks in the browser after load instead of sending them in the HTML: for big fields, where they would
    *  weigh more than the page's words. */
   late?: boolean;
+  /** A word hidden in the field (the landing hero's Easter egg). */
+  egg?: MorseEgg;
 }) {
   const [drawn, setDrawn] = useState(!late);
   useEffect(() => setDrawn(true), []);
@@ -134,7 +151,7 @@ export function MorsePattern({
   const size = Math.min(H * 0.62, U * 4);
   const spot = { x: W * 0.62, y: H * 0.5 };
   const marks = drawn
-    ? morseMarks(cols, rows, seed, density, dit ? { ...spot, r: size * 0.62 } : undefined)
+    ? morseMarks(cols, rows, seed, density, dit ? { ...spot, r: size * 0.62 } : undefined, egg)
     : [];
   const dye = `morse-dye-${seed}`;
   return (
