@@ -18,7 +18,7 @@ const files = (i: AssessmentInput, cls: string, rootOnly = false) =>
 const noRepo = (what: string): RuleOutcome => ({
   status: 'NOT_MET',
   gaps: ['No repository is connected'],
-  actions: [`Connect the project's GitHub repository so Pipeline can check ${what}.`],
+  actions: [`Connect the project's GitHub repository so Raydr can check ${what}.`],
   evidence: [],
 });
 const outcome = (

@@ -65,7 +65,7 @@ export function hotp(secret: Buffer, counter: bigint): string {
   return (n % 1_000_000).toString().padStart(6, '0');
 }
 
-export function createTotp(issuer = 'Pipeline'): Totp {
+export function createTotp(issuer = 'Raydr'): Totp {
   return {
     newSecret: () => toBase32(randomBytes(20)),
     verify(secret, code, at) {

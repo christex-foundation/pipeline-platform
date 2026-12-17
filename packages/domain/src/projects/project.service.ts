@@ -22,10 +22,10 @@ import { projectStateMachine } from './state';
 
 /** Shown to the owner at submission; bump the version when the text changes. */
 export const OWNER_ATTESTATION = {
-  version: '2026-12-v1',
+  version: '2026-12-v2',
   text:
     'I am authorized to register this project on behalf of its owner. The information provided is accurate to the best of my ' +
-    'knowledge. I understand that acceptance into Pipeline is not DPG recognition or certification, and that assessments are ' +
+    'knowledge. I understand that acceptance into Raydr is not DPG recognition or certification, and that assessments are ' +
     'internal and may be reviewed by people and AI.',
 };
 const INVITE_TTL_MS = 7 * 24 * 3600 * 1000;

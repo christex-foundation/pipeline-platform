@@ -17,7 +17,7 @@ export const PROJECT_MODERATED = 'project.moderated';
 
 export type Decision = 'APPROVE' | 'REJECT' | 'REQUEST_CHANGES' | 'ESCALATE';
 /** User-facing label for approval. Never "DPG", "certified" or "recognized" (P1.5). */
-export const APPROVAL_LABEL = 'Accepted into Pipeline';
+export const APPROVAL_LABEL = 'Accepted into Raydr';
 
 const NEXT_STATE: Record<Exclude<Decision, 'ESCALATE'>, ProjectState> = {
   APPROVE: 'APPROVED',

@@ -20,7 +20,7 @@ export function pageMeta(path: string, title: string, description?: string | nul
     alternates: { canonical: path },
     openGraph: {
       type: 'website',
-      siteName: 'Pipeline',
+      siteName: 'Raydr',
       locale: 'en_US',
       url: path,
       title,

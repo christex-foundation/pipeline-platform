@@ -87,7 +87,7 @@ export function createExternalApplicationService({
       const asked = a.questions.filter((q) => q.asked);
       const exportedAt = clock.now().toISOString();
       await uow.run((r) => audit(r, actor, 'application.export', projectId, meta, { format }));
-      const notice = `Draft prepared in Pipeline. Pipeline is not affiliated with the DPGA and submits nothing: submit it yourself at ${DPGA_PORTAL_URL}.`;
+      const notice = `Draft prepared in Raydr. Raydr is not affiliated with the DPGA and submits nothing: submit it yourself at ${DPGA_PORTAL_URL}.`;
       const filename = `${project.slug}-dpg-application.${format}`;
       if (format === 'json') {
         const body = {
