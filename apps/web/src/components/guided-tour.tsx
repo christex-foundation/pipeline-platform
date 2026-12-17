@@ -6,13 +6,8 @@ import { CircleHelp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import type { GuidedTourStep } from '@/lib/tour-steps';
 import styles from './guided-tour.module.css';
-
-export type GuidedTourStep = {
-  target?: string;
-  copy: string;
-  side?: 'top' | 'right' | 'bottom' | 'left';
-};
 
 export function visibleTourTarget(selector: string) {
   return [...document.querySelectorAll<HTMLElement>(selector)].find((element) => {
@@ -22,19 +17,20 @@ export function visibleTourTarget(selector: string) {
 }
 
 export function GuidedTour({
-  namespace,
   tourKey,
   steps,
   autoStart,
   claim,
 }: {
-  namespace: string;
   tourKey: string;
   steps: readonly GuidedTourStep[];
   autoStart: boolean;
   claim: () => Promise<boolean>;
 }) {
-  const t = useTranslations(namespace);
+  const workspace = useTranslations('Workspace.tour');
+  const project = useTranslations('Project.tour');
+  const t = tourKey === 'workspace' ? workspace : project;
+  const controls = useTranslations('TourControls');
   const driverRef = useRef<Driver | null>(null);
   const [suppressed, setSuppressed] = useState(false);
   const loading = useRef(false);
@@ -50,31 +46,15 @@ export function GuidedTour({
       const { driver } = await import('driver.js');
       if (!trigger.current?.isConnected || driverRef.current) return;
       const driverSteps: DriveStep[] = steps.flatMap((step) => {
-        const element = step.target ? visibleTourTarget(step.target) : undefined;
-        if (step.target && !element) return [];
+        const element = visibleTourTarget(step.target);
+        if (!element) return [];
         return [
           {
-            ...(element ? { element } : {}),
+            element,
             popover: {
               title: t(`${step.copy}.title`),
               description: t(`${step.copy}.body`),
               ...(step.side ? { side: step.side } : {}),
-              onPopoverRender: ({ description, footerButtons }, { driver: active }) => {
-                const skip = document.createElement('button');
-                skip.type = 'button';
-                skip.className = styles.skip ?? '';
-                skip.textContent = t('skip');
-                skip.addEventListener('click', () => active.destroy());
-                footerButtons.prepend(skip);
-                if (!restoreFocus.current) {
-                  const dismiss = document.createElement('button');
-                  dismiss.type = 'button';
-                  dismiss.className = styles.dismiss ?? '';
-                  dismiss.textContent = t('dismiss');
-                  dismiss.addEventListener('click', () => active.destroy());
-                  description.after(dismiss);
-                }
-              },
             },
           },
         ];
@@ -82,6 +62,7 @@ export function GuidedTour({
       if (!driverSteps.length) return;
       const active = driver({
         animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        smoothScroll: false,
         allowClose: true,
         allowKeyboardControl: true,
         allowPageInteraction: true,
@@ -91,10 +72,30 @@ export function GuidedTour({
         stageRadius: 9,
         popoverClass: styles.popover,
         showProgress: true,
-        closeBtnLabel: t('close'),
-        nextBtnText: t('next'),
-        prevBtnText: t('back'),
-        doneBtnText: t('done'),
+        progressText: controls('progress', { current: '{{current}}', total: '{{total}}' }),
+        onPopoverRender: ({ wrapper, description, footerButtons, progress }, { driver: active }) => {
+          // Driver labels the dialog with its title. Include the visible position in its description.
+          progress.id = 'tour-progress';
+          wrapper.setAttribute('aria-describedby', [progress.id, description.id].join(' '));
+          const skip = document.createElement('button');
+          skip.type = 'button';
+          skip.className = styles.skip ?? '';
+          skip.textContent = controls('skip');
+          skip.addEventListener('click', () => active.destroy());
+          footerButtons.prepend(skip);
+          if (!restoreFocus.current) {
+            const dismiss = document.createElement('button');
+            dismiss.type = 'button';
+            dismiss.className = styles.dismiss ?? '';
+            dismiss.textContent = controls('dismiss');
+            dismiss.addEventListener('click', () => active.destroy());
+            description.after(dismiss);
+          }
+        },
+        closeBtnLabel: controls('close'),
+        nextBtnText: controls('next'),
+        prevBtnText: controls('back'),
+        doneBtnText: controls('done'),
         steps: driverSteps,
         onDestroyed: () => {
           driverRef.current = null;
@@ -106,7 +107,7 @@ export function GuidedTour({
     } finally {
       loading.current = false;
     }
-  }, [steps, t]);
+  }, [controls, steps, t]);
 
   useEffect(() => {
     if (autoStarted.current.has(tourKey)) return;
@@ -133,6 +134,7 @@ export function GuidedTour({
   return (
     <Button
       ref={trigger}
+      aria-haspopup="dialog"
       data-tour-suppressed={suppressed}
       type="button"
       variant="ghost"

@@ -689,6 +689,15 @@
     "requestDue": "Answer due {date}",
     "deletionHelp": "This removes your account for good."
   },
+  "TourControls": {
+    "close": "Close tour",
+    "skip": "Skip tour",
+    "dismiss": "Don't show again",
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "progress": "{current} of {total}"
+  },
   "Workspace": {
     "projects": "Your projects",
     "newProject": "Register a project",
@@ -722,12 +731,6 @@
     "exploreProjects": "Explore projects",
     "tour": {
       "open": "Take a tour",
-      "close": "Close tour",
-      "skip": "Skip tour",
-      "dismiss": "Don't show again",
-      "next": "Next",
-      "back": "Back",
-      "done": "Done",
       "projects": {
         "title": "Projects",
         "body": "Register and track projects you own or help maintain. New projects start as drafts you can finish over time."
@@ -823,12 +826,6 @@
     "overview": "Overview",
     "tour": {
       "open": "Show me around",
-      "close": "Close tour",
-      "skip": "Skip tour",
-      "dismiss": "Don't show again",
-      "next": "Next",
-      "back": "Back",
-      "done": "Done",
       "first": {
         "tabs": {
           "title": "Your project workspace",

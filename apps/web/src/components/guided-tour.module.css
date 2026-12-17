@@ -85,3 +85,11 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .popover:global(.driver-popover),
+  .popover button {
+    animation: none !important;
+    transition: none !important;
+  }
+}
