@@ -5,6 +5,11 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { GuidedTour, type GuidedTourStep, visibleTourTarget } from '@/components/guided-tour';
 
 const projectSteps: Record<string, readonly GuidedTourStep[]> = {
+  first: [
+    { target: '[data-project-tour="navigation"]', copy: 'first.tabs', side: 'bottom' },
+    { target: '[data-project-tour="setup-progress"]', copy: 'first.readiness', side: 'bottom' },
+    { target: '[data-project-tour="setup-start"]', copy: 'first.start', side: 'bottom' },
+  ],
   overview: [
     { target: '[data-project-tour="navigation"]', copy: 'tabs.overview.navigation', side: 'bottom' },
     {
@@ -76,15 +81,18 @@ function watchTabContent(notify: () => void) {
 
 export function ProjectWorkspaceTour({
   claim,
+  draft,
   tabPaths,
   base,
 }: {
   claim: (tourKey: string) => Promise<boolean>;
+  draft: boolean;
   tabPaths: string[];
   base: string;
 }) {
   const pathname = usePathname();
-  const tab = pathname === base ? 'overview' : pathname.slice(base.length + 1);
+  // A draft introduces setup. Keep the full Overview tour for the assessed dashboard.
+  const tab = pathname === base ? (draft ? 'first' : 'overview') : pathname.slice(base.length + 1);
   const steps = tabPaths.includes(pathname) ? projectSteps[tab] : undefined;
   const tourKey = 'project.' + tab;
   const ready = useSyncExternalStore(

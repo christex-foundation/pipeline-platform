@@ -57,6 +57,20 @@ const tourProject = await prisma.project.upsert({
   update: {},
 });
 
+// The fixture bypasses createDraft, so supply its creation event for first-project eligibility.
+if (!(await prisma.auditEvent.findFirst({ where: { actorUserId: tourUser.id, action: 'project.create' } }))) {
+  await prisma.auditEvent.create({
+    data: {
+      actorKind: 'USER',
+      actorUserId: tourUser.id,
+      action: 'project.create',
+      targetType: 'project',
+      targetId: tourProject.id,
+    },
+  });
+}
+const newCreator = await user(`journey-tour-${Date.now()}@e2e.test`, 'new-creator');
+
 const owner = await user('owner@e2e.test', 'owner');
 const funder = await user('funder@e2e.test', 'funder');
 const admin = await user('admin@e2e.test', 'admin', ['ADMIN'], true);
@@ -156,6 +170,7 @@ writeFileSync(
       orgId: org.id,
       proposalId: proposal.id,
       journeyTaskId: JOURNEY_TASK,
+      creatorSession: newCreator.token,
       tabSession: tabTester.token,
       tour: { projectId: tourProject.id, first: tourUser.token, second: secondDevice.token },
       sessions: { owner: owner.token, funder: funder.token, admin: admin.token },

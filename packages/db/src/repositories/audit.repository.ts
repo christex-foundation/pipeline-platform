@@ -28,6 +28,13 @@ export function createAuditRepository(db: DbClient) {
   // Append-only by design: no update/delete methods.
   return {
     record: (e: NewAuditEvent) => db.auditEvent.create({ data: e, select: { id: true } }),
+    // Membership can change, and projects registered for an organization have no ownerUserId.
+    firstProjectCreatedBy: (actorUserId: string) =>
+      db.auditEvent.findFirst({
+        where: { actorUserId, action: 'project.create', targetType: 'project' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: { targetId: true },
+      }),
     /** Keyset pagination on createdAt for the admin viewer. */
     list: (f: AuditFilter) =>
       db.auditEvent.findMany({

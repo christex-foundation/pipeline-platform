@@ -822,6 +822,20 @@
       "next": "Next",
       "back": "Back",
       "done": "Done",
+      "first": {
+        "tabs": {
+          "title": "Your project workspace",
+          "body": "Use Overview to prepare your draft and Settings to manage your team. After approval, more tabs open for planning work and preparing your application."
+        },
+        "readiness": {
+          "title": "How readiness works",
+          "body": "This bar tracks draft setup. After approval, your readiness score shows the percentage of the nine Digital Public Goods indicators your project meets. Use it to decide what to improve next."
+        },
+        "start": {
+          "title": "Start with Basics",
+          "body": "Write a one-line summary of what your project does and who it helps, then choose a category. If you’ve already completed Basics, continue with the next unfinished step."
+        }
+      },
       "tabs": {
         "overview": {
           "navigation": {
