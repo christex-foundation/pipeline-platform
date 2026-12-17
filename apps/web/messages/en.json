@@ -622,7 +622,10 @@
     "comment_needs_profile": "Set up your public profile first, so people know who’s talking.",
     "comment_not_found": "That comment is gone.",
     "comment_not_yours": "Only the author or the project’s team can remove this comment.",
-    "rate_limited_projectUpdate": "Daily update limit reached. Try again tomorrow."
+    "rate_limited_projectUpdate": "Daily update limit reached. Try again tomorrow.",
+    "api_token_limit": "You have 10 tokens already. Revoke one first.",
+    "api_token_session_required": "Manage tokens from your account page.",
+    "api_token_not_found": "That token no longer exists."
   },
   "Account": {
     "title": "Settings",
@@ -687,7 +690,22 @@
     "dataHelp": "Take a copy of your data, or ask us to change how we hold it.",
     "requestsSent": "Your requests",
     "requestDue": "Answer due {date}",
-    "deletionHelp": "This removes your account for good."
+    "deletionHelp": "This removes your account for good.",
+    "aiTools": "AI tools",
+    "aiToolsHelp": "Tokens let Claude and other AI tools use Raydr as you. The tool you connect receives what you can see, including readiness evidence from private repositories. Tokens last 90 days.",
+    "tokenName": "Name",
+    "tokenNamePlaceholder": "Claude on my laptop",
+    "tokenScopes": "What it can do",
+    "scope_read": "Read your projects, tasks and readiness",
+    "scope_tasks_write": "Manage tasks and rerun assessments on projects you maintain",
+    "tokenCreate": "Create token",
+    "tokenCreated": "Copy this token now. You won't see it again.",
+    "tokenCopy": "Copy",
+    "tokenCopied": "Copied",
+    "tokenRevoke": "Revoke",
+    "tokenNone": "No tokens yet.",
+    "tokenLastUsed": "Last used {date}",
+    "tokenNeverUsed": "Never used"
   },
   "Workspace": {
     "projects": "Your projects",
