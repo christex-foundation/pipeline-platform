@@ -37,7 +37,7 @@ export const hashIp = (ip: string) =>
     .slice(0, 32);
 
 /** Audit metadata. */
-function requestMeta(req: NextRequest, correlationId: string): RequestMeta {
+export function requestMeta(req: NextRequest, correlationId: string): RequestMeta {
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? req.headers.get('x-real-ip') ?? undefined;
   return {
