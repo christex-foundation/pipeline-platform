@@ -57,9 +57,9 @@ export function ShowcaseEditor({
   }
 
   return (
-    <div className="space-y-10">
+    <div data-project-tour="showcase-content" className="space-y-10">
       {canEdit && (
-        <section aria-labelledby="add-h" className="space-y-4">
+        <section data-project-tour="showcase-upload" aria-labelledby="add-h" className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h3 id="add-h" className="text-lg font-medium">
               {t('add')}
@@ -134,7 +134,7 @@ export function ShowcaseEditor({
         </section>
       )}
 
-      <section aria-label={t('title')}>
+      <section data-project-tour="showcase-media" aria-label={t('title')}>
         {media.length === 0 ? (
           <EmptyState size="sm" seed={37} title={t('empty')} />
         ) : (

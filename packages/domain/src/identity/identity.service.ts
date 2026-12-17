@@ -69,6 +69,18 @@ export function createIdentityService({ uow, clock, totp, secretBox, stepUpRequi
       return { ...rest, totpEnrolled: !!t?.confirmedAt, accounts: await uow.read.users.listAccounts(userId) };
     },
 
+    async hasPendingWorkspaceTour(actor: Actor) {
+      return !!(await uow.read.users.findPendingWorkspaceTour(requireUser(actor).userId));
+    },
+
+    async claimWorkspaceTour(actor: Actor) {
+      return uow.read.users.claimWorkspaceTour(requireUser(actor).userId);
+    },
+
+    async claimTour(actor: Actor, tourKey: string) {
+      return uow.read.users.claimTour(requireUser(actor).userId, tourKey);
+    },
+
     async updateProfile(actor: Actor, patch: ProfilePatch, meta?: RequestMeta) {
       const { userId } = requireUser(actor);
       return uow.run(async (r) => {

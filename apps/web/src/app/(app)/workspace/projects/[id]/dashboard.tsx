@@ -99,7 +99,10 @@ export async function Dashboard({
         </h2>
         {/* Next step first in reading order on small screens: it is what the owner came to do. */}
         {(next || canEdit) && (
-          <div className="flex flex-col justify-between gap-6 border-b border-border p-5 sm:p-7 md:order-2 md:border-b-0 md:border-l">
+          <div
+            data-project-tour="overview-next"
+            className="flex flex-col justify-between gap-6 border-b border-border p-5 sm:p-7 md:order-2 md:border-b-0 md:border-l"
+          >
             {next ? (
               <div className="space-y-2">
                 <h3 className="font-sans text-sm font-normal text-muted-foreground">{t('next.label')}</h3>
@@ -132,7 +135,7 @@ export async function Dashboard({
           </div>
         )}
 
-        <div className="flex flex-col gap-5 p-5 sm:p-7 md:order-1">
+        <div data-project-tour="overview-summary" className="flex flex-col gap-5 p-5 sm:p-7 md:order-1">
           {assessed ? (
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <p className="font-heading text-5xl font-medium tracking-tight text-signal-text" data-num>

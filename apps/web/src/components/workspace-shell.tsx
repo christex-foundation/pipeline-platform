@@ -53,7 +53,7 @@ export async function WorkspaceShell({
       items: [
         { href: '/workspace', label: t('overview'), icon: <LayoutGrid aria-hidden />, exact: true },
         { href: '/inbox', label: tn('inbox'), icon: <Inbox aria-hidden /> },
-        { href: '/workspace/profile', label: t('profile'), icon: <UserRound aria-hidden /> },
+        { href: '/workspace/profile', label: t('profile'), icon: <UserRound aria-hidden />, tour: 'profile' },
       ],
     },
     ...(projects.length

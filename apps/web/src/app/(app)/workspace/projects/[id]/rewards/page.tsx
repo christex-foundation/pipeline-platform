@@ -40,19 +40,21 @@ export default async function RewardsPage({ params }: { params: Promise<{ id: st
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 space-y-10">
-        <header className="space-y-1">
+        <header data-project-tour="rewards-intro" className="space-y-1">
           <h2 className="text-xl font-medium">{t('title')}</h2>
           <p className="max-w-[70ch] text-sm text-muted-foreground">{t('label')}</p>
         </header>
 
-        <ProposeReward
-          tasks={open}
-          milestones={milestones}
-          sponsorship={sp.enabled}
-          sponsorCurrency={sp.currency}
-        />
+        <div data-project-tour="rewards-propose">
+          <ProposeReward
+            tasks={open}
+            milestones={milestones}
+            sponsorship={sp.enabled}
+            sponsorCurrency={sp.currency}
+          />
+        </div>
 
-        <section aria-labelledby="c-h" className="space-y-4">
+        <section data-project-tour="rewards-commitments" aria-labelledby="c-h" className="space-y-4">
           <h3 id="c-h" className="text-lg font-medium">
             {t('commitments')}
           </h3>

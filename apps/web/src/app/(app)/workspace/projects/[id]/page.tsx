@@ -73,34 +73,36 @@ export default async function ProjectPage({
         )}
 
         {editable && canEdit ? (
-          <Wizard
-            project={{
-              id: project.id,
-              revision: project.revision,
-              name: project.name,
-              summary: project.summary,
-              problem: project.problem,
-              intendedUsers: project.intendedUsers,
-              category: project.category,
-              maturity: project.maturity,
-              license: project.license,
-              links: (project.links ?? {}) as Record<string, string>,
-              sdgs: project.sdgs,
-            }}
-            sdgOptions={sdgs.map((x) => ({ id: x.id, label: `${x.code} ${x.title}` }))}
-            attested={project.attestation?.textVersion === project.attestationRequired.version}
-            attestation={project.attestationRequired}
-            isOwner={me === 'OWNER'}
-            hasRepository={repos.length > 0}
-            repositories={
-              <Repositories
-                projectId={project.id}
-                repos={repos}
-                canManage={me === 'OWNER' || me === 'MAINTAINER'}
-                requested={requested}
-              />
-            }
-          />
+          <div data-project-tour="overview-summary">
+            <Wizard
+              project={{
+                id: project.id,
+                revision: project.revision,
+                name: project.name,
+                summary: project.summary,
+                problem: project.problem,
+                intendedUsers: project.intendedUsers,
+                category: project.category,
+                maturity: project.maturity,
+                license: project.license,
+                links: (project.links ?? {}) as Record<string, string>,
+                sdgs: project.sdgs,
+              }}
+              sdgOptions={sdgs.map((x) => ({ id: x.id, label: `${x.code} ${x.title}` }))}
+              attested={project.attestation?.textVersion === project.attestationRequired.version}
+              attestation={project.attestationRequired}
+              isOwner={me === 'OWNER'}
+              hasRepository={repos.length > 0}
+              repositories={
+                <Repositories
+                  projectId={project.id}
+                  repos={repos}
+                  canManage={me === 'OWNER' || me === 'MAINTAINER'}
+                  requested={requested}
+                />
+              }
+            />
+          </div>
         ) : ['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state) ? (
           <section className="rounded-card border border-field bg-paper-3 p-5">
             <h2 className="text-lg font-medium">{t('inReview')}</h2>

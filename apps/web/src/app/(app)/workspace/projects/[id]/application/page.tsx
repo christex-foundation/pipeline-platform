@@ -31,7 +31,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   const kinds = ['missing_required', 'invalid', 'suggestion_pending', 'unconfirmed'] as const;
   return (
     <div className="space-y-8">
-      <header className="space-y-1">
+      <header data-project-tour="application-intro" className="space-y-1">
         <h2 className="text-xl font-medium">{t('title')}</h2>
         <p className="max-w-[70ch] text-sm text-muted-foreground">
           {t('intro', { version: data.formVersion })}
@@ -42,6 +42,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <aside className="contents space-y-8 lg:sticky lg:block lg:top-24 lg:order-2 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pb-4">
           <section
+            data-project-tour="application-checklist"
             aria-labelledby="chk-h"
             className="order-1 space-y-3 rounded-card border border-border bg-card p-5 text-sm"
           >
@@ -123,7 +124,10 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           </section>
         </aside>
 
-        <ol className="order-2 min-w-0 divide-y divide-border border-y border-border lg:order-1">
+        <ol
+          data-project-tour="application-answers"
+          className="order-2 min-w-0 divide-y divide-border border-y border-border lg:order-1"
+        >
           {asked.map((q) => (
             <QuestionCard key={q.id} projectId={id} q={JSON.parse(JSON.stringify(q))} />
           ))}

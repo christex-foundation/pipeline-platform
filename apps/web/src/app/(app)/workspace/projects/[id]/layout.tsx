@@ -1,4 +1,5 @@
 import { DomainError } from '@pipeline/domain';
+import { Suspense } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -10,6 +11,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { AssistantDock } from './assistant/dock';
+import { ProjectWorkspaceTour } from './project-workspace-tour';
+import { claimProjectTour } from '../../actions';
 
 /** Every project page shares the name, the state and the tabs, so the owner always knows where they are. */
 export default async function ProjectLayout({
@@ -76,10 +79,13 @@ export default async function ProjectLayout({
             </div>
           )}
         </div>
-        <nav aria-label={t('sections')} className="border-b border-border">
+        <nav data-project-tour="navigation" aria-label={t('sections')} className="border-b border-border">
           <NavLinks offset={-1} items={tabs} />
         </nav>
       </header>
+      <Suspense fallback={null}>
+        <ProjectWorkspaceTour claim={claimProjectTour} />
+      </Suspense>
       {children}
       {/* The assistant floats over every tab of a live project, so a question never means leaving the page. */}
       {live && <AssistantDock projectId={id} />}

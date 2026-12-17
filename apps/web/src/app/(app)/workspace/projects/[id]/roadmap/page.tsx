@@ -120,7 +120,7 @@ export default async function RoadmapPage({
 
   return (
     <div className="space-y-8">
-      <header className="space-y-1">
+      <header data-project-tour="roadmap-intro" className="space-y-1">
         <h2 className="text-xl font-medium">{t('title')}</h2>
         <p className="max-w-[70ch] text-sm text-muted-foreground">{t('help')}</p>
       </header>
@@ -129,7 +129,7 @@ export default async function RoadmapPage({
 
       {tasks.length > 0 && (
         // One strip, three stages: what waits on the owner, what is in play, what is done.
-        <nav aria-label={t('stagesLabel')}>
+        <nav data-project-tour="roadmap-stages" aria-label={t('stagesLabel')}>
           <ol className="grid divide-y divide-border rounded-card border border-border bg-card text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {STAGES.map((stage) => {
               const total = stage.states.reduce((n, st) => n + count(st), 0);
@@ -168,6 +168,7 @@ export default async function RoadmapPage({
       )}
 
       <form
+        data-project-tour="roadmap-tasks"
         className="grid grid-cols-2 items-end gap-3 text-sm sm:flex sm:flex-wrap"
         role="search"
         aria-label={t('filters')}

@@ -10,16 +10,18 @@ import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { EmptyState } from '@/components/empty-state';
 import { projectHref } from '@/lib/project-href';
+import { WorkspaceTour } from './workspace-tour';
 
 export default async function Workspace({ searchParams }: { searchParams: Promise<{ joined?: string }> }) {
   const actor = await requireUser('/workspace');
   const { joined: joinedId } = await searchParams;
   const t = await getTranslations('Workspace');
   const s = getContainer().services;
-  const [projects, orgs, nudge] = await Promise.all([
+  const [projects, orgs, nudge, offerTour] = await Promise.all([
     s.projects.listMine(actor),
     s.organizations.listMine(actor),
     s.owners.profileNudge(actor),
+    s.identity.hasPendingWorkspaceTour(actor),
   ]);
   // Readiness for the live projects this person can manage; anything else (or a failed read) shows no signal.
   const readiness = new Map(
@@ -49,10 +51,13 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
           <h1 className="text-2xl font-medium tracking-[-0.02em] sm:text-3xl">{t('title')}</h1>
           <p className="mt-2 text-muted-foreground">{t('lede')}</p>
         </div>
-        <Link href="/workspace/projects/new" className={buttonVariants({ size: 'lg' })}>
-          <Plus aria-hidden />
-          {t('newProject')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <WorkspaceTour offerTour={offerTour} />
+          <Link href="/workspace/projects/new" className={buttonVariants({ size: 'lg' })}>
+            <Plus aria-hidden />
+            {t('newProject')}
+          </Link>
+        </div>
       </header>
       {joined && (
         <aside
@@ -103,7 +108,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
         </aside>
       )}
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <section aria-labelledby="projects-h" className="min-w-0 space-y-4">
+        <section data-workspace-tour="projects" aria-labelledby="projects-h" className="min-w-0 space-y-4">
           <h2 id="projects-h" className="text-lg font-medium">
             {t('projects')}
           </h2>
@@ -146,7 +151,11 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
             </ul>
           )}
         </section>
-        <section aria-labelledby="orgs-h" className="space-y-4 lg:border-l lg:border-border lg:pl-8">
+        <section
+          data-workspace-tour="organizations"
+          aria-labelledby="orgs-h"
+          className="space-y-4 lg:border-l lg:border-border lg:pl-8"
+        >
           <h2 id="orgs-h" className="text-lg font-medium">
             {t('orgs')}
           </h2>

@@ -22,7 +22,7 @@ export default async function ShowcasePage({ params }: { params: Promise<{ id: s
   }
   return (
     <div className="space-y-8">
-      <header className="space-y-1">
+      <header data-project-tour="showcase-intro" className="space-y-1">
         <h2 className="text-xl font-medium">{t('title')}</h2>
         <p className="max-w-[70ch] text-sm text-muted-foreground">{t('lede')}</p>
       </header>
