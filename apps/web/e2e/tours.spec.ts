@@ -42,9 +42,8 @@ test('workspace tour opens once, supports Skip and Escape, and releases keyboard
   await expect(page.locator('.driver-popover')).toHaveCount(0);
 
   await page.reload();
-  await expect(replay).toBeVisible();
-  // Give the asynchronous first-visit check time to run before manually replaying.
-  await expect(tour.waitFor({ state: 'visible', timeout: 3000 })).rejects.toThrow(/Timeout/);
+  await expect(replay).toHaveAttribute('data-tour-suppressed', 'true', { timeout: 30_000 });
+  await expect(tour).toBeHidden();
   await replay.click();
   await expect(tour).toBeVisible();
   await page.keyboard.press('Escape');
