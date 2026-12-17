@@ -5,7 +5,7 @@
 Please **do not** open a public issue, discussion or pull request for a security problem.
 
 Report it privately through GitHub: **Security → Report a vulnerability** on this repository
-(<https://github.com/saidubundukamara/pipeline-platform/security/advisories/new>). If you cannot use GitHub, email
+(<https://github.com/christex-foundation/raydr/security/advisories/new>). If you cannot use GitHub, email
 the security contact in [GOVERNANCE.md](GOVERNANCE.md#contacts).
 
 Include what you found, how to reproduce it, and the impact you expect. Proofs of concept are welcome; please do not
