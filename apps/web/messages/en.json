@@ -717,6 +717,9 @@
     "overview": "Overview",
     "title": "Your workspace",
     "lede": "Your projects and organizations in one place.",
+    "fundingTitle": "Funding",
+    "fundingHelp": "Track proposals and commitments on a project’s Overview or in your funder organization.",
+    "exploreProjects": "Explore projects",
     "tour": {
       "open": "Take a tour",
       "close": "Close tour",
@@ -737,9 +740,13 @@
         "title": "Your public profile",
         "body": "Choose the name, photo, bio, and projects people can see when they visit your profile."
       },
+      "mobileProfile": {
+        "title": "Your public profile",
+        "body": "Open this menu and choose Public profile to manage the name, photo, bio, and projects people see."
+      },
       "funding": {
         "title": "Funding",
-        "body": "Funding proposals and commitments appear on the related project or organization pages, where teams can track milestones and decisions. Raydr records commitments; it does not move money."
+        "body": "Explore projects to find work to support. Verified funders can propose funding from a project’s public page. Raydr tracks commitments without transferring money."
       }
     },
     "joinedTitle": "You’ve joined {name} as {role}",

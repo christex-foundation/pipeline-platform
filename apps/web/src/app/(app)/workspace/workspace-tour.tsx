@@ -4,8 +4,10 @@ import { claimWorkspaceTour } from './actions';
 const steps: readonly GuidedTourStep[] = [
   { target: '[data-workspace-tour="projects"]', copy: 'projects', side: 'bottom' },
   { target: '[data-workspace-tour="organizations"]', copy: 'organizations', side: 'bottom' },
-  { target: '[data-workspace-tour="profile"]', copy: 'profile', side: 'right' },
-  { copy: 'funding' },
+  // Only one navigation control is visible at each breakpoint.
+  { target: 'aside [data-workspace-tour="profile"]', copy: 'profile', side: 'right' },
+  { target: '#workspace-menu', copy: 'mobileProfile', side: 'bottom' },
+  { target: '[data-workspace-tour="funding"]', copy: 'funding', side: 'top' },
 ];
 
 export function WorkspaceTour({ offerTour }: { offerTour: boolean }) {
