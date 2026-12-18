@@ -11,7 +11,9 @@ export const GET = apiHandler({ params: IdParams }, async ({ actor, params, serv
 export const PATCH = apiHandler(
   { params: IdParams, body: TaskUpdateBody },
   async ({ actor, params, body, services, meta }) => {
-    const { revision, ...fields } = body;
-    return { body: await services.tasks.update(actor, params.id, revision, fields, meta) };
+    const { revision, confirmPublic, ...fields } = body;
+    return {
+      body: await services.tasks.update(actor, params.id, revision, fields, meta, { confirmPublic }),
+    };
   },
 );
