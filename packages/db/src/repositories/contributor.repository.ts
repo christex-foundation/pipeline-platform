@@ -104,6 +104,8 @@ export function createContributorRepository(db: DbClient) {
     findAssignment: (id: string) => db.taskAssignment.findUnique({ where: { id } }),
     activeAssignment: (taskId: string, userId: string) =>
       db.taskAssignment.findFirst({ where: { taskId, userId, status: { in: ['REQUESTED', 'APPROVED'] } } }),
+    hasActiveAssignment: async (taskId: string) =>
+      (await db.taskAssignment.count({ where: { taskId, status: { in: ['REQUESTED', 'APPROVED'] } } })) > 0,
     approvedAssignment: (taskId: string) =>
       db.taskAssignment.findFirst({ where: { taskId, status: 'APPROVED' } }),
     listAssignments: (taskIds: string[]) =>
@@ -230,6 +232,7 @@ export function createContributorRepository(db: DbClient) {
         where: {
           state: 'OPEN',
           duplicateOfId: null,
+          isPrivate: false,
           skills: f.skill ? { has: f.skill } : undefined,
           indicators: f.indicator ? { some: { indicator: f.indicator } } : undefined,
           project: {
@@ -261,6 +264,7 @@ export function createContributorRepository(db: DbClient) {
           id,
           state: { notIn: ['PROPOSED', 'DEFERRED'] },
           duplicateOfId: null,
+          isPrivate: false,
           project: PUBLIC_PROJECT,
         },
         select: {
