@@ -2545,11 +2545,14 @@
         "my_assignments": "Tasks you asked for or are working on, and your verified contributions.",
         "my_projects": "Projects you're on, with your role.",
         "get_readiness": "Readiness results: failing checks, evidence and what changed.",
+        "get_stages": "The current stage, its milestones and their progress.",
         "get_roadmap": "The project's tasks.",
         "get_application_status": "Where the DPG registry application stands.",
         "pending_requests": "Contributors asking for tasks, and open correction requests.",
         "project_activity": "The team's activity feed.",
-        "create_task": "Add a task, linked to the readiness checks it fixes.",
+        "create_milestone": "Add a milestone to a stage.",
+        "update_milestone": "Edit a milestone, its number or its document link.",
+        "create_task": "Add a task, under a milestone or linked to the checks it fixes.",
         "update_task": "Edit a task.",
         "set_task_state": "Accept, defer, reject or reopen a task.",
         "merge_duplicate_task": "Merge two tasks that are the same.",
@@ -2559,12 +2562,12 @@
       },
       "limitsTitle": "What stays in Raydr",
       "limits": {
-        "never": "Decisions about other people's work (approving requests, accepting or reviewing work), attestation answers, funding, team and settings changes, and anything for admins. Do these in Raydr yourself.",
-        "data": "The AI tool you connect receives what you ask it to read, including readiness evidence from private repositories. Its provider's terms apply to that data.",
+        "never": "Decisions about other people's work (approving requests, accepting or reviewing work), changing stage, marking a milestone done, asking for a milestone to be verified, making private items public, attestation answers, funding, team and settings changes, and anything for admins. Do these in Raydr yourself.",
+        "data": "The AI tool you connect receives what you ask it to read, including private milestones and tasks and readiness evidence from private repositories. Its provider's terms apply to that data.",
         "revoke": "Tokens last 90 days. Revoke one any time in account settings; it stops working at once."
       },
       "skillsTitle": "Agent skills",
-      "skillsBody": "Two skills teach an agent how to use these tools well: one helps contributors find and finish a task, the other helps project teams improve readiness. Get them from <repo>Raydr's repository</repo> and add them to your agent."
+      "skillsBody": "Two skills teach an agent how to use these tools well: one helps contributors find and finish a task, the other helps founders and their teams work through their stage, milestones and product checks. Get them from <repo>Raydr's repository</repo> and add them to your agent."
     }
   },
   "Showcase": {

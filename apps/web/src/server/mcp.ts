@@ -2,6 +2,8 @@ import 'server-only';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   OpenTasksQuery,
+  RoadmapMilestoneCreateBody,
+  RoadmapMilestoneUpdateBody,
   SlugParams,
   TaskCreateBody,
   TaskListQuery,
@@ -18,6 +20,13 @@ type Scope = null | 'read' | 'tasks:write';
 
 const projectId = { projectId: z.uuid().describe('Project id, from my_projects') };
 const taskId = { taskId: z.uuid().describe('Task id') };
+
+// A date type can't be put in a tool's JSON Schema, so milestone tools take the day as text.
+const dueDate = { dueDate: z.iso.date().nullable().optional().describe('Due date, YYYY-MM-DD') };
+const withDate = <T extends { dueDate?: string | null }>({ dueDate: d, ...rest }: T) => ({
+  ...rest,
+  ...(d === undefined ? {} : { dueDate: d === null ? null : new Date(d) }),
+});
 
 // Dates become ISO strings; BigInt (TOTP steps, counters) would otherwise throw.
 const json = (v: unknown) => JSON.stringify(v, (_k, x) => (typeof x === 'bigint' ? x.toString() : x), 2);
@@ -120,9 +129,16 @@ export function buildMcpServer(actor: Actor, services: Services, meta: RequestMe
   tool(
     'get_roadmap',
     'read',
-    'The project roadmap (tasks). Filter by state, indicator, priority or skill.',
+    'The project’s tasks, with the milestone each sits under if any. Filter by state, indicator, priority or skill.',
     { ...projectId, ...TaskListQuery.shape },
     ({ projectId, ...q }) => services.tasks.list(actor, projectId, q),
+  );
+  tool(
+    'get_stages',
+    'read',
+    'The company’s path: one roadmap per stage (one is CURRENT), each with its milestones, their progress (tasks, a document or a number), due dates and tasks. Private items are included because only project members can call this; don’t share them outside this conversation. Use roadmap ids with create_milestone and milestone ids with update_milestone.',
+    projectId,
+    ({ projectId }) => services.roadmaps.list(actor, projectId),
   );
   tool(
     'get_application_status',
@@ -146,7 +162,7 @@ export function buildMcpServer(actor: Actor, services: Services, meta: RequestMe
   tool(
     'create_task',
     'tasks:write',
-    'Add a task to the roadmap (starts OPEN). Link it to readiness checks with ruleIds.',
+    'Add a task (starts OPEN). Put it under a milestone with roadmapMilestoneId; link it to readiness checks with ruleIds.',
     { ...projectId, ...TaskCreateBody.shape },
     ({ projectId, ...body }) => services.tasks.create(actor, projectId, body, meta),
     true,
@@ -158,6 +174,33 @@ export function buildMcpServer(actor: Actor, services: Services, meta: RequestMe
     // No `confirmPublic`: making a private task public takes a person in the browser.
     { ...taskId, ...TaskUpdateBody.omit({ confirmPublic: true }).shape },
     ({ taskId, revision, ...fields }) => services.tasks.update(actor, taskId, revision, fields, meta),
+    true,
+  );
+  tool(
+    'create_milestone',
+    'tasks:write',
+    'Add a milestone to a stage’s roadmap (starts PLANNED). Done is measured by tasks, a document link or a number. Put tasks under it with create_task or update_task and `roadmapMilestoneId`.',
+    {
+      roadmapId: z.uuid().describe('Roadmap id, from get_stages'),
+      ...RoadmapMilestoneCreateBody.shape,
+      ...dueDate,
+    },
+    ({ roadmapId, ...body }) => services.roadmaps.addMilestone(actor, roadmapId, withDate(body), meta),
+    true,
+  );
+  tool(
+    'update_milestone',
+    'tasks:write',
+    'Edit a milestone, including its current number or document link. Pass the `revision` from get_stages; a stale one is refused. Editing a verified milestone puts it back to self-reported.',
+    // No `isPrivate`: changing who can see a milestone takes a person in the browser, like marking one done,
+    // changing stage and asking for verification.
+    {
+      milestoneId: z.uuid().describe('Milestone id, from get_stages'),
+      ...RoadmapMilestoneUpdateBody.omit({ isPrivate: true }).shape,
+      ...dueDate,
+    },
+    ({ milestoneId, revision, ...fields }) =>
+      services.roadmaps.updateMilestone(actor, milestoneId, revision, withDate(fields), meta),
     true,
   );
   tool(

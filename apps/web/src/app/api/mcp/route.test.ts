@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 const TOKENS: Record<string, string[]> = { raydr_read: ['read'], raydr_write: ['read', 'tasks:write'] };
 const transition = vi.fn(async () => ({ state: 'DEFERRED' }));
+const addMilestone = vi.fn(async () => ({ id: 'm1' }));
+const updateMilestone = vi.fn(async () => ({ revision: 1 }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/server/container', () => ({
   getContainer: () => ({
@@ -23,6 +25,14 @@ vi.mock('@/server/container', () => ({
         },
       },
       tasks: { transition },
+      roadmaps: {
+        list: async () => ({
+          legalGuidance: false,
+          roadmaps: [{ id: 'r1', stage: 'IDEA', status: 'CURRENT' }],
+        }),
+        addMilestone,
+        updateMilestone,
+      },
     },
   }),
 }));
@@ -56,6 +66,44 @@ describe('MCP server', () => {
     expect(read).toContain('get_readiness');
     expect(read).not.toContain('create_task');
     expect(await toolNames('raydr_write')).toContain('create_task');
+  });
+
+  it('stages and milestones: read with a read token, change only with tasks:write, never visibility (#194)', async () => {
+    const roadmapId = '01a24288-d6c5-738b-b432-715a87466d37';
+    expect(await toolNames()).not.toContain('get_stages');
+    const read = await toolNames('raydr_read');
+    expect(read).toContain('get_stages');
+    expect(read).not.toContain('create_milestone');
+    expect(read).not.toContain('update_milestone');
+    const stages = await call('get_stages', { projectId: roadmapId }, 'raydr_read');
+    expect(stages.body.result.content[0].text).toContain('"status": "CURRENT"');
+
+    const denied = await call(
+      'create_milestone',
+      { roadmapId, title: 'Ten customers', area: 'CUSTOMERS' },
+      'raydr_read',
+    );
+    expect(denied.body.result?.isError ?? denied.body.error).toBeTruthy();
+    expect(addMilestone).not.toHaveBeenCalled();
+    await call(
+      'create_milestone',
+      { roadmapId, title: 'Ten customers', area: 'CUSTOMERS', dueDate: '2027-03-01' },
+      'raydr_write',
+    );
+    expect(addMilestone).toHaveBeenCalledWith(
+      expect.objectContaining({ tokenScopes: ['read', 'tasks:write'] }),
+      roadmapId,
+      { title: 'Ten customers', area: 'CUSTOMERS', dueDate: new Date('2027-03-01') },
+      expect.anything(),
+    );
+
+    await call(
+      'update_milestone',
+      { milestoneId: roadmapId, revision: 0, metricCurrent: 4, isPrivate: false },
+      'raydr_write',
+    );
+    // `isPrivate` is not part of the tool: it is dropped or the call is refused, never passed on.
+    for (const c of updateMilestone.mock.calls) expect(c[3 as never]).not.toHaveProperty('isPrivate');
   });
 
   it('refuses a token that does not resolve instead of serving it as public', async () => {

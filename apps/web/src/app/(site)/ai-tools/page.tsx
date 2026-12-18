@@ -17,12 +17,15 @@ const GROUPS = {
   owner: [
     'my_projects',
     'get_readiness',
+    'get_stages',
     'get_roadmap',
     'get_application_status',
     'pending_requests',
     'project_activity',
   ],
   write: [
+    'create_milestone',
+    'update_milestone',
     'create_task',
     'update_task',
     'set_task_state',
