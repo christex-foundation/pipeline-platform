@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { messageReader } from '@/lib/messages';
 import { useAction } from '@/lib/use-action';
 
 type Answers = {
@@ -40,12 +41,7 @@ export function CompanyProfileForm({
   roadmapStage: string | null;
   canEdit: boolean;
 }) {
-  const t = (key: string, vars: Record<string, string> = {}) => {
-    const text = key
-      .split('.')
-      .reduce<unknown>((m, k) => (m as Record<string, unknown> | undefined)?.[k], messages);
-    return Object.entries(vars).reduce((out, [k, v]) => out.replace(`{${k}}`, v), String(text ?? key));
-  };
+  const t = messageReader(messages);
   const locale = useLocale();
   const { run, busy, error } = useAction();
   const [form, setForm] = useState(initial);

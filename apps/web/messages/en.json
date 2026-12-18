@@ -901,15 +901,19 @@
           },
           "intro": {
             "title": "Plan the work",
-            "body": "Use the roadmap to organize proposed tasks, active work, and completed contributions."
+            "body": "The roadmap follows your company from one stage to the next, with the milestones and tasks each stage needs."
           },
           "stages": {
-            "title": "Work at a glance",
-            "body": "These groups summarize work to decide, work in progress, and finished tasks."
+            "title": "Your path",
+            "body": "Every stage from idea to a mature business. The marked one is where you are now. Open any stage to plan it or move to it."
           },
           "tasks": {
             "title": "Filter and manage tasks",
-            "body": "Filter tasks by indicator, priority, or skill. Project maintainers can add tasks and publish eligible issues to GitHub."
+            "body": "Tasks that aren’t under a milestone stay here. Filter them by indicator, priority or skill."
+          },
+          "milestones": {
+            "title": "Milestones",
+            "body": "What this stage needs. Each milestone is done when its tasks are finished, a document is added, or a number reaches its target."
           }
         },
         "application": {
@@ -1330,14 +1334,14 @@
   "Roadmap": {
     "title": "Roadmap",
     "back": "Project",
-    "help": "Tasks that close the gaps found in your last assessment. AI suggestions arrive under Proposed; you decide which go on the roadmap. With publishing on, each roadmap task becomes a GitHub issue so contributors can find it. Finishing a task never marks a rule met by itself: the next assessment checks the evidence.",
+    "help": "Your company’s path, one stage at a time. Each stage has milestones, and each milestone has the tasks that get it done. Suggestions wait for your decision; nothing joins the roadmap until you add it.",
     "filters": "Filter tasks",
     "indicator": "Indicator",
     "priority": "Priority",
     "skill": "Skill",
     "any": "Any",
     "apply": "Filter",
-    "empty": "No tasks yet. Suggestions appear after each assessment.",
+    "empty": "No tasks outside your milestones.",
     "newTask": "Add a task",
     "taskTitle": "Title",
     "taskDescription": "Description",
@@ -1426,17 +1430,6 @@
     "moved": "“{title}” moved to {state}.",
     "publishRetry": "Try again",
     "publishStalled": "Still not on GitHub. Publishing may have failed.",
-    "stagesLabel": "Task stages",
-    "stages": {
-      "decide": "To decide",
-      "roadmap": "On the roadmap",
-      "finished": "Finished or set aside"
-    },
-    "stagesHelp": {
-      "decide": "Suggestions waiting for your decision. Contributors can’t see them.",
-      "roadmap": "Work you want done. Contributors can pick it up.",
-      "finished": "Approved work, and tasks you put off or dismissed."
-    },
     "stateHelp": {
       "PROPOSED": "Suggestions. Add the ones you want, put off or dismiss the rest.",
       "OPEN": "On the roadmap and waiting for someone to pick it up.",
@@ -3044,6 +3037,96 @@
       "INVESTORS": "Raise money from investors",
       "GRANTS": "Win grants",
       "SALES": "Grow from sales"
+    },
+    "stageNow": "Your stage",
+    "milestonesDone": "{done} of {total} milestones done"
+  },
+  "RoadmapPlan": {
+    "pathLabel": "Your path",
+    "status": {
+      "CURRENT": "You are here",
+      "DONE": "Done",
+      "PLANNED": "Planned"
+    },
+    "notPlanned": "This stage has no roadmap yet.",
+    "isCurrent": "Your current stage.",
+    "notCurrent": "Not your current stage. You can move to it at any time.",
+    "start": "Start your roadmap here",
+    "planStage": "Plan this stage",
+    "move": {
+      "action": "Move to this stage",
+      "warning": "Milestones still open in your current stage: {n}. Bring them along, or leave them where they are?",
+      "bring": "Move and bring them along",
+      "leave": "Move and leave them"
+    },
+    "next": {
+      "label": "Next",
+      "decide": "{n, plural, one {# suggestion is} other {# suggestions are}} waiting for your decision",
+      "decideHelp": "Add the ones that fit, change them, or dismiss the rest.",
+      "work": "Work on “{title}”",
+      "markDone": "“{title}” is ready to mark done"
+    },
+    "suggestions": "Suggestions",
+    "suggestionsHelp": "Only your team sees these. Add, change or dismiss each one.",
+    "milestones": "Milestones",
+    "doneOf": "{done} of {total} done",
+    "noMilestones": "No milestones yet. Add the first thing this stage needs.",
+    "dismissed": "Dismissed ({n})",
+    "dismissedBecause": "Dismissed: {reason}",
+    "otherTasks": "Tasks without a milestone",
+    "otherTasksHelp": "Everything not under a milestone, including tasks suggested after an assessment.",
+    "private": "Private",
+    "selfReported": "Self-reported",
+    "due": "Due {date}",
+    "openDocument": "Open the document",
+    "progress": {
+      "tasks": "{done} of {total} tasks done",
+      "noTasks": "No tasks yet",
+      "document": "Document added.",
+      "documentNeeded": "Document needed",
+      "metric": "{current} of {target} {label}"
+    },
+    "areas": {
+      "PRODUCT": "Product",
+      "CUSTOMERS": "Customers",
+      "BUSINESS": "Business",
+      "LEGAL": "Legal",
+      "MONEY": "Money",
+      "TEAM": "Team"
+    },
+    "sources": {
+      "PLAYBOOK": "From the playbook",
+      "AGENT": "AI-suggested"
+    },
+    "completions": {
+      "TASKS": "Its tasks are finished",
+      "DOCUMENT": "A document is added",
+      "METRIC": "A number reaches its target"
+    },
+    "accept": "Add to roadmap",
+    "markDone": "Mark done",
+    "notReady": "Finish its tasks, add the document or reach the number first.",
+    "reopen": "Reopen",
+    "dismiss": "Dismiss",
+    "dismissReason": "Why dismiss it? (optional)",
+    "edit": "Edit milestone",
+    "cancel": "Cancel",
+    "form": {
+      "add": "Add a milestone",
+      "title": "Milestone",
+      "why": "Why it matters",
+      "area": "Area",
+      "due": "Due date (optional)",
+      "completion": "Done when",
+      "evidenceUrl": "Link to the document",
+      "evidenceNote": "Note about the document",
+      "metricLabel": "What you count",
+      "metricCurrent": "Now",
+      "metricTarget": "Target",
+      "private": "Private",
+      "privateHelp": "Only your team sees this milestone, and new tasks under it start private.",
+      "create": "Add milestone",
+      "save": "Save"
     }
   }
 }

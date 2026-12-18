@@ -42,6 +42,8 @@ for (const [key, role, path] of shots) {
   const page = await ctx.newPage();
   const res = await page.goto(at + path, { waitUntil: 'networkidle' });
   if (!res?.ok()) throw new Error(`${path}: HTTP ${res?.status()}`);
+  // Against `next dev`, keep its indicator out of the picture.
+  await page.addStyleTag({ content: 'nextjs-portal{display:none}' });
   await page.waitForTimeout(500);
   await page.screenshot({
     path: mobile ? `public/tour/m/${key}.jpg` : `public/tour/${key}.jpg`,

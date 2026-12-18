@@ -34,6 +34,7 @@ export const projectSteps: Record<string, readonly GuidedTourStep[]> = {
     { target: '[data-project-tour="navigation"]', copy: 'tabs.roadmap.navigation', side: 'bottom' },
     { target: '[data-project-tour="roadmap-intro"]', copy: 'tabs.roadmap.intro', side: 'bottom' },
     { target: '[data-project-tour="roadmap-stages"]', copy: 'tabs.roadmap.stages', side: 'bottom' },
+    { target: '[data-project-tour="roadmap-milestones"]', copy: 'tabs.roadmap.milestones', side: 'top' },
     { target: '[data-project-tour="roadmap-tasks"]', copy: 'tabs.roadmap.tasks', side: 'top' },
   ],
   application: [

@@ -34,7 +34,7 @@ export default async function ProjectPage({
     if (e instanceof DomainError && e.code === 'project.not_found') notFound();
     throw e;
   }
-  const [admission, sdgs, repos, activity, funding, requested, company] = await Promise.all([
+  const [admission, sdgs, repos, activity, funding, requested, company, plan] = await Promise.all([
     s.admission.history(actor, id),
     s.sdgs.list(ANONYMOUS),
     s.github.listRepositories(actor, id).catch(() => []),
@@ -42,7 +42,10 @@ export default async function ProjectPage({
     s.funding.listForProject(actor, id).catch(() => []),
     s.github.installRequested(actor, id).catch(() => false),
     s.companyProfile.get(actor, id).catch(() => null),
+    s.roadmaps.list(actor, id).catch(() => null),
   ]);
+  const stageNow = plan?.roadmaps.find((r) => r.status === 'CURRENT');
+  const onRoadmap = (stageNow?.milestones ?? []).filter((m) => m.state === 'PLANNED' || m.state === 'DONE');
   const me = actor.kind === 'user' ? project.members.find((m) => m.userId === actor.userId)?.role : undefined;
   const editable = project.state === 'DRAFT' || project.state === 'CHANGES_REQUESTED';
   const canEdit = me === 'OWNER' || me === 'MAINTAINER';
@@ -78,6 +81,23 @@ export default async function ProjectPage({
               {tc('promptAction')}
             </Link>
           </section>
+        )}
+        {stageNow && (
+          <Link
+            href={`/workspace/projects/${id}/roadmap`}
+            className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-card border border-border bg-card p-5 hover:bg-accent/50"
+          >
+            <span>
+              <span className="block text-xs text-muted-foreground">{tc('stageNow')}</span>
+              <span className="text-lg font-medium">{tc(`stages.${stageNow.stage}`)}</span>
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {tc('milestonesDone', {
+                done: onRoadmap.filter((m) => m.state === 'DONE').length,
+                total: onRoadmap.length,
+              })}
+            </span>
+          </Link>
         )}
         {project.state === 'ARCHIVED' && me === 'OWNER' && (
           <Lifecycle
