@@ -200,6 +200,7 @@ export type MilestoneValues = {
   area: string;
   completion: string;
   dueDate: string | null;
+  repeatEvery: string | null;
   evidenceUrl: string | null;
   evidenceNote: string | null;
   metricLabel: string | null;
@@ -228,6 +229,7 @@ export function MilestoneForm({
     area: 'PRODUCT',
     completion: 'TASKS',
     dueDate: '',
+    repeatEvery: '',
     evidenceUrl: '',
     evidenceNote: '',
     metricLabel: '',
@@ -309,6 +311,7 @@ export function MilestoneForm({
           area: f.area,
           completion: f.completion,
           dueDate: f.dueDate || null,
+          repeatEvery: f.repeatEvery || null,
           evidenceUrl: f.evidenceUrl || null,
           evidenceNote: f.evidenceNote || null,
           metricLabel: f.metricLabel || null,
@@ -351,6 +354,21 @@ export function MilestoneForm({
             onChange={(e) => set('dueDate', e.target.value)}
             className="field w-full"
           />
+        </label>
+        <label className="block space-y-1.5">
+          <span className="font-medium">{t('form.repeat')}</span>
+          <select
+            value={f.repeatEvery ?? ''}
+            onChange={(e) => set('repeatEvery', e.target.value)}
+            className="field w-full"
+          >
+            {['', 'MONTHLY', 'QUARTERLY', 'YEARLY'].map((r) => (
+              <option key={r} value={r}>
+                {t(`repeats.${r || 'NONE'}`)}
+              </option>
+            ))}
+          </select>
+          <span className="block text-muted-foreground">{t('form.repeatHelp')}</span>
         </label>
       </div>
       <label className="block space-y-1.5">

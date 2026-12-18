@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { COMPANY_PATHS, COMPANY_SECTORS, COUNTRY_CODES } from './company-profile';
-import { MilestoneAreaEnum, MilestoneCompletionEnum, RoadmapStageEnum } from './roadmaps';
+import {
+  MilestoneAreaEnum,
+  MilestoneCompletionEnum,
+  MilestoneRepeatEnum,
+  RoadmapStageEnum,
+} from './roadmaps';
 
 /** A playbook entry as an admin writes it (#189). Empty countries, sectors or paths mean "any". */
 export const PlaybookEntryBody = z.object({
@@ -18,6 +23,10 @@ export const PlaybookEntryBody = z.object({
   completion: MilestoneCompletionEnum,
   metricLabel: z.string().trim().min(1).max(80).nullable(),
   metricTarget: z.number().int().min(1).max(1_000_000_000).nullable(),
+  /** Recurring duties: how often, the day of the month it falls due and, for quarterly or yearly, the month. */
+  repeatEvery: MilestoneRepeatEnum.nullable().default(null),
+  dueDay: z.number().int().min(1).max(28).nullable().default(null),
+  dueMonth: z.number().int().min(1).max(12).nullable().default(null),
   sourceUrl: z
     .url({ protocol: /^https?$/ })
     .max(500)

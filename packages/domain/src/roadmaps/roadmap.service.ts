@@ -11,6 +11,7 @@ import type { Clock } from '../ports/clock';
 import { companyForPlaybook, playbookApplies } from '../playbook/playbook.service';
 import { loadProjectForAuthz } from '../projects/project.service';
 import type { Actor } from '../shared/actor';
+import { firstDue, nextDue, startOfDay } from './repeat';
 import {
   ConflictError,
   NotFoundError,
@@ -81,6 +82,9 @@ export async function suggestFromPlaybook(
       completion: e.completion,
       metricLabel: e.metricLabel,
       metricTarget: e.metricTarget,
+      // A recurring entry arrives with its next due date; the founder can change it.
+      repeatEvery: e.repeatEvery,
+      dueDate: e.repeatEvery && e.dueDay ? firstDue(e.repeatEvery, e.dueDay, e.dueMonth, now) : null,
       isPrivate: e.area !== 'PRODUCT',
       source: 'PLAYBOOK',
       state: 'PROPOSED',
@@ -458,6 +462,42 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
             if (task)
               await r.tasks.addEvent({ taskId: task.id, actorUserId: by, kind: 'created', toState: 'OPEN' });
           }
+        // A repeating milestone that is finished brings the next one, with the same tasks to do again (#193).
+        // Reopening and finishing it again must not add a second copy.
+        const waiting = (await r.roadmaps.find(m.roadmapId))?.milestones.some(
+          (x) => x.id !== id && x.state === 'PLANNED' && x.title === m.title,
+        );
+        if (to === 'DONE' && m.repeatEvery && !waiting) {
+          const next = await r.roadmaps.addMilestone({
+            roadmapId: m.roadmapId,
+            title: m.title,
+            why: m.why,
+            area: m.area,
+            completion: m.completion,
+            metricLabel: m.metricLabel,
+            metricTarget: m.metricTarget,
+            isPrivate: m.isPrivate,
+            repeatEvery: m.repeatEvery,
+            dueDate: nextDue(m.dueDate ?? startOfDay(clock.now()), m.repeatEvery),
+            source: m.source,
+            state: 'PLANNED',
+            playbookEntryId: m.playbookEntryId ?? undefined,
+          });
+          for (const t of m.tasks) {
+            const task = await r.tasks.create({
+              projectId: m.roadmap.projectId,
+              title: t.title,
+              state: 'OPEN',
+              source: 'MAINTAINER',
+              createdByUserId: by,
+              roadmapMilestoneId: next.id,
+              isPrivate: m.isPrivate,
+              rules: [],
+            });
+            if (task)
+              await r.tasks.addEvent({ taskId: task.id, actorUserId: by, kind: 'created', toState: 'OPEN' });
+          }
+        }
         await audit(r, actor, 'roadmap.milestone.transition', 'roadmap_milestone', id, meta, {
           from: m.state,
           to,

@@ -312,6 +312,8 @@ export default async function RoadmapPage({
       </li>
     );
   };
+  // Due dates are calendar days (UTC midnight).
+  const today = new Date(new Date().toISOString().slice(0, 10)).getTime();
   const milestoneCard = (m: PlanMilestone) => {
     const p = progress(m);
     const own = tasks.filter((x) => x.roadmapMilestoneId === m.id);
@@ -339,9 +341,17 @@ export default async function RoadmapPage({
                   <Badge className="text-foreground">{tp('selfReported')}</Badge>
                 ))}
               {m.state === 'DONE' && m.verification === 'REQUESTED' && <Badge>{tp('verifyWaiting')}</Badge>}
-              {m.dueDate && m.state !== 'DONE' && (
-                <Badge>{tp('due', { date: format.dateTime(m.dueDate, { dateStyle: 'medium' }) })}</Badge>
-              )}
+              {m.dueDate &&
+                m.state !== 'DONE' &&
+                // Overdue is a label only: nothing else is held up by it.
+                (m.state === 'PLANNED' && m.dueDate.getTime() < today ? (
+                  <Badge className="border-warn font-medium text-warn">
+                    {tp('overdue', { date: format.dateTime(m.dueDate, { dateStyle: 'medium' }) })}
+                  </Badge>
+                ) : (
+                  <Badge>{tp('due', { date: format.dateTime(m.dueDate, { dateStyle: 'medium' }) })}</Badge>
+                ))}
+              {m.repeatEvery && m.state !== 'DISMISSED' && <Badge>{tp(`repeats.${m.repeatEvery}`)}</Badge>}
             </div>
             {m.why && <p className="max-w-[70ch] text-sm text-muted-foreground">{m.why}</p>}
             {m.state === 'DONE' && m.verification === 'CHANGES_REQUESTED' && (

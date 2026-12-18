@@ -1062,6 +1062,10 @@ model PlaybookEntry {
   completion     MilestoneCompletion @default(TASKS)
   metricLabel    String?
   metricTarget   Int?
+  /// Running the business (#193): how often it comes round, and when it falls due (day 1-28, month 1-12).
+  repeatEvery    MilestoneRepeat?
+  dueDay         Int?
+  dueMonth       Int?
   sourceUrl      String?
   reviewedBy     String?
   reviewedAt     DateTime?           @db.Date
@@ -1084,6 +1088,8 @@ model RoadmapMilestone {
   area                    MilestoneArea
   position                Int
   dueDate                 DateTime?             @db.Date
+  /// Marking it done adds the next one, due one period later (#193).
+  repeatEvery             MilestoneRepeat?
   source                  MilestoneSource       @default(FOUNDER)
   state                   RoadmapMilestoneState @default(PLANNED)
   completion              MilestoneCompletion   @default(TASKS)
@@ -1121,6 +1127,12 @@ model RoadmapMilestone {
 
   @@index([roadmapId, position])
   @@index([verification])
+}
+
+enum MilestoneRepeat {
+  MONTHLY
+  QUARTERLY
+  YEARLY
 }
 
 enum MilestoneVerification {

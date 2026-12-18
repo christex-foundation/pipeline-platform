@@ -1711,7 +1711,8 @@
       "org_verification": "Organization verification decisions",
       "milestone_verification": "Milestone verification decisions",
       "funding_update": "Funding proposals and agreements",
-      "profile_share": "Reminders to set up and share my profile"
+      "profile_share": "Reminders to set up and share my profile",
+      "milestone_due": "Milestone due dates and overdue notices"
     },
     "suppressed": "Emails to your address stopped because of a {reason}. Check the address on your account, then turn email back on.",
     "resume": "Turn email back on",
@@ -3173,7 +3174,9 @@
       "private": "Private",
       "privateHelp": "Only your team sees this milestone, and new tasks under it start private.",
       "create": "Add milestone",
-      "save": "Save"
+      "save": "Save",
+      "repeat": "Repeats",
+      "repeatHelp": "When you mark it done, the next one is added with its tasks, due one period later."
     },
     "doneWhen": "Done when:",
     "evidence": "Keep as evidence:",
@@ -3196,6 +3199,13 @@
       "link": "Link to the evidence",
       "note": "Note",
       "send": "Send for checking"
+    },
+    "overdue": "Overdue since {date}",
+    "repeats": {
+      "NONE": "Does not repeat",
+      "MONTHLY": "Repeats monthly",
+      "QUARTERLY": "Repeats every 3 months",
+      "YEARLY": "Repeats yearly"
     }
   },
   "AdminPlaybook": {
@@ -3207,7 +3217,7 @@
     "everyone": "Any",
     "due": "Due another check",
     "dueEmpty": "Nothing is due in the next 30 days.",
-    "dueOn": "Check by {date}",
+    "dueOn": "{month, plural, =0 {due on day {day}} other {due on day {day}, cycle starting month #}}",
     "overdueSince": "Overdue since {date}",
     "cols": {
       "entry": "Entry",
@@ -3267,14 +3277,18 @@
       "sourceUrl": "Source link",
       "reviewedBy": "Reviewed by",
       "reviewedAt": "Reviewed on",
-      "recheckAt": "Check again by"
+      "recheckAt": "Check again by",
+      "repeatEvery": "Repeats",
+      "dueDay": "Due on day of month (1 to 28)",
+      "dueMonth": "Month the cycle starts (1 to 12)"
     },
     "help": {
       "key": "A short name that stays the same across versions, such as idea.talk-to-customers. Lower-case letters, numbers, dots and hyphens.",
       "tasks": "One per line. Each becomes a task when a founder accepts the suggestion.",
       "countries": "Two-letter country codes separated by commas, such as SL, GH. Leave empty for any country.",
       "any": "Tick none for any.",
-      "legal": "Legal and tax entries need a named reviewer, a review date, a source and a date to check again before they can be published. Once that date passes, the entry stops being suggested."
+      "legal": "Legal and tax entries need a named reviewer, a review date, a source and a date to check again before they can be published. Once that date passes, the entry stops being suggested.",
+      "repeat": "The founder gets this with its next due date and can change the date. Marking it done adds the next one."
     },
     "test": "Test against sample companies",
     "testHelp": "Whether each made-up company would get this entry when it plans the {stage} stage, and what else it would get.",
@@ -3298,7 +3312,13 @@
     "reasons": "Reasons given for dismissing",
     "reasonsEmpty": "None yet.",
     "versions": "Versions",
-    "publishedOn": "Published {date}"
+    "publishedOn": "Published {date}",
+    "repeats": {
+      "NONE": "Does not repeat",
+      "MONTHLY": "Monthly",
+      "QUARTERLY": "Every 3 months",
+      "YEARLY": "Yearly"
+    }
   },
   "AdminMilestones": {
     "lede": "Finished milestones whose founders asked for a check. Open the evidence and compare it with what the milestone asks for. Verifying says Raydr saw this evidence, nothing more.",
