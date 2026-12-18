@@ -5,7 +5,7 @@ import { OG_SIZE, OgFrame, ogMuted } from '@/lib/og';
 export const runtime = 'nodejs';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
-export const alt = 'Raydr: an accelerator for open-source projects';
+export const alt = 'Raydr: take your idea to market, and keep growing';
 
 /** The default link preview for every page that has no image of its own. */
 export default async function Image() {

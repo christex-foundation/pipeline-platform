@@ -142,7 +142,7 @@ ${quote}${facts}${items}${action}${link}${note}
 <tr><td style="padding:24px 4px 0;font:400 12px/1.6 ${FONT};color:${C.muted}">${light(`
 <p style="margin:0 0 8px">${e(c.footer.reason)}</p>
 ${footerLinks ? `<p style="margin:0 0 8px">${footerLinks}</p>` : ''}
-<p style="margin:0">Raydr, from Christex Foundation in Freetown, helps open-source projects work toward the Digital Public Goods Standard. Readiness is our own estimate, not DPG certification.</p>
+<p style="margin:0">Raydr, from Christex Foundation in Freetown, helps founders take a company from an idea to market. Its product checks are our own estimate, not a certification.</p>
 `)}</td></tr></table></td></tr></table></body></html>`;
 
   const text = [

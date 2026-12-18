@@ -13,7 +13,7 @@ test('landing and explore pages render without serious accessibility issues', as
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   // The hero's link; the closing card repeats it further down.
-  await expect(page.getByRole('link', { name: 'Explore projects' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore companies' }).first()).toBeVisible();
   await noSeriousA11yIssues(page);
   await page.goto('/explore?q=water');
   await expect(page.getByRole('search')).toBeVisible();

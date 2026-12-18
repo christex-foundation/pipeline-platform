@@ -1,5 +1,4 @@
-import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Reveal } from '@/components/motion';
@@ -7,7 +6,6 @@ import { ProjectCard } from '@/components/project-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
 import { contributorsBySlug } from '@/server/contributors';
-import { ChecksTimeline, type CheckRow } from './_landing/checks-timeline';
 import { SmoothScroll } from './_landing/smooth-scroll';
 import { HeroScene } from './_landing/hero-scene';
 import { StepsPan } from './_landing/steps-pan';
@@ -28,21 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
 // Reads the database on every request (CDN caching is on the public API); never prerendered at build time.
 export const dynamic = 'force-dynamic';
 
-const TOP = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
-// The example outcome: illustrative, and labelled "Example" on the page.
-const EXAMPLE: Record<(typeof TOP)[number], CheckRow['status']> = {
-  '1': 'MET',
-  '2': 'MET',
-  '3': 'MET',
-  '4': 'MET',
-  '5': 'PARTIAL',
-  '6': 'MET',
-  '7': 'HUMAN',
-  '8': 'MET',
-  '9': 'MET',
-};
-const EXAMPLE_MET = Object.values(EXAMPLE).filter((s) => s === 'MET').length;
-const STANDARD_URL = 'https://github.com/DPGAlliance/DPG-Standard/blob/main/standard.md';
+const PATH = ['IDEA', 'MVP', 'FIRST_CUSTOMERS', 'PRODUCT_FIT', 'GROWTH', 'NEW_COUNTRY', 'MATURITY'] as const;
+// The hero's example company: illustrative, and labelled "Example" on the page.
+const EXAMPLE_STAGE = 3;
 const shell = 'mx-auto w-full max-w-7xl px-5 sm:px-8';
 const section = 'py-[var(--section-gap)]';
 
@@ -51,8 +37,6 @@ export default async function Home() {
   const latest = await getContainer().services.publicDiscovery.list({});
   const shown = latest.items.slice(0, 3);
   const people = await contributorsBySlug(shown.map((p) => p.slug));
-  const name = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
-  const rows = TOP.map((id) => ({ id, name: name(id), note: t(`indicators.${id}`), status: EXAMPLE[id] }));
 
   const base = siteUrl().origin;
   return (
@@ -72,8 +56,8 @@ export default async function Home() {
       />
       <SmoothScroll />
 
-      {/* Hero: a poster that becomes a camera move. The maintainer's photograph fills the indigo field; as the reader
-          scrolls, the cloth eases closer, the headline lifts away and the readiness signal grows into the frame. */}
+      {/* Hero: a poster that becomes a camera move. The founder's photograph fills the indigo field; as the reader
+          scrolls, the cloth eases closer, the headline lifts away and the stage signal grows into the frame. */}
       <HeroScene
         background={
           <PhotoSlot
@@ -126,7 +110,7 @@ export default async function Home() {
         }
         signal={
           <Link
-            href="#checks"
+            href="#path"
             className="group block animate-rise border-t border-field pt-5 [animation-delay:120ms]"
           >
             <span className="flex items-baseline justify-between gap-4 text-sm text-ink-2">
@@ -135,9 +119,9 @@ export default async function Home() {
                 {t('hero.example')}
               </span>
             </span>
-            <ReadinessSignal met={EXAMPLE_MET} className="mt-5 h-4 gap-2.5" />
+            <ReadinessSignal met={EXAMPLE_STAGE} total={PATH.length} className="mt-5 h-4 gap-2.5" />
             <span className="mt-4 block font-display text-lg group-hover:underline group-hover:decoration-signal group-hover:underline-offset-4">
-              {t('signal', { met: EXAMPLE_MET, total: TOP.length })}
+              {t('hero.stage', { n: EXAMPLE_STAGE, total: PATH.length })}
             </span>
           </Link>
         }
@@ -152,42 +136,34 @@ export default async function Home() {
               <p className="lead mt-5 text-muted-foreground">{t('howLede')}</p>
             </div>
           }
-          stages={(['register', 'review', 'assess', 'improve', 'apply'] as const).map((k) => ({
+          stages={(['tell', 'roadmap', 'milestones', 'help', 'next'] as const).map((k) => ({
             title: t(`stages.${k}.title`),
             body: t(`stages.${k}.body`),
           }))}
         />
       </section>
 
-      {/* The nine checks: the product running them, each with what it asks for in plain words. */}
-      <section id="checks" aria-labelledby="std-h" className="border-y border-border bg-card">
-        <div className={`${shell} ${section}`}>
-          <ChecksTimeline
-            rows={rows}
-            intro={
-              <>
-                <h2 id="std-h">{t('standardTitle')}</h2>
-                <p className="mt-6 max-w-[48ch] text-lg text-muted-foreground">{t('standardBody')}</p>
-                <a
-                  href={STANDARD_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-8 inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
-                >
-                  {t('standardLink')}
-                  <ArrowUpRight aria-hidden className="size-4" />
-                </a>
-              </>
-            }
-            labels={{
-              example: t('hero.example'),
-              project: t('hero.project'),
-              done: t('hero.done'),
-              result: t('signal', { met: EXAMPLE_MET, total: TOP.length }),
-              footnote: t('hero.footnote'),
-              status: { MET: t('hero.MET'), PARTIAL: t('hero.PARTIAL'), HUMAN: t('hero.HUMAN') },
-            }}
-          />
+      {/* The path: the seven stages, so a founder can find their own. */}
+      <section id="path" aria-labelledby="path-h" className="border-y border-border bg-card">
+        <div className={`${shell} ${section} grid gap-14 lg:grid-cols-12`}>
+          <div className="lg:col-span-4">
+            <h2 id="path-h">{t('pathTitle')}</h2>
+            <p className="mt-6 max-w-[40ch] text-lg text-muted-foreground">{t('pathBody')}</p>
+          </div>
+          <ol className="min-w-0 divide-y divide-border border-y border-border lg:col-span-8">
+            {PATH.map((k, i) => (
+              <li
+                key={k}
+                className="grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[2rem_14rem_1fr] sm:items-baseline"
+              >
+                <span aria-hidden className="font-display text-sm text-muted-foreground">
+                  {i + 1}
+                </span>
+                <h3 className="text-lg">{t(`path.${k}.title`)}</h3>
+                <p className="text-muted-foreground">{t(`path.${k}.body`)}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -305,23 +281,12 @@ export default async function Home() {
         <div className={`${shell} ${section} grid gap-14 lg:grid-cols-12`}>
           <div className="lg:col-span-4">
             <h2 id="faq-h">{t('faqTitle')}</h2>
-            <p className="mt-6 max-w-[40ch] text-muted-foreground">
-              {t.rich('openSource', {
-                link: (c) => (
-                  <Link
-                    href="/compliance"
-                    className="font-semibold text-foreground underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
-                  >
-                    {c}
-                  </Link>
-                ),
-              })}
-            </p>
+            <p className="mt-6 max-w-[40ch] text-muted-foreground">{t('ownCode')}</p>
           </div>
           <div className="min-w-0 lg:col-span-8">
             <h3>{t('limitsTitle')}</h3>
-            <dl className="mt-8 grid gap-8 sm:grid-cols-3">
-              {(['certify', 'money', 'submit'] as const).map((k) => (
+            <dl className="mt-8 grid gap-8 sm:grid-cols-2">
+              {(['certify', 'money', 'submit', 'legal'] as const).map((k) => (
                 <div key={k} className="border-t-2 border-signal pt-4">
                   <dt className="font-semibold">{t(`limits.${k}.title`)}</dt>
                   <dd className="mt-2 text-muted-foreground">{t(`limits.${k}.body`)}</dd>
@@ -329,7 +294,9 @@ export default async function Home() {
               ))}
             </dl>
             <div className="mt-16 divide-y divide-border border-y border-border">
-              {(['what', 'who', 'certify', 'contribute', 'registry', 'openSource'] as const).map((k) => (
+              {(
+                ['what', 'who', 'code', 'openSource', 'money', 'legal', 'contribute', 'certify'] as const
+              ).map((k) => (
                 <details key={k} className="faq group">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold hover:text-ink-2 [&::-webkit-details-marker]:hidden">
                     {t(`faq.${k}.q`)}
