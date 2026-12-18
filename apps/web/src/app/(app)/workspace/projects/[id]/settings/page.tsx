@@ -1,8 +1,9 @@
 import { Download } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getMessages, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
+import { CompanyProfileForm } from '../company-profile';
 import { Lifecycle } from '../lifecycle';
 import { Members } from '../members';
 import { Repositories } from '../repositories';
@@ -15,16 +16,18 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
   const actor = await requireUser(`/workspace/projects/${id}/settings`);
   const s = getContainer().services;
   const t = await getTranslations('Project');
+  const tc = await getTranslations('Company');
   const format = await getFormatter();
   // The layout already 404s for non-members, so this cannot fail on access.
   const project = await s.projects.getForOwner(actor, id);
   const live = project.state === 'APPROVED' || project.state === 'SUSPENDED';
-  const [team, history, repos, runs, requested] = await Promise.all([
+  const [team, history, repos, runs, requested, company] = await Promise.all([
     s.projects.listMembers(actor, id),
     s.admission.history(actor, id),
     s.github.listRepositories(actor, id).catch(() => []),
     live ? s.assessment.dashboard(actor, id).then((d) => d.runs) : Promise.resolve([]),
     s.github.installRequested(actor, id).catch(() => false),
+    s.companyProfile.get(actor, id),
   ]);
   const me = actor.kind === 'user' ? project.members.find((m) => m.userId === actor.userId)?.role : undefined;
   const canEdit = me === 'OWNER' || me === 'MAINTAINER';
@@ -47,6 +50,24 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
           )}
         </SettingsRow>
       </div>
+
+      <SettingsRow id="company-h" title={tc('title')} help={tc('settingsHelp')}>
+        <CompanyProfileForm
+          projectId={project.id}
+          canEdit={canEdit}
+          messages={(await getMessages()).Company as Record<string, unknown>}
+          roadmapStage={company.stage?.source === 'roadmap' ? company.stage.stage : null}
+          initial={{
+            // Until the founder answers, the stage starts from the maturity given at sign-up.
+            stage: company.profile?.stage ?? company.stage?.stage ?? null,
+            country: company.profile?.country ?? null,
+            expansionCountries: company.profile?.expansionCountries ?? [],
+            sector: company.profile?.sector ?? null,
+            registration: company.profile?.registration ?? null,
+            path: company.profile?.path ?? null,
+          }}
+        />
+      </SettingsRow>
 
       <div data-project-tour="settings-team">
         <Members projectId={project.id} team={team} myRole={me ?? null} />

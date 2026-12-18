@@ -15,6 +15,7 @@ import { createAuditRepository } from './repositories/audit.repository';
 import { createJobRecordRepository } from './repositories/job-record.repository';
 import { createOutboxRepository } from './repositories/outbox.repository';
 import { createTaskRepository } from './repositories/task.repository';
+import { createCompanyProfileRepository } from './repositories/company-profile.repository';
 import { createRoadmapRepository } from './repositories/roadmap.repository';
 import { createContributorRepository } from './repositories/contributor.repository';
 import { createRateLimitRepository } from './repositories/rate-limit.repository';
@@ -61,6 +62,7 @@ export const createRepositories = (db: DbClient) => ({
   owners: createOwnerRepository(db),
   tasks: createTaskRepository(db),
   roadmaps: createRoadmapRepository(db),
+  companyProfiles: createCompanyProfileRepository(db),
   contributors: createContributorRepository(db),
   rateLimits: createRateLimitRepository(db),
   notifications: createNotificationRepository(db),

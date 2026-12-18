@@ -23,6 +23,7 @@ export function createPortabilityRepository(db: DbClient) {
           overrides: true,
           tasks: { include: { indicators: true, events: true } },
           roadmaps: { include: { milestones: true }, orderBy: { position: 'asc' } },
+          companyProfile: true,
           contributions: { include: { corrections: true } },
           fundingProposals: {
             include: {

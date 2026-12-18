@@ -6,6 +6,7 @@ export * from './orgs';
 export * from './projects';
 export * from './tasks';
 export * from './roadmaps';
+export * from './company-profile';
 export * from './contributors';
 export * from './money';
 export * from './application';

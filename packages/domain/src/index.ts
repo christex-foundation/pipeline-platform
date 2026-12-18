@@ -52,6 +52,7 @@ export * from './tasks/state';
 export * from './tasks/task.service';
 export * from './tasks/engineering.service';
 export * from './roadmaps/roadmap.service';
+export * from './company/company-profile.service';
 export type * from './ports/engineering-advisor';
 export * from './contributors/contributor.service';
 export * from './contributors/contribution.service';

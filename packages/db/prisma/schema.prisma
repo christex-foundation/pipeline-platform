@@ -377,6 +377,7 @@ model Project {
   searchVector           Unsupported("tsvector")?
   tasks                  Task[]
   roadmaps               Roadmap[]
+  companyProfile         CompanyProfile?
   setting                ProjectSetting?
   contributions          Contribution[]
   fundingProposals       FundingProposal[]
@@ -1812,4 +1813,52 @@ model ProjectUpdate {
 
   @@index([projectId, createdAt])
   @@index([authorUserId])
+}
+
+enum CompanySector {
+  AGRICULTURE
+  COMMERCE
+  EDUCATION
+  ENERGY
+  FINANCE
+  GOVERNMENT
+  HEALTH
+  LOGISTICS
+  MEDIA
+  SOFTWARE
+  OTHER
+}
+
+enum CompanyRegistration {
+  NOT_REGISTERED
+  SOLE_PROPRIETOR
+  PARTNERSHIP
+  PRIVATE_COMPANY
+  PUBLIC_COMPANY
+  NONPROFIT
+  COOPERATIVE
+  OTHER
+}
+
+enum CompanyPath {
+  INVESTORS
+  GRANTS
+  SALES
+}
+
+/// What the roadmap needs to know about the company (#186). Private to the project team; never in public queries.
+model CompanyProfile {
+  projectId          String               @id @db.Uuid
+  /// The founder's own answer. A current roadmap's stage wins over it (see companyStage in the domain).
+  stage              RoadmapStage?
+  /// ISO 3166-1 alpha-2.
+  country            String?              @db.Char(2)
+  /// Countries the company plans to enter, same codes.
+  expansionCountries String[]             @default([])
+  sector             CompanySector?
+  registration       CompanyRegistration?
+  path               CompanyPath?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  project            Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }
