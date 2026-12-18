@@ -155,7 +155,8 @@ export function buildMcpServer(actor: Actor, services: Services, meta: RequestMe
     'update_task',
     'tasks:write',
     'Edit a task. Pass the `revision` from get_task; a stale revision is refused.',
-    { ...taskId, ...TaskUpdateBody.shape },
+    // No `confirmPublic`: making a private task public takes a person in the browser.
+    { ...taskId, ...TaskUpdateBody.omit({ confirmPublic: true }).shape },
     ({ taskId, revision, ...fields }) => services.tasks.update(actor, taskId, revision, fields, meta),
     true,
   );

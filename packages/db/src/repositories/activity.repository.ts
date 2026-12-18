@@ -6,9 +6,12 @@ const COUNTED: ('VERIFIED' | 'UNCLAIMED')[] = ['VERIFIED', 'UNCLAIMED'];
 /** Read-only queries for project activity feeds and contributor counts (P2.10). */
 export function createActivityRepository(db: DbClient) {
   return {
-    taskEvents: (projectId: string, opts: { acceptedOnly?: boolean; take?: number } = {}) =>
+    /** `publicOnly`: accepted work on tasks that aren't private, for the public feed. */
+    taskEvents: (projectId: string, opts: { publicOnly?: boolean; take?: number } = {}) =>
       db.taskEvent.findMany({
-        where: { task: { projectId }, ...(opts.acceptedOnly ? { toState: 'ACCEPTED' } : {}) },
+        where: opts.publicOnly
+          ? { task: { projectId, isPrivate: false }, toState: 'ACCEPTED' }
+          : { task: { projectId } },
         orderBy: { createdAt: 'desc' },
         take: opts.take ?? 30,
         select: {

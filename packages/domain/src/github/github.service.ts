@@ -516,7 +516,8 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
      */
     async publishTaskIssue(taskId: string): Promise<'published' | 'already' | 'not_permitted' | 'skipped'> {
       const task = await uow.read.tasks.find(taskId);
-      if (!task) return 'skipped';
+      // Checked again here: the task may have been made private after the request was queued.
+      if (!task || task.isPrivate) return 'skipped';
       if (task.githubIssueNumber) return 'already';
       if (!(await uow.read.tasks.getSetting(task.projectId))?.issuePublishingAuthorizedAt)
         return 'not_permitted';

@@ -15,6 +15,7 @@ export type NewTask = {
   dedupeHash?: string;
   createdByUserId?: string;
   roadmapMilestoneId?: string | null;
+  isPrivate?: boolean;
   rules: { ruleId: string; indicator: string }[];
 };
 export type TaskFilter = { state?: TaskState; indicator?: string; priority?: TaskPriority; skill?: string };
@@ -22,7 +23,14 @@ export type TaskFilter = { state?: TaskState; indicator?: string; priority?: Tas
 export type TaskEditable = Partial<
   Pick<
     NewTask,
-    'title' | 'description' | 'priority' | 'labels' | 'skills' | 'complexity' | 'roadmapMilestoneId'
+    | 'title'
+    | 'description'
+    | 'priority'
+    | 'labels'
+    | 'skills'
+    | 'complexity'
+    | 'roadmapMilestoneId'
+    | 'isPrivate'
   >
 >;
 

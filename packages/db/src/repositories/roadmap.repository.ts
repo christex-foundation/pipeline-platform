@@ -25,6 +25,7 @@ export type NewRoadmapMilestone = {
   metricLabel?: string | null;
   metricTarget?: number | null;
   metricCurrent?: number | null;
+  isPrivate?: boolean;
 };
 export type RoadmapMilestoneEditable = Partial<Omit<NewRoadmapMilestone, 'roadmapId' | 'source' | 'state'>>;
 

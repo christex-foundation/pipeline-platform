@@ -142,7 +142,7 @@ export function createActivityService({ uow, clock }: { uow: UnitOfWork; clock: 
       const projectId = await uow.read.publicProjects.idBySlug(slug);
       if (!projectId) throw new NotFoundError('project.not_found');
       const [events, runs, contributions, active] = await Promise.all([
-        uow.read.activity.taskEvents(projectId, { acceptedOnly: true, take: 20 }),
+        uow.read.activity.taskEvents(projectId, { publicOnly: true, take: 20 }),
         uow.read.activity.completedRuns(projectId, 5),
         uow.read.activity.contributions(projectId, 20),
         uow.read.activity.activeContributors(projectId, since()),

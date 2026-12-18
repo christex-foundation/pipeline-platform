@@ -919,6 +919,8 @@ model Task {
   createdByUserId         String?            @db.Uuid
   /// The roadmap milestone this task works toward, if any (not a funding Milestone).
   roadmapMilestoneId      String?            @db.Uuid
+  /// Team only: never in task search, public pages, datasets or feeds, and never published to GitHub.
+  isPrivate               Boolean            @default(false)
   createdAt               DateTime           @default(now())
   updatedAt               DateTime           @updatedAt
   project                 Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -1045,6 +1047,8 @@ model RoadmapMilestone {
   metricTarget  Int?
   metricCurrent Int?
   dismissReason String?
+  /// New tasks under the milestone start private. Business, legal, money and customer work defaults to this.
+  isPrivate     Boolean               @default(false)
   completedAt   DateTime?
   completedById String?               @db.Uuid
   revision      Int                   @default(0)

@@ -44,10 +44,12 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
       return { ruleId: id, indicator: rule.indicator };
     });
 
-  /** A task can only sit under a milestone of its own project. */
+  /** A task can only sit under a milestone of its own project. Returns that milestone, if one was given. */
   async function checkMilestone(r: Repositories, projectId: string, milestoneId?: string | null) {
-    if (milestoneId && (await r.roadmaps.findMilestone(milestoneId))?.roadmap.projectId !== projectId)
-      throw new ValidationError('task.unknown_milestone');
+    if (!milestoneId) return null;
+    const m = await r.roadmaps.findMilestone(milestoneId);
+    if (m?.roadmap.projectId !== projectId) throw new ValidationError('task.unknown_milestone');
+    return m;
   }
   /** Loads a task and authorizes the capability on its project. Hidden projects and tasks look missing. */
   async function load(
@@ -123,9 +125,12 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
         const { ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());
         authorize(actor, 'task.manage', ctx, { hideAs: 'not_found', notFoundCode: 'project.not_found' });
         const { ruleIds = [], ...fields } = input;
-        await checkMilestone(r, projectId, fields.roadmapMilestoneId);
+        const milestone = await checkMilestone(r, projectId, fields.roadmapMilestoneId);
+        // Unless the caller says otherwise, a task is as private as the milestone it sits under.
+        const isPrivate = fields.isPrivate ?? milestone?.isPrivate ?? false;
         const task = (await r.tasks.create({
           ...fields,
+          isPrivate,
           projectId,
           state: 'OPEN',
           source: 'MAINTAINER',
@@ -134,7 +139,7 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
         }))!;
         await r.tasks.addEvent({ taskId: task.id, actorUserId: by, kind: 'created', toState: 'OPEN' });
         // Once the owner has opted in, a task on the roadmap goes to GitHub without a second click.
-        if (await publishingOn(r, projectId)) await queuePublish(r, task.id, by, meta);
+        if (!isPrivate && (await publishingOn(r, projectId))) await queuePublish(r, task.id, by, meta);
         await audit(r, actor, 'task.create', task.id, meta, { projectId });
         return task;
       });
@@ -147,12 +152,24 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
       revision: number,
       input: Partial<TaskInput>,
       meta?: RequestMeta,
+      opts: { confirmPublic?: boolean } = {},
     ) {
       const by = userId(actor);
       return uow.run(async (r) => {
         const { task } = await load(r, actor, taskId, 'task.manage');
         const { ruleIds, ...fields } = input;
-        await checkMilestone(r, task.projectId, fields.roadmapMilestoneId);
+        const milestone = await checkMilestone(r, task.projectId, fields.roadmapMilestoneId);
+        // Moving a task under a private milestone makes it private too, unless the caller decides.
+        if (fields.isPrivate === undefined && milestone?.isPrivate && !task.isPrivate)
+          fields.isPrivate = true;
+        if (fields.isPrivate && !task.isPrivate) {
+          // Neither can be taken back: the issue is already public, and the contributor has seen the task.
+          if (task.githubIssueNumber) throw new ConflictError('task.private_already_published');
+          if (await r.contributors.hasActiveAssignment(task.id))
+            throw new ConflictError('task.private_has_request');
+        }
+        if (fields.isPrivate === false && task.isPrivate && !opts.confirmPublic)
+          throw new ValidationError('task.confirm_public_required');
         if ((await r.tasks.update(task.id, revision, fields)).count !== 1)
           throw new ConflictError('task.revision_conflict');
         if (ruleIds) await r.tasks.setRules(task.id, rulesFor(ruleIds));
@@ -189,7 +206,9 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
           note,
         });
         // Accepted work by an assignee becomes exactly one verified contribution (unique task + person).
-        const assignment = to === 'ACCEPTED' ? await r.contributors.approvedAssignment(task.id) : null;
+        // A private task never becomes a contribution: those appear on public profiles and feeds.
+        const assignment =
+          to === 'ACCEPTED' && !task.isPrivate ? await r.contributors.approvedAssignment(task.id) : null;
         if (assignment) {
           const c = await r.contributors.createContribution({
             projectId: task.projectId,
@@ -221,7 +240,12 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
             correlationId: meta?.correlationId,
             payload: { projectId: task.projectId, ruleIds: task.indicators.map((i) => i.ruleId) },
           });
-        if (to === 'OPEN' && !task.githubIssueNumber && (await publishingOn(r, task.projectId)))
+        if (
+          to === 'OPEN' &&
+          !task.isPrivate &&
+          !task.githubIssueNumber &&
+          (await publishingOn(r, task.projectId))
+        )
           await queuePublish(r, task.id, by, meta);
         await audit(r, actor, 'task.transition', taskId, meta, { from: task.state, to });
         return { state: to };
@@ -271,6 +295,7 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
         const { task } = await load(r, actor, taskId, 'task.manage');
         if (task.githubIssueNumber)
           return { status: 'published' as const, issueNumber: task.githubIssueNumber };
+        if (task.isPrivate) throw new PreconditionFailedError('task.private_not_publishable');
         if (!(await publishingOn(r, task.projectId)))
           throw new ForbiddenError('task.issue_publishing_not_authorized');
         if (!PUBLISHABLE.includes(task.state)) throw new PreconditionFailedError('task.not_publishable');

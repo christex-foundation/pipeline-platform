@@ -41,6 +41,8 @@ const MilestoneFields = {
   metricLabel: z.string().trim().min(1).max(80).nullable().optional(),
   metricTarget: z.number().int().min(1).max(1_000_000_000).nullable().optional(),
   metricCurrent: z.number().int().min(0).max(1_000_000_000).nullable().optional(),
+  /** Left out, everything but product work is private. */
+  isPrivate: z.boolean().optional(),
 };
 export const RoadmapMilestoneCreateBody = z.object(MilestoneFields);
 export const RoadmapMilestoneUpdateBody = z.object({

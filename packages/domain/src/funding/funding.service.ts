@@ -479,7 +479,8 @@ export function createFundingService({
             };
           }),
         tasks: tasks
-          .filter((t) => !['CLOSED', 'ACCEPTED'].includes(t.state))
+          // The funder reads the draft, so private tasks stay out of it.
+          .filter((t) => !t.isPrivate && !['CLOSED', 'ACCEPTED'].includes(t.state))
           .map((t) => ({
             id: t.id,
             title: t.title,

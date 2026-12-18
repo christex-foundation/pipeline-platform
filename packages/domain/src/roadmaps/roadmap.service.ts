@@ -50,6 +50,8 @@ export function milestoneReady(m: Progress): boolean {
 }
 
 type MilestoneInput = Omit<NewRoadmapMilestone, 'roadmapId' | 'source' | 'state'>;
+/** Business, legal, money, customer and team work is private unless the founder says otherwise (#185). */
+const privateByDefault = (m: MilestoneInput) => m.isPrivate ?? m.area !== 'PRODUCT';
 
 /**
  * Roadmaps by stage (#184): a project has one roadmap per stage of its path, each with milestones, and tasks
@@ -159,7 +161,8 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
         const { projectId } = await loadRoadmap(r, actor, id);
         await r.projects.lock(projectId);
         // Re-read under the lock: two stage changes at once must not leave two current roadmaps.
-        const [target, previous] = await Promise.all([r.roadmaps.find(id), r.roadmaps.current(projectId)]);
+        const target = await r.roadmaps.find(id);
+        const previous = await r.roadmaps.current(projectId); // one at a time: a transaction is one connection
         if (!target) throw new NotFoundError('roadmap.not_found');
         if (previous?.id === id) return { unfinished: [], carriedOver: false };
         const now = clock.now();
@@ -189,7 +192,13 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
       checkMetric(input);
       return uow.run(async (r) => {
         await loadRoadmap(r, actor, roadmapId);
-        const m = await r.roadmaps.addMilestone({ ...input, roadmapId, source: 'FOUNDER', state: 'PLANNED' });
+        const m = await r.roadmaps.addMilestone({
+          ...input,
+          isPrivate: privateByDefault(input),
+          roadmapId,
+          source: 'FOUNDER',
+          state: 'PLANNED',
+        });
         await audit(r, actor, 'roadmap.milestone.create', 'roadmap_milestone', m.id, meta, { roadmapId });
         return m;
       });
@@ -202,7 +211,17 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
         const ids: string[] = [];
         for (const item of items) {
           checkMetric(item);
-          ids.push((await r.roadmaps.addMilestone({ ...item, roadmapId, source, state: 'PROPOSED' })).id);
+          ids.push(
+            (
+              await r.roadmaps.addMilestone({
+                ...item,
+                isPrivate: privateByDefault(item),
+                roadmapId,
+                source,
+                state: 'PROPOSED',
+              })
+            ).id,
+          );
         }
         return { ids };
       });
