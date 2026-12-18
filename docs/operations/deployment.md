@@ -28,15 +28,44 @@ Postgres and Redis both answer.
 
 ## Migrations
 
-`railway.json` sets the worker's pre-deploy command to `pnpm db:deploy`: Prisma migrations, Mastra's storage tables
+The worker service's **pre-deploy command** in Railway is `pnpm db:deploy`: Prisma migrations, Mastra's storage tables
 and the reference-data seed (an upsert), all as the migrator role. Railway runs it in the new image before switching
 traffic; if it fails, the deploy stops and the previous worker keeps running. The Compose `migrate` service runs the
 same script.
 
-The Railway worker service needs `MIGRATE_DATABASE_URL` (the migrator role, Neon's direct connection) next to
-`DATABASE_URL`, both pointing at the production Neon database that Vercel's `DATABASE_URL` uses. If it points
-anywhere else, the pre-deploy step migrates that database, the deploy still succeeds, and the web app fails on the
-missing tables. After a deploy with a migration, check `_prisma_migrations` in production. Keep migrations expand/contract so the live web and worker keep working during the change.
+The command is set in the Railway dashboard (service → Settings → Deploy → Pre-deploy Command), not in the repo.
+Railway has deprecated config files, and a service that never used one before 2026-08-28 cannot opt in, so a
+`railway.json` here would be ignored.
+
+The Railway worker service needs `MIGRATE_DATABASE_URL` next to `DATABASE_URL`:
+
+- the user is `pipeline_migrator`, with that role's own password (not `pipeline_app`'s);
+- the host is Neon's direct connection (no `-pooler`);
+- it points at the production Neon database that Vercel's `DATABASE_URL` uses. If it points anywhere else, the
+  pre-deploy step migrates that database, the deploy still succeeds, and the web app fails on the missing tables.
+
+After a merge with a migration, open the Railway deployment and check the pre-deploy step passed, then load a page
+that reads the new column or table. Keep migrations expand/contract so the live web and worker keep working during
+the change.
+
+### When the pre-deploy step fails
+
+The previous worker keeps running, but Vercel has already deployed the web app, so pages that read the new columns
+return 500 until the migration is applied. Read the deployment's Deploy Logs:
+
+| Log line | Cause | Fix |
+|---|---|---|
+| `must be owner of table …` (42501) | `MIGRATE_DATABASE_URL` signs in as a role other than `pipeline_migrator` | Use the migrator role and its password |
+| `P1000` or `P1001` right after the `Datasource` line | The password is not the one the role has in Neon | Set it: `alter role pipeline_migrator password '…';` in Neon's SQL editor, then redeploy |
+| `P3009`, or a migration listed as failed | An earlier attempt left an unfinished row in `_prisma_migrations` | If nothing from it was applied, mark it rolled back (below), then redeploy |
+
+```sql
+update _prisma_migrations set rolled_back_at = now()
+where migration_name = '<migration>' and finished_at is null;
+```
+
+To restore the site without waiting on Railway, run `pnpm db:migrate` locally with `MIGRATE_DATABASE_URL` set to the
+production migrator URL.
 
 ## Supply chain
 
