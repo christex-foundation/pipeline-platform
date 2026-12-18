@@ -198,7 +198,27 @@ describe('Funding Agent milestone drafts (P3.3)', () => {
   });
 
   it('a failing agent still yields an editable draft that sums to the total; no agreement version is created', async () => {
-    const failing: FundingAdvisor = { draftMilestones: () => Promise.reject(new Error('AI off')) };
+    // The funder reads the draft, so the agent is never given the team's private tasks (#185).
+    const project = await h.prisma.project.findFirstOrThrow({ where: { slug: 'school' } });
+    await h.prisma.task.createMany({
+      data: [
+        { projectId: project.id, title: 'Write install docs', state: 'OPEN', source: 'MAINTAINER' },
+        {
+          projectId: project.id,
+          title: 'Settle the tax bill',
+          state: 'OPEN',
+          source: 'MAINTAINER',
+          isPrivate: true,
+        },
+      ],
+    });
+    let seen: string[] = [];
+    const failing: FundingAdvisor = {
+      draftMilestones: (input) => {
+        seen = input.tasks.map((x) => x.title);
+        return Promise.reject(new Error('AI off'));
+      },
+    };
     const withAgent = createFundingService({
       uow: h.uow,
       clock: h.clock,
@@ -211,6 +231,8 @@ describe('Funding Agent milestone drafts (P3.3)', () => {
     });
     const { draftId } = await withAgent.requestDraft(owner, id, { currency: 'USD', totalMinor: '50000' });
     expect(await withAgent.processDraft(draftId)).toBe('STANDARD');
+    expect(seen).toContain('Write install docs');
+    expect(seen).not.toContain('Settle the tax bill');
     const d = (await withAgent.latestDraft(owner, id))!;
     expect(d.status).toBe('DONE');
     expect(d.milestones!.reduce((a, m) => a + BigInt(m.allocationMinor), 0n)).toBe(50000n);

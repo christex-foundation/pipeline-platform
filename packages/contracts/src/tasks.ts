@@ -34,12 +34,16 @@ const TaskFields = {
   ruleIds: z.array(RuleId).max(10).optional(),
   /** The roadmap milestone this task works toward; null takes it out of its milestone. */
   roadmapMilestoneId: z.uuid().nullable().optional(),
+  /** Team only. Left out, a new task is as private as its milestone. */
+  isPrivate: z.boolean().optional(),
 };
 export const TaskCreateBody = z.object(TaskFields);
 export const TaskUpdateBody = z.object({
   ...TaskFields,
   title: TaskFields.title.optional(),
   revision: z.number().int().min(0),
+  /** Required to make a private task public: the person has seen what becomes visible. */
+  confirmPublic: z.literal(true).optional(),
 });
 export const TaskTransitionBody = z.object({
   to: TaskStateEnum,

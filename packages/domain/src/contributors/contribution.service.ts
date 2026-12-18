@@ -43,7 +43,8 @@ export function createContributionService({ uow, clock }: { uow: UnitOfWork; clo
     const { project, ctx } = await loadProjectForAuthz(r, actor, task.projectId, clock.now());
     // Contributors only see open work on approved, public projects; the team sees everything.
     const visible = project.state === 'APPROVED' && project.visibility === 'PUBLIC';
-    if (cap === 'task.request' && !visible) throw new NotFoundError('task.not_found');
+    // Private tasks take no requests, from the team either: accepted requests become public contributions.
+    if (cap === 'task.request' && (!visible || task.isPrivate)) throw new NotFoundError('task.not_found');
     authorize(actor, cap, ctx, { hideAs: 'not_found', notFoundCode: 'task.not_found' });
     return task;
   }
