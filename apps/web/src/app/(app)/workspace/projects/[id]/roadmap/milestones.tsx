@@ -488,25 +488,14 @@ export function MilestoneActions({
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {state === 'PROPOSED' && (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            {...named('accept')}
-            onClick={() => go('PLANNED')}
-          >
-            {t('accept')}
+          // The one filled button in a suggestion: adding it is the decision the row asks for.
+          <Button disabled={busy} {...named('accept')} onClick={() => go('PLANNED')}>
+            {busy ? t('adding') : t('accept')}
           </Button>
         )}
-        {state === 'PLANNED' && (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy || !ready}
-            title={ready ? undefined : t('notReady')}
-            {...named('markDone')}
-            onClick={() => go('DONE')}
-          >
+        {/* Offered only once it can work; until then the reason is written out below, not hidden in a tooltip. */}
+        {state === 'PLANNED' && ready && (
+          <Button size="sm" disabled={busy} {...named('markDone')} onClick={() => go('DONE')}>
             {t('markDone')}
           </Button>
         )}
