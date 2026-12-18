@@ -457,11 +457,18 @@ export function createFundingService({
       const d = await uow.read.funding.findDraft(draftId);
       if (!d || d.status !== 'PENDING') return 'skipped';
       const p = await load(uow.read, d.proposalId);
-      const [run, tasks] = await Promise.all([
+      const [run, tasks, roadmaps] = await Promise.all([
         uow.read.assessment.currentRun(p.projectId),
         uow.read.tasks.list(p.projectId, {}),
+        uow.read.roadmaps.list(p.projectId),
       ]);
       const ctx: FundingContext = {
+        // The funder reads the draft: only public milestones the founder has put on the roadmap.
+        milestones: roadmaps.flatMap((r) =>
+          r.milestones
+            .filter((m) => !m.isPrivate && (m.state === 'PLANNED' || m.state === 'DONE'))
+            .map((m) => ({ title: m.title, state: m.state, stage: r.stage })),
+        ),
         projectName: p.project.name,
         currency: d.currency,
         total: format(money(d.totalMinor, d.currency)),

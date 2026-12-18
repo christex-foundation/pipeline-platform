@@ -4,6 +4,13 @@ export type AssistantContext = {
   readiness: number | null;
   rules: { ruleId: string; indicator: string; status: string; findings: string | null; gaps: string[] }[];
   tasks: { id: string; title: string; state: string; ruleIds: string[] }[];
+  /** The company's current roadmap stage, how it plans to grow, and where it is. */
+  stage: string | null;
+  path: string | null;
+  country: string | null;
+  milestones: { id: string; title: string; state: string; stage: string; current: boolean }[];
+  /** Published, reviewed legal entries that apply to this company. The only source for legal and tax answers. */
+  legal: { key: string; title: string; why: string; doneWhen: string; sourceUrl: string | null }[];
 };
 
 export type AssistantAnswer = {

@@ -3,6 +3,7 @@ import {
   ASSISTANT_REQUESTED,
   createAssessmentService,
   createAssistantService,
+  createRoadmapService,
   type Actor,
   type ProjectAssistant,
 } from '../src';
@@ -72,6 +73,35 @@ describe('project assistant (P2.8)', () => {
     expect(await svc().process(messageId)).toBe('skipped'); // already answered
   });
 
+  it('is given the company stage, path, milestones and only the reviewed legal entries for its country (#177)', async () => {
+    await h.prisma.companyProfile.create({ data: { projectId, country: 'SL', path: 'SALES' } });
+    const legal = (key: string, countries: string[]) =>
+      h.prisma.playbookEntry.create({
+        data: {
+          key,
+          stage: 'IDEA',
+          area: 'LEGAL',
+          countries,
+          title: `Register (${key})`,
+          why: 'Why',
+          doneWhen: 'Done',
+          status: 'PUBLISHED',
+          sourceUrl: 'https://example.org/act',
+          recheckAt: new Date(h.clock.now().getTime() + 90 * 864e5),
+        },
+      });
+    await legal('sl.register', ['SL']);
+    await legal('gh.register', ['GH']);
+    const roadmaps = createRoadmapService({ uow: h.uow, clock: h.clock });
+    const { id } = await roadmaps.create(owner, projectId, { stage: 'IDEA', title: 'Idea' });
+    await roadmaps.addMilestone(owner, id, { title: 'Talk to ten schools', area: 'CUSTOMERS' } as never);
+    const { messageId } = await svc().ask(owner, projectId, 'Do we need to register?');
+    await svc().process(messageId);
+    expect(seen?.context).toMatchObject({ stage: 'IDEA', path: 'SALES', country: 'SL' });
+    expect(seen?.context.milestones.map((m) => m.title)).toContain('Talk to ten schools');
+    expect(seen?.context.legal.map((e) => e.key)).toEqual(['sl.register']);
+  });
+
   it('is private to the project team', async () => {
     await expect(svc().ask(stranger, projectId, 'Tell me secrets')).rejects.toMatchObject({
       code: 'project.not_found',
@@ -92,7 +122,7 @@ describe('project assistant (P2.8)', () => {
   });
 
   it('rate limits questions and purges expired messages', async () => {
-    for (let i = 0; i < 19; i++) await svc().ask(owner, projectId, `question ${i}`);
+    for (let i = 0; i < 18; i++) await svc().ask(owner, projectId, `question ${i}`);
     await expect(svc().ask(owner, projectId, 'one too many')).rejects.toMatchObject({
       code: 'rate_limited.assistant',
     });

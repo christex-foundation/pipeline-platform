@@ -1,4 +1,5 @@
 import type { UnitOfWork } from '@pipeline/db';
+import { companyForPlaybook, playbookApplies } from '../playbook/playbook.service';
 import { CURRENT_STANDARD, type StandardVersion } from '@pipeline/dpg-standard';
 import { authorize } from '../authz/guard';
 import type { Clock } from '../ports/clock';
@@ -19,7 +20,12 @@ export const ASSISTANT_RETENTION_MS = 90 * 86400_000;
 
 /** Keep only refs the context actually contains, so every cited fact points at real data. */
 export function groundAnswer(a: AssistantAnswer, ctx: AssistantContext): AssistantAnswer {
-  const known = new Set([...ctx.rules.map((r) => r.ruleId), ...ctx.tasks.map((t) => t.id)]);
+  const known = new Set([
+    ...ctx.rules.map((r) => r.ruleId),
+    ...ctx.tasks.map((t) => t.id),
+    ...ctx.milestones.map((m) => m.id),
+    ...ctx.legal.map((e) => e.key),
+  ]);
   const rules = new Set(ctx.rules.map((r) => r.ruleId));
   return {
     facts: a.facts.map((f) => ({ text: f.text, refs: f.refs.filter((r) => known.has(r)) })),
@@ -100,7 +106,36 @@ export function createAssistantService({
         uow.read.tasks.list(msg.projectId, {}),
         uow.read.assistant.thread(msg.projectId, msg.userId, 20),
       ]);
+      const [roadmaps, profile, entries] = await Promise.all([
+        uow.read.roadmaps.list(msg.projectId),
+        uow.read.companyProfiles.find(msg.projectId),
+        uow.read.playbook.list({ status: 'PUBLISHED' }),
+      ]);
+      const company = companyForPlaybook(profile);
       const context: AssistantContext = {
+        stage: roadmaps.find((r) => r.status === 'CURRENT')?.stage ?? null,
+        path: profile?.path ?? null,
+        country: profile?.country ?? null,
+        milestones: roadmaps.flatMap((r) =>
+          r.milestones
+            .filter((m) => m.state !== 'DISMISSED')
+            .map((m) => ({
+              id: m.id,
+              title: m.title,
+              state: m.state,
+              stage: r.stage,
+              current: r.status === 'CURRENT',
+            })),
+        ),
+        legal: entries
+          .filter((e) => e.area === 'LEGAL' && playbookApplies(e, company, clock.now()))
+          .map((e) => ({
+            key: e.key,
+            title: e.title,
+            why: e.why,
+            doneWhen: e.doneWhen,
+            sourceUrl: e.sourceUrl,
+          })),
         projectName: project?.name ?? '',
         readiness: run?.readiness ?? null,
         rules: (run?.rules ?? []).map((x) => ({
