@@ -167,7 +167,7 @@ Rules that are enforced, not just suggested ([`../../CONTRIBUTING.md`](../../CON
    | Check | Meaning |
    | --- | --- |
    | `check` | Lint, formatting, type errors or unit tests |
-   | `smoke` | Browser tests. Includes a **page weight budget**: the landing page must stay under 320,000 bytes in total. A slightly larger image is enough to fail it |
+   | `smoke` | Browser tests. Includes a **page weight budget**: each public page must stay under 330,000 bytes in total. A slightly larger image is enough to fail it |
    | `compose` | The self-hosted Docker setup no longer starts or passes its journeys |
    | `gitleaks`, `codeql` | A secret in the diff, or a code-scanning finding |
    | `dependency audit + SBOM` | A known vulnerability in a dependency. Reviewed exceptions, each with an expiry date, live in `osv-scanner.toml` |

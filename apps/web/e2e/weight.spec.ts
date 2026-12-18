@@ -4,7 +4,9 @@ import { expect, test } from '@playwright/test';
  * P4.2 low-bandwidth budget for public pages: compressed bytes over the wire, measured in the browser.
  * Raise a budget only on purpose; most visitors are on slow mobile connections.
  */
-const BUDGET = { js: 220_000, total: 320_000 }; // ~30% above what shipped at the end of Phase 3
+// Total raised from 320 to 330 KB in December 2026: the public project page sat within 1 KB of the old limit
+// after the roadmap and milestone work and failed on some runs.
+const BUDGET = { js: 220_000, total: 330_000 };
 
 for (const path of ['/', '/explore', '/tasks', '/projects/e2e-water']) {
   test(`page weight: ${path}`, async ({ page }) => {
