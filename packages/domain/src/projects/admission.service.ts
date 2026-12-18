@@ -6,6 +6,7 @@ import type { Actor } from '../shared/actor';
 import { ConflictError, NotFoundError, ValidationError } from '../shared/errors';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 import { assertTransition } from '../shared/state-machine';
+import { companyStage } from '../company/company-profile.service';
 import { loadProjectForAuthz, OWNER_ATTESTATION } from './project.service';
 import { projectStateMachine, type ProjectState } from './state';
 
@@ -79,7 +80,6 @@ export function createAdmissionService({ uow, clock, screener }: Deps) {
           !project.summary && 'summary',
           !project.problem && 'problem',
           !project.category && 'category',
-          project.sdgs.length === 0 && 'sdgs',
         ].filter(Boolean);
         if (missing.length) throw new ValidationError('project.incomplete', { missing });
         const attestation = await r.projects.latestAttestation(projectId);
@@ -258,12 +258,20 @@ export function createAdmissionService({ uow, clock, screener }: Deps) {
       authorize(actor, 'admission.decide', { now: clock.now() });
       const project = await uow.read.projects.findById(projectId);
       if (!project) throw new NotFoundError('project.not_found');
-      const [screening, reviews, attestation] = await Promise.all([
+      const [screening, reviews, attestation, profile, roadmap] = await Promise.all([
         uow.read.admission.latestScreeningReport(projectId),
         uow.read.admission.listReviews(projectId),
         uow.read.projects.latestAttestation(projectId),
+        uow.read.companyProfiles.find(projectId),
+        uow.read.roadmaps.current(projectId),
       ]);
-      return { project, screening, reviews, attestation };
+      // Reviewers judge an idea as an idea (#180): the stage is the one company answer they see.
+      const stage = companyStage({
+        roadmapStage: roadmap?.stage,
+        profileStage: profile?.stage,
+        maturity: project.maturity,
+      });
+      return { project, screening, reviews, attestation, stage };
     },
 
     /**
