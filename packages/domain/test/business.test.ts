@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createBusinessService,
+  firstDue,
+  nextDue,
+  startOfDay,
   createNotificationService,
   MILESTONE_VERIFICATION_DECIDED,
   createRoadmapService,
@@ -314,5 +317,82 @@ describe('milestone verification (#191)', () => {
     } as never);
     await svc.transitionMilestone(owner, id, 'DONE');
     expect(await svc.publicDone('verify-private')).toEqual([]);
+  });
+});
+
+describe('recurring milestones and reminders (#193)', () => {
+  const day = (s: string) => new Date(`${s}T00:00:00Z`);
+
+  it('works out due dates', () => {
+    expect(nextDue(day('2027-01-31'), 'MONTHLY')).toEqual(day('2027-02-28'));
+    expect(nextDue(day('2027-11-15'), 'QUARTERLY')).toEqual(day('2028-02-15'));
+    expect(nextDue(day('2027-03-01'), 'YEARLY')).toEqual(day('2028-03-01'));
+    expect(firstDue('MONTHLY', 15, null, day('2027-01-15'))).toEqual(day('2027-01-15'));
+    expect(firstDue('MONTHLY', 15, null, day('2027-01-16'))).toEqual(day('2027-02-15'));
+    expect(firstDue('YEARLY', 31 - 3, 3, day('2027-06-01'))).toEqual(day('2028-03-28'));
+    expect(firstDue('QUARTERLY', 10, 2, day('2027-06-01'))).toEqual(day('2027-08-10'));
+  });
+
+  it('a playbook entry brings its due date; finishing a repeating milestone adds the next one once', async () => {
+    await entry('monthly-books', { stage: 'GROWTH', area: 'MONEY', repeatEvery: 'MONTHLY', dueDay: 15 });
+    const projectId = await project('repeat-me');
+    const svc = roadmaps();
+    await svc.create(owner, projectId, { stage: 'GROWTH', title: 'Growth' });
+    const first = (await milestones(projectId)).find((m) => m.playbookEntry?.key === 'monthly-books')!;
+    expect(first).toMatchObject({ repeatEvery: 'MONTHLY', state: 'PROPOSED' });
+    expect(first.dueDate).toEqual(firstDue('MONTHLY', 15, null, h.clock.now()));
+
+    await svc.transitionMilestone(owner, first.id, 'PLANNED'); // adds "Playbook task"
+    const task = await h.prisma.task.findFirstOrThrow({ where: { roadmapMilestoneId: first.id } });
+    await h.prisma.task.update({ where: { id: task.id }, data: { state: 'ACCEPTED' } });
+    await svc.transitionMilestone(owner, first.id, 'DONE');
+    const same = async () => (await milestones(projectId)).filter((m) => m.title === first.title);
+    const next = (await same()).find((m) => m.state === 'PLANNED')!;
+    expect(next.dueDate).toEqual(nextDue(first.dueDate!, 'MONTHLY'));
+    expect(next).toMatchObject({ repeatEvery: 'MONTHLY', isPrivate: true });
+    expect(next.tasks.map((t) => t.title)).toEqual(['Playbook task']);
+
+    // Reopening and finishing again doesn't add a second copy.
+    await svc.transitionMilestone(owner, first.id, 'PLANNED');
+    await svc.transitionMilestone(owner, first.id, 'DONE');
+    expect(await same()).toHaveLength(2);
+  });
+
+  it('reminds a week before, the day before and once when missed, however often it runs', async () => {
+    const projectId = await project('remind-me');
+    const svc = roadmaps();
+    const { id: roadmapId } = await svc.create(owner, projectId, { stage: 'MATURITY', title: 'Running' });
+    const due = new Date(startOfDay(h.clock.now()).getTime() + 6 * 86400_000);
+    await svc.addMilestone(owner, roadmapId, {
+      title: 'File the yearly return',
+      area: 'LEGAL',
+      dueDate: due,
+    } as never);
+    const notes = createNotificationService({
+      uow: h.uow,
+      email: h.email,
+      clock: h.clock,
+      appUrl: 'https://pipeline.test',
+    });
+    const titles = async () =>
+      (
+        await h.prisma.notification.findMany({
+          where: { type: 'milestone.due', title: { contains: 'File the yearly return' } },
+          orderBy: { createdAt: 'asc' },
+        })
+      ).map((n) => n.title);
+    await notes.remindDue();
+    await notes.remindDue();
+    expect(await titles()).toEqual(['Due in 6 days: File the yearly return (remind-me)']);
+    h.advance(5 * 86400_000);
+    await notes.remindDue();
+    h.advance(2 * 86400_000);
+    await notes.remindDue();
+    await notes.remindDue();
+    expect(await titles()).toEqual([
+      'Due in 6 days: File the yearly return (remind-me)',
+      'Due tomorrow: File the yearly return (remind-me)',
+      'Overdue: File the yearly return (remind-me)',
+    ]);
   });
 });

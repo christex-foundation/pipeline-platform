@@ -26,11 +26,16 @@ export const RoadmapUpdateBody = z.object({
 /** Make a roadmap the current stage; `carryOver` brings the unfinished milestones of the stage being left. */
 export const RoadmapActivateBody = z.object({ carryOver: z.boolean().optional() });
 
+export const MILESTONE_REPEATS = ['MONTHLY', 'QUARTERLY', 'YEARLY'] as const;
+export const MilestoneRepeatEnum = z.enum(MILESTONE_REPEATS);
+
 const MilestoneFields = {
   title: z.string().trim().min(3).max(140),
   why: z.string().trim().max(2000).optional(),
   area: MilestoneAreaEnum,
   dueDate: z.coerce.date().nullable().optional(),
+  /** Marking it done adds the next one, a month, a quarter or a year later. */
+  repeatEvery: MilestoneRepeatEnum.nullable().optional(),
   completion: MilestoneCompletionEnum.optional(),
   evidenceUrl: z
     .url({ protocol: /^https?$/ })

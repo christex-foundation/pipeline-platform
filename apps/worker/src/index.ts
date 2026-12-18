@@ -97,6 +97,16 @@ const daily = setInterval(() => {
     .catch((err: unknown) => logger.error({ err }, 'daily jobs failed'));
 }, DAY_MS);
 
+// Milestone reminders (#193). Deploys restart the worker more often than once a day, so this runs shortly after
+// start and every six hours; each reminder is sent once however often it runs.
+const remind = () =>
+  c.services.notifications
+    .remindDue()
+    .then((r) => logger.info(r, 'milestone reminders sent'))
+    .catch((err: unknown) => logger.error({ err }, 'milestone reminders failed'));
+const firstReminder = setTimeout(remind, 60_000);
+const reminders = setInterval(remind, RECONCILE_MS);
+
 let stopping = false;
 async function shutdown(signal: string) {
   if (stopping) return;
@@ -108,6 +118,8 @@ async function shutdown(signal: string) {
   }, 30_000);
   clearInterval(heartbeat);
   clearInterval(reconcile);
+  clearTimeout(firstReminder);
+  clearInterval(reminders);
   clearInterval(daily);
   await stopRelay();
   await worker.close(); // waits for active jobs to finish

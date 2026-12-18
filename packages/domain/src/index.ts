@@ -80,6 +80,7 @@ export type * from './ports/application-drafter';
 export * from './application/external.service';
 export * from './playbook/playbook.service';
 export * from './business/business.service';
+export * from './roadmaps/repeat';
 export type * from './ports/business-advisor';
 export * from './privacy/privacy.service';
 export * from './portability/export.service';

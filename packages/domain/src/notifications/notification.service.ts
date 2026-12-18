@@ -1,3 +1,4 @@
+import { startOfDay } from '../roadmaps/repeat';
 import type { UnitOfWork } from '@pipeline/db';
 import type { Clock } from '../ports/clock';
 import type { EmailProvider } from '../ports/email';
@@ -27,6 +28,7 @@ export const NOTIFICATION_TYPES = {
   'contribution.verified': { email: 'IMMEDIATE', essential: false },
   'org.verification': { email: 'IMMEDIATE', essential: false },
   'milestone.verification': { email: 'IMMEDIATE', essential: false },
+  'milestone.due': { email: 'IMMEDIATE', essential: false },
   'funding.update': { email: 'IMMEDIATE', essential: false },
   'profile.share': { email: 'IMMEDIATE', essential: false },
   'moderation.action': { email: 'IMMEDIATE', essential: true },
@@ -104,6 +106,7 @@ const EMAIL_COPY: Record<
     reason: OWNER,
     mood: (t) => (t.startsWith('Raydr verified') ? 'happy' : 'idle'),
   },
+  'milestone.due': { action: 'Open your roadmap', reason: OWNER },
   'funding.update': {
     action: 'Review the agreement',
     reason: 'You’re getting this because you’re part of this funding agreement.',
@@ -300,6 +303,41 @@ export function createNotificationService({
         key: `profile.share:${project.ownerUserId}:${projectId}`,
       });
       return { created: decision.created + nudge.created };
+    },
+
+    /**
+     * Reminders for dated milestones (#193): a week before, the day before or on the day, and once when it is
+     * missed. Safe to run as often as you like: each reminder is keyed to the milestone, its date and the step.
+     */
+    async remindDue() {
+      const today = startOfDay(clock.now());
+      const days = (d: Date) => Math.round((d.getTime() - today.getTime()) / 86400_000);
+      const due = await uow.read.roadmaps.dueBy(new Date(today.getTime() + 7 * 86400_000));
+      let created = 0;
+      for (const m of due) {
+        const left = days(m.dueDate!);
+        // Missed long ago (or dated in the past when it was added): don't start nagging now.
+        if (left < -3) continue;
+        const [step, lead] =
+          left < 0
+            ? ['overdue', 'Overdue']
+            : left === 0
+              ? ['day', 'Due today']
+              : left === 1
+                ? ['day', 'Due tomorrow']
+                : ['week', `Due in ${left} days`];
+        const team = await maintainers(m.roadmap.projectId);
+        created += (
+          await notify({
+            type: 'milestone.due',
+            userIds: team.ids,
+            title: `${lead}: ${m.title} (${m.roadmap.project.name})`,
+            link: `/workspace/projects/${m.roadmap.projectId}/roadmap`,
+            key: `milestone-due:${m.id}:${m.dueDate!.toISOString().slice(0, 10)}:${step}`,
+          })
+        ).created;
+      }
+      return { created };
     },
 
     /** Domain events → notifications (worker). Keys are derived from the event so retries never duplicate. */

@@ -2,6 +2,7 @@ import type { DbClient } from '../client';
 import type {
   MilestoneArea,
   MilestoneCompletion,
+  MilestoneRepeat,
   MilestoneSource,
   MilestoneVerification,
   Prisma,
@@ -18,6 +19,7 @@ export type NewRoadmapMilestone = {
   why?: string;
   area: MilestoneArea;
   dueDate?: Date | null;
+  repeatEvery?: MilestoneRepeat | null;
   source?: MilestoneSource;
   state?: RoadmapMilestoneState;
   completion?: MilestoneCompletion;
@@ -164,6 +166,18 @@ export function createRoadmapRepository(db: DbClient) {
         orderBy: { completedAt: 'desc' },
         take: 20,
         select: { id: true, title: true, completedAt: true, verification: true, verifiedAt: true },
+      }),
+    /** Planned milestones of accepted projects that fall due on or before `until`, overdue ones included. */
+    dueBy: (until: Date) =>
+      db.roadmapMilestone.findMany({
+        where: { state: 'PLANNED', dueDate: { lte: until }, roadmap: { project: { state: 'APPROVED' } } },
+        select: {
+          id: true,
+          title: true,
+          dueDate: true,
+          roadmap: { select: { projectId: true, project: { select: { name: true } } } },
+        },
+        take: 2000,
       }),
     /** Every milestone of the project, on any roadmap and in any state. */
     projectMilestones: (projectId: string) =>
