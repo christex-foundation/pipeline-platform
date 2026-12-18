@@ -50,6 +50,8 @@ export function milestoneReady(m: Progress): boolean {
   return live.length > 0 && live.every((t) => t.state === 'ACCEPTED');
 }
 
+/** A reviewer verified a finished milestone or asked for more: the team is notified (worker). */
+export const MILESTONE_VERIFICATION_DECIDED = 'roadmap.milestone_verification_decided';
 /** Asks the Business Agent to look at a roadmap's suggestions (worker). */
 export const ROADMAP_SUGGESTIONS_REQUESTED = 'roadmap.suggestions_requested';
 
@@ -262,6 +264,93 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
         await audit(r, actor, 'roadmap.suggest', 'roadmap', id, meta, { suggested, queued });
         return { suggested, queued };
       });
+    },
+
+    /**
+     * The founder sends evidence for a finished milestone and asks Raydr to check it (#191). Reviewers then see
+     * the milestone and the evidence, private or not.
+     */
+    async requestVerification(
+      actor: Actor,
+      id: string,
+      evidence: { evidenceUrl?: string | null; evidenceNote?: string | null },
+      meta?: RequestMeta,
+    ) {
+      userId(actor);
+      return uow.run(async (r) => {
+        const m = await loadMilestone(r, actor, id);
+        const evidenceUrl = evidence.evidenceUrl === undefined ? m.evidenceUrl : evidence.evidenceUrl;
+        const evidenceNote = evidence.evidenceNote === undefined ? m.evidenceNote : evidence.evidenceNote;
+        if (m.state !== 'DONE') throw new PreconditionFailedError('roadmap.milestone_not_done');
+        if (!evidenceUrl && !evidenceNote) throw new ValidationError('roadmap.evidence_required');
+        const sent = await r.roadmaps.setVerification(id, ['NONE', 'CHANGES_REQUESTED'], {
+          evidenceUrl,
+          evidenceNote,
+          verification: 'REQUESTED',
+          verificationRequestedAt: clock.now(),
+          verificationReason: null,
+        });
+        if (!sent) throw new ConflictError('roadmap.verification_in_progress');
+        await audit(r, actor, 'roadmap.milestone.verification_request', 'roadmap_milestone', id, meta);
+        return { verification: 'REQUESTED' as const };
+      });
+    },
+
+    /** Reviewer: finished milestones waiting for a check, oldest first. */
+    async verificationQueue(actor: Actor) {
+      authorize(actor, 'admin.milestones.verify', { now: clock.now() });
+      return uow.read.roadmaps.verificationQueue();
+    },
+
+    /** Reviewer: confirm the evidence, or ask for more with a reason the founder sees. */
+    async decideVerification(
+      actor: Actor,
+      id: string,
+      decision: 'VERIFIED' | 'CHANGES_REQUESTED',
+      reason: string | undefined,
+      meta?: RequestMeta,
+    ) {
+      authorize(actor, 'admin.milestones.verify', { now: clock.now() });
+      const by = userId(actor);
+      if (decision === 'CHANGES_REQUESTED' && !reason?.trim())
+        throw new ValidationError('roadmap.verification_reason_required');
+      return uow.run(async (r) => {
+        const m = await r.roadmaps.findMilestone(id);
+        if (!m) throw new NotFoundError('roadmap.milestone_not_found');
+        const decided = await r.roadmaps.setVerification(id, ['REQUESTED'], {
+          verification: decision,
+          verificationReason: reason?.trim() || null,
+          verifiedAt: decision === 'VERIFIED' ? clock.now() : null,
+          verifiedById: decision === 'VERIFIED' ? by : null,
+        });
+        // Also the answer when the founder edited or reopened it while it was in the queue.
+        if (!decided) throw new ConflictError('roadmap.verification_not_waiting');
+        await audit(r, actor, 'roadmap.milestone.verification_decide', 'roadmap_milestone', id, meta, {
+          decision,
+        });
+        // Tells the project's owners and maintainers, in the inbox and by email (their settings apply).
+        // One decision per request, so the request's time keys the event and the notice.
+        const at = (m.verificationRequestedAt ?? clock.now()).getTime();
+        await r.outbox.add({
+          type: MILESTONE_VERIFICATION_DECIDED,
+          aggregateId: id,
+          dedupeKey: `${MILESTONE_VERIFICATION_DECIDED}:${id}:${at}`,
+          payload: {
+            projectId: m.roadmap.projectId,
+            title: m.title,
+            decision,
+            reason: reason?.trim() || null,
+            at,
+          },
+        });
+        return { verification: decision };
+      });
+    },
+
+    /** Finished public milestones of a public project, with whether Raydr verified each. No sign-in needed. */
+    async publicDone(slug: string) {
+      const projectId = await uow.read.publicProjects.idBySlug(slug);
+      return projectId ? uow.read.roadmaps.publicDone(projectId) : [];
     },
 
     /** A milestone a person adds goes straight onto the roadmap. */

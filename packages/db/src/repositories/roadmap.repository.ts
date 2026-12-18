@@ -3,6 +3,7 @@ import type {
   MilestoneArea,
   MilestoneCompletion,
   MilestoneSource,
+  MilestoneVerification,
   Prisma,
   RoadmapMilestoneState,
   RoadmapStage,
@@ -37,6 +38,14 @@ export type RoadmapMilestoneEditable = Partial<
     'roadmapId' | 'source' | 'state' | 'playbookEntryId' | 'suggestedTasks' | 'suggestionReason'
   >
 >;
+
+const UNVERIFIED = {
+  verification: 'NONE',
+  verificationReason: null,
+  verificationRequestedAt: null,
+  verifiedAt: null,
+  verifiedById: null,
+} as const;
 
 const milestones = {
   orderBy: { position: 'asc' },
@@ -112,6 +121,50 @@ export function createRoadmapRepository(db: DbClient) {
         select: { id: true },
       });
     },
+    /** Sets where a finished milestone stands with the reviewer; false if it has moved on from `from`. */
+    setVerification: async (
+      id: string,
+      from: MilestoneVerification[],
+      data: Prisma.RoadmapMilestoneUncheckedUpdateManyInput,
+    ) =>
+      (
+        await db.roadmapMilestone.updateMany({
+          where: { id, state: 'DONE', verification: { in: from } },
+          data,
+        })
+      ).count === 1,
+    /** Milestones waiting for a reviewer, oldest first, with the evidence the founder sent. */
+    verificationQueue: () =>
+      db.roadmapMilestone.findMany({
+        where: { verification: 'REQUESTED', state: 'DONE' },
+        orderBy: { verificationRequestedAt: 'asc' },
+        select: {
+          id: true,
+          title: true,
+          why: true,
+          area: true,
+          completion: true,
+          evidenceUrl: true,
+          evidenceNote: true,
+          metricLabel: true,
+          metricTarget: true,
+          metricCurrent: true,
+          completedAt: true,
+          verificationRequestedAt: true,
+          playbookEntry: { select: { doneWhen: true, evidenceNeeded: true } },
+          roadmap: { select: { stage: true, project: { select: { id: true, name: true, slug: true } } } },
+        },
+      }),
+    countVerificationQueue: () =>
+      db.roadmapMilestone.count({ where: { verification: 'REQUESTED', state: 'DONE' } }),
+    /** Finished milestones the founder made public, newest first: what a funder may see. */
+    publicDone: (projectId: string) =>
+      db.roadmapMilestone.findMany({
+        where: { roadmap: { projectId }, state: 'DONE', isPrivate: false },
+        orderBy: { completedAt: 'desc' },
+        take: 20,
+        select: { id: true, title: true, completedAt: true, verification: true, verifiedAt: true },
+      }),
     /** Every milestone of the project, on any roadmap and in any state. */
     projectMilestones: (projectId: string) =>
       db.roadmapMilestone.findMany({
@@ -126,7 +179,8 @@ export function createRoadmapRepository(db: DbClient) {
       (
         await db.roadmapMilestone.updateMany({
           where: { id, revision },
-          data: { ...data, revision: { increment: 1 } },
+          // An edit after verification means the reviewer no longer saw what is stored (#191).
+          data: { ...data, ...UNVERIFIED, revision: { increment: 1 } },
         })
       ).count === 1,
     setMilestoneState: async (
@@ -138,7 +192,7 @@ export function createRoadmapRepository(db: DbClient) {
       (
         await db.roadmapMilestone.updateMany({
           where: { id, state: from },
-          data: { state: to, ...extra, revision: { increment: 1 } },
+          data: { state: to, ...extra, ...UNVERIFIED, revision: { increment: 1 } },
         })
       ).count === 1,
     /** Move milestones to the end of another roadmap, keeping their order. */

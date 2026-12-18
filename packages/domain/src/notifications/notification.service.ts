@@ -26,6 +26,7 @@ export const NOTIFICATION_TYPES = {
   'task.review_requested': { email: 'IMMEDIATE', essential: false },
   'contribution.verified': { email: 'IMMEDIATE', essential: false },
   'org.verification': { email: 'IMMEDIATE', essential: false },
+  'milestone.verification': { email: 'IMMEDIATE', essential: false },
   'funding.update': { email: 'IMMEDIATE', essential: false },
   'profile.share': { email: 'IMMEDIATE', essential: false },
   'moderation.action': { email: 'IMMEDIATE', essential: true },
@@ -97,6 +98,11 @@ const EMAIL_COPY: Record<
     action: 'Open the organization',
     reason: 'You’re getting this because you administer this organization on Raydr.',
     mood: (t) => (t.endsWith('is now verified') ? 'happy' : 'idle'),
+  },
+  'milestone.verification': {
+    action: 'Open your roadmap',
+    reason: OWNER,
+    mood: (t) => (t.startsWith('Raydr verified') ? 'happy' : 'idle'),
   },
   'funding.update': {
     action: 'Review the agreement',
@@ -393,6 +399,18 @@ export function createNotificationService({
             body: `Reason: ${p.reason ?? ''}. You can appeal from the link below.`,
             link: `/appeals/${aggregateId}`,
             key: `moderation:${aggregateId}`,
+          });
+        case 'roadmap.milestone_verification_decided':
+          return notify({
+            type: 'milestone.verification',
+            userIds: team?.ids ?? [],
+            title:
+              p.decision === 'VERIFIED'
+                ? `Raydr verified a ${name} milestone: ${p.title as string}`
+                : `Raydr needs more to verify a ${name} milestone: ${p.title as string}`,
+            body: p.reason ? `Reason: ${p.reason}` : '',
+            link: taskLink,
+            key: `milestone-verification:${aggregateId}:${p.at as number}`,
           });
         case 'org.verification_decided': {
           const org = await uow.read.organizations.findById(aggregateId);

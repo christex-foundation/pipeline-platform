@@ -16,7 +16,14 @@ import {
   TaskActions,
   type PublishState,
 } from './actions';
-import { AskSuggestions, CreateRoadmap, MilestoneActions, MilestoneForm, MoveStage } from './milestones';
+import {
+  AskSuggestions,
+  AskVerification,
+  CreateRoadmap,
+  MilestoneActions,
+  MilestoneForm,
+  MoveStage,
+} from './milestones';
 import { AcceptWork, Corrections, Requests } from './team';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/empty-state';
@@ -323,12 +330,26 @@ export default async function RoadmapPage({
               {m.source !== 'FOUNDER' && (
                 <Badge className="bg-accent font-medium text-foreground">{tp(`sources.${m.source}`)}</Badge>
               )}
-              {m.state === 'DONE' && <Badge className="text-foreground">{tp('selfReported')}</Badge>}
+              {m.state === 'DONE' &&
+                (m.verification === 'VERIFIED' && m.verifiedAt ? (
+                  <Badge className="bg-accent font-medium text-foreground">
+                    {tp('verified', { date: format.dateTime(m.verifiedAt, { dateStyle: 'medium' }) })}
+                  </Badge>
+                ) : (
+                  <Badge className="text-foreground">{tp('selfReported')}</Badge>
+                ))}
+              {m.state === 'DONE' && m.verification === 'REQUESTED' && <Badge>{tp('verifyWaiting')}</Badge>}
               {m.dueDate && m.state !== 'DONE' && (
                 <Badge>{tp('due', { date: format.dateTime(m.dueDate, { dateStyle: 'medium' }) })}</Badge>
               )}
             </div>
             {m.why && <p className="max-w-[70ch] text-sm text-muted-foreground">{m.why}</p>}
+            {m.state === 'DONE' && m.verification === 'CHANGES_REQUESTED' && (
+              <p className="max-w-[70ch] text-sm">
+                <span className="font-medium">{tp('verifyMore')}</span>{' '}
+                <span className="text-muted-foreground">{m.verificationReason}</span>
+              </p>
+            )}
             {m.suggestionReason && m.state !== 'DISMISSED' && (
               <p className="max-w-[70ch] text-sm">
                 <span className="font-medium">{tp('fits')}</span>{' '}
@@ -390,6 +411,16 @@ export default async function RoadmapPage({
                 ready={m.ready}
                 messages={messages}
               />
+              {m.state === 'DONE' &&
+                (m.verification === 'NONE' || m.verification === 'CHANGES_REQUESTED') && (
+                  <AskVerification
+                    id={m.id}
+                    title={m.title}
+                    evidenceUrl={m.evidenceUrl}
+                    evidenceNote={m.evidenceNote}
+                    messages={messages}
+                  />
+                )}
             </div>
           )}
         </div>

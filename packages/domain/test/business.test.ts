@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createBusinessService,
+  createNotificationService,
+  MILESTONE_VERIFICATION_DECIDED,
   createRoadmapService,
   ROADMAP_SUGGESTIONS_REQUESTED,
   statesFiguresOrDeadlines,
@@ -220,5 +222,97 @@ describe('business agent', () => {
     expect((await roadmaps().list(owner, projectId)).legalGuidance).toBe(false);
     const sl = await project('biz-sl', { companyProfile: { create: { country: 'SL' } } });
     expect((await roadmaps().list(owner, sl)).legalGuidance).toBe(true);
+  });
+});
+
+describe('milestone verification (#191)', () => {
+  it('founder sends evidence, a reviewer verifies, and any later change puts it back to self-reported', async () => {
+    const admin = await h.user('verify-admin@example.org', ['ADMIN']);
+    const elevated = { ...admin, elevatedUntil: new Date(h.clock.now().getTime() + 600_000) } as Actor;
+    const projectId = await project('verify-me');
+    const svc = roadmaps();
+    const { id: roadmapId } = await svc.create(owner, projectId, { stage: 'MVP', title: 'MVP' });
+    const { id } = await svc.addMilestone(owner, roadmapId, {
+      title: 'Ten paying customers',
+      area: 'PRODUCT',
+      completion: 'METRIC',
+      metricLabel: 'customers',
+      metricTarget: 10,
+      metricCurrent: 10,
+    } as never);
+    const state = async () =>
+      (await h.prisma.roadmapMilestone.findUniqueOrThrow({ where: { id } })).verification;
+
+    await expect(svc.requestVerification(owner, id, { evidenceNote: 'x' })).rejects.toMatchObject({
+      code: 'roadmap.milestone_not_done',
+    });
+    await svc.transitionMilestone(owner, id, 'DONE');
+    await expect(svc.requestVerification(owner, id, {})).rejects.toMatchObject({
+      code: 'roadmap.evidence_required',
+    });
+    await svc.requestVerification(owner, id, { evidenceUrl: 'https://example.org/sheet' });
+    expect(await state()).toBe('REQUESTED');
+
+    // Only an elevated admin reviews; asking for more needs a reason.
+    await expect(svc.verificationQueue(owner)).rejects.toBeTruthy();
+    await expect(svc.decideVerification(owner, id, 'VERIFIED', undefined)).rejects.toBeTruthy();
+    expect((await svc.verificationQueue(elevated)).map((m) => m.id)).toContain(id);
+    await expect(svc.decideVerification(elevated, id, 'CHANGES_REQUESTED', ' ')).rejects.toMatchObject({
+      code: 'roadmap.verification_reason_required',
+    });
+    await svc.decideVerification(elevated, id, 'CHANGES_REQUESTED', 'The sheet is empty.');
+    expect(await state()).toBe('CHANGES_REQUESTED');
+    // The team hears about it in the inbox (and by email, per their settings).
+    const event = await h.prisma.outboxEvent.findFirstOrThrow({
+      where: { type: MILESTONE_VERIFICATION_DECIDED, aggregateId: id },
+    });
+    const notes = createNotificationService({
+      uow: h.uow,
+      email: h.email,
+      clock: h.clock,
+      appUrl: 'https://pipeline.test',
+    });
+    await notes.handle(event.type, id, event.payload as never);
+    expect(
+      await h.prisma.notification.findFirst({
+        where: { recipientUserId: (owner as { userId: string }).userId, type: 'milestone.verification' },
+      }),
+    ).toMatchObject({
+      title: 'Raydr needs more to verify a verify-me milestone: Ten paying customers',
+      body: 'Reason: The sheet is empty.',
+    });
+
+    h.advance(60_000);
+    await svc.requestVerification(owner, id, { evidenceNote: 'Filled in now.' });
+    await svc.decideVerification(elevated, id, 'VERIFIED', undefined);
+    expect(await state()).toBe('VERIFIED');
+    expect(await svc.publicDone('verify-me')).toMatchObject([
+      { title: 'Ten paying customers', verification: 'VERIFIED' },
+    ]);
+    await expect(svc.decideVerification(elevated, id, 'VERIFIED', undefined)).rejects.toMatchObject({
+      code: 'roadmap.verification_not_waiting',
+    });
+
+    // The number changes: the reviewer never saw this version.
+    const m = await h.prisma.roadmapMilestone.findUniqueOrThrow({ where: { id } });
+    await svc.updateMilestone(owner, id, m.revision, { metricCurrent: 12 });
+    expect(await h.prisma.roadmapMilestone.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      verification: 'NONE',
+      verifiedAt: null,
+    });
+  });
+
+  it('private finished milestones are not shown in public', async () => {
+    const projectId = await project('verify-private');
+    const svc = roadmaps();
+    const { id: roadmapId } = await svc.create(owner, projectId, { stage: 'MVP', title: 'MVP' });
+    const { id } = await svc.addMilestone(owner, roadmapId, {
+      title: 'Open a bank account',
+      area: 'MONEY',
+      completion: 'DOCUMENT',
+      evidenceUrl: 'https://example.org/doc',
+    } as never);
+    await svc.transitionMilestone(owner, id, 'DONE');
+    expect(await svc.publicDone('verify-private')).toEqual([]);
   });
 });

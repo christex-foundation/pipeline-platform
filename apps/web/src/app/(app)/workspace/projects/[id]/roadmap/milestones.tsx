@@ -85,6 +85,83 @@ export function MoveStage({
   );
 }
 
+/** Evidence for a finished milestone, sent to Raydr's reviewers with a request to check it (#191). */
+export function AskVerification({
+  id,
+  title,
+  evidenceUrl,
+  evidenceNote,
+  messages,
+}: {
+  id: string;
+  title: string;
+  evidenceUrl: string | null;
+  evidenceNote: string | null;
+  messages: Messages;
+}) {
+  const t = messageReader(messages);
+  const urlId = useId();
+  const noteId = useId();
+  const { run, busy, error } = useAction();
+  const [url, setUrl] = useState(evidenceUrl ?? '');
+  const [note, setNote] = useState(evidenceNote ?? '');
+  return (
+    <details className="w-full max-w-xl text-sm">
+      <summary
+        aria-label={`${t('verify.action')}: ${title}`}
+        className="inline-flex min-h-9 cursor-pointer items-center font-medium underline underline-offset-4"
+      >
+        {t('verify.action')}
+      </summary>
+      <form
+        className="mt-3 space-y-3 rounded-card border border-border bg-card p-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run(() =>
+            api(`/api/v1/roadmap-milestones/${id}/verification`, {
+              method: 'POST',
+              body: { evidenceUrl: url.trim() || null, evidenceNote: note.trim() || null },
+            }),
+          );
+        }}
+      >
+        <p className="text-muted-foreground">{t('verify.help')}</p>
+        <div>
+          <label htmlFor={urlId} className="block font-medium">
+            {t('verify.link')}
+          </label>
+          <input
+            id={urlId}
+            type="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            maxLength={500}
+            placeholder="https://"
+            className="field mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label htmlFor={noteId} className="block font-medium">
+            {t('verify.note')}
+          </label>
+          <textarea
+            id={noteId}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={3}
+            maxLength={2000}
+            className="field mt-1 h-auto w-full py-2 leading-6"
+          />
+        </div>
+        <FormError code={error} />
+        <Button type="submit" size="sm" disabled={busy || (!url.trim() && !note.trim())}>
+          {t('verify.send')}
+        </Button>
+      </form>
+    </details>
+  );
+}
+
 /** Asks for suggestions for this stage. Playbook entries arrive at once; the AI's notes follow within minutes. */
 export function AskSuggestions({ roadmapId, messages }: { roadmapId: string; messages: Messages }) {
   const t = messageReader(messages);
