@@ -1,3 +1,5 @@
+import { isOpenCategory } from '@pipeline/contracts';
+import { PRIVATE_PR_TITLE } from '../contributors/contributor.service';
 import { publicAvatar } from '../identity/avatar.service';
 import type { UnitOfWork } from '@pipeline/db';
 import { authorize } from '../authz/guard';
@@ -141,7 +143,9 @@ export function createActivityService({ uow, clock }: { uow: UnitOfWork; clock: 
     async publicFeed(slug: string) {
       const projectId = await uow.read.publicProjects.idBySlug(slug);
       if (!projectId) throw new NotFoundError('project.not_found');
-      const [events, runs, contributions, active] = await Promise.all([
+      const [project, closed, events, runs, contributions, active] = await Promise.all([
+        uow.read.projects.findById(projectId),
+        uow.read.activity.hasPrivateRepo(projectId),
         uow.read.activity.taskEvents(projectId, { publicOnly: true, take: 20 }),
         uow.read.activity.completedRuns(projectId, 5),
         uow.read.activity.contributions(projectId, 20),
@@ -160,7 +164,8 @@ export function createActivityService({ uow, clock }: { uow: UnitOfWork; clock: 
           text: e.task.title,
           detail: 'ACCEPTED',
         })),
-        ...runs.map((r) => ({
+        // A closed product or an idea isn't scored in public (#178).
+        ...(isOpenCategory(project?.category) ? runs : []).map((r) => ({
           id: r.id,
           at: r.completedAt!,
           kind: 'assessment' as const,
@@ -170,7 +175,8 @@ export function createActivityService({ uow, clock }: { uow: UnitOfWork; clock: 
           id: c.id,
           at: c.verifiedAt,
           kind: 'contribution' as const,
-          text: c.title,
+          // A merged pull request's title comes from the repository: not shown when it is private (#178).
+          text: closed && c.githubPrId !== null ? PRIVATE_PR_TITLE : c.title,
           detail: c.type,
           who: c.publicAttribution && c.contributorUserId ? (names.get(c.contributorUserId) ?? null) : null,
         })),
