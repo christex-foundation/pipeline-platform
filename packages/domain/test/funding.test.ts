@@ -157,6 +157,7 @@ describe('funding proposals and agreements (P3.2)', () => {
 
 describe('Funding Agent milestone drafts (P3.3)', () => {
   const ctx = {
+    milestones: [],
     projectName: 'School',
     currency: 'USD',
     total: '100.00 USD',

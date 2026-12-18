@@ -1,3 +1,4 @@
+import { isOpenCategory } from '@pipeline/contracts';
 import type { UnitOfWork } from '@pipeline/db';
 import { CURRENT_STANDARD, type StandardVersion } from '@pipeline/dpg-standard';
 import { authorize } from '../authz/guard';
@@ -175,7 +176,9 @@ export function createApplicationPopulationService({
 
       const out = await application.propose(projectId, items, 'system');
 
-      if (drafter && run) {
+      // shortcut: "chose to apply to the DPG Registry" is read from the category (open = may apply); add a
+      // founder switch when closed products can opt in (#178).
+      if (drafter && run && isOpenCategory(project.category)) {
         const evidence: Evidence[] = [
           {
             ref: 'project:summary',

@@ -4,10 +4,25 @@ import type { AgentCall, AssessmentInterpreter } from '@pipeline/domain';
 import { z } from 'zod';
 import type { AiSwitch } from '../platform/registry';
 import { runStructured } from '../platform/run-agent';
+import { RAYDR_CONTEXT } from '../platform/context';
 import { UNTRUSTED_POLICY, wrapUntrusted } from '../platform/untrusted';
+
+/** Closed products: the rules that are only about being open. The result is set in code, whatever the model says. */
+const OPEN_ONLY = (ruleId: string) => ruleId.startsWith('I2.') || ruleId === 'I4.open_alternatives';
+export const CLOSED_GAP = 'This only matters if you decide to open-source the product.';
 
 const MAX_FILE_CHARS = 6000;
 const MAX_TOTAL_CHARS = 60_000;
+
+// The category is the owner's choice from a fixed list; anything else is not put in the prompt.
+const CATEGORIES = [
+  'OPEN_SOFTWARE',
+  'OPEN_CONTENT',
+  'OPEN_DATA',
+  'OPEN_AI_MODEL',
+  'CLOSED_PRODUCT',
+  'NOT_BUILT',
+];
 
 export const AssessmentOutputSchema = z.object({
   results: z
@@ -25,8 +40,11 @@ export const AssessmentOutputSchema = z.object({
     .max(60),
 });
 
-const INSTRUCTIONS = `You assess an open project against rules of the Digital Public Goods Standard for an internal
-readiness report. For each rule you are given, decide MET, PARTIAL, NOT_MET or HUMAN_VERIFICATION_REQUIRED from the
+const INSTRUCTIONS = `${RAYDR_CONTEXT}
+
+You assess a product, open or closed source, against rules of the Digital Public Goods Standard for an internal
+readiness report. For a closed product (category CLOSED_PRODUCT) the open-license and open-alternatives rules are
+NOT_MET, with one gap: "${CLOSED_GAP}" For each rule you are given, decide MET, PARTIAL, NOT_MET or HUMAN_VERIFICATION_REQUIRED from the
 evidence only. Every claim must cite evidence using the exact refs listed under "Citable refs" (for example
 "repo:README.md", "form:problem", "answer:i7.laws"). If no evidence supports a rule, it is NOT_MET; if evidence
 exists but needs a person to confirm it, use HUMAN_VERIFICATION_REQUIRED. Never mark a rule not applicable, never
@@ -41,6 +59,7 @@ export function buildAssessmentPrompt(input: Parameters<AssessmentInterpreter['i
       (r) => `- ${r.id}: evidence needed: ${r.evidence.join('; ')}. Guidance: ${r.guidance}`,
     ),
     `Citable refs:\n${input.refs.join('\n')}`,
+    `Category: ${CATEGORIES.find((c) => c === data.project.category) ?? 'not given'}`,
     wrapUntrusted('form:summary', data.project.summary, 1000),
     wrapUntrusted('form:problem', data.project.problem, 4000),
     wrapUntrusted('form:intendedUsers', data.project.intendedUsers, 2000),
@@ -97,7 +116,14 @@ export function createAssessmentInterpreter(deps: {
           })),
       });
       const asked = new Set(input.rules.map((r) => r.id));
-      return out.results.filter((r) => asked.has(r.ruleId));
+      const closed = input.data.project.category === 'CLOSED_PRODUCT';
+      return out.results
+        .filter((r) => asked.has(r.ruleId))
+        .map((r) =>
+          closed && OPEN_ONLY(r.ruleId)
+            ? { ...r, status: 'NOT_MET' as const, gaps: [CLOSED_GAP], actions: [] }
+            : r,
+        );
     },
   };
 }

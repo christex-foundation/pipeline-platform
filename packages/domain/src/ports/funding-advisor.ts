@@ -5,6 +5,8 @@ export type FundingContext = {
   total: string;
   gaps: { ruleId: string; indicator: string; requirement: string; gaps: string[] }[];
   tasks: { id: string; title: string; state: string; ruleIds: string[] }[];
+  /** Public milestones on the company's roadmap that are planned or done. */
+  milestones: { title: string; state: string; stage: string }[];
 };
 
 export type MilestoneSuggestion = {

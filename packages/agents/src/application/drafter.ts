@@ -3,6 +3,7 @@ import type { ApplicationDrafter } from '@pipeline/domain';
 import { z } from 'zod';
 import type { createFundingAdvisor } from '../funding/milestones';
 import { runStructured } from '../platform/run-agent';
+import { RAYDR_CONTEXT } from '../platform/context';
 import { UNTRUSTED_POLICY, wrapUntrusted } from '../platform/untrusted';
 
 export const ApplicationDraftSchema = z.object({
@@ -17,8 +18,10 @@ export const ApplicationDraftSchema = z.object({
     .max(20),
 });
 
-const INSTRUCTIONS = `You are the Application Agent of Raydr, an accelerator for open-source projects. Draft answers to Digital Public Goods application questions
-for the project owner to review, using only the evidence given. Every answer must cite the refs of the evidence it relies on;
+const INSTRUCTIONS = `${RAYDR_CONTEXT}
+
+You are the Application Agent of Raydr. This founder chose to apply to the DPG Registry, so here you may name the
+standard. Draft answers to Digital Public Goods application questions for the project owner to review, using only the evidence given. Every answer must cite the refs of the evidence it relies on;
 skip a question when the evidence doesn't support an answer. Write plainly and factually, in the project's voice; never
 invent adopters, countries, numbers or certifications, and never claim the project is a recognized DPG. ${UNTRUSTED_POLICY}`;
 

@@ -150,6 +150,18 @@ describe('Application Agent progressive population (P3.7)', () => {
     expect(await answer('i8.open_standards')).toMatchObject({ state: 'MISSING' }); // no real citation → dropped
   });
 
+  it('the AI drafter is not asked for a closed product (#177)', async () => {
+    await h.prisma.project.update({ where: { id: projectId }, data: { category: 'CLOSED_PRODUCT' } });
+    let asked = 0;
+    await createApplicationPopulationService({
+      uow: h.uow,
+      clock: h.clock,
+      application: app,
+      drafter: { draft: async () => (asked++, []) },
+    }).populate(projectId);
+    expect(asked).toBe(0);
+  });
+
   it('grounding drops unknown refs and questions outside the allowed set', () => {
     const ev = [{ ref: 'a', label: 'A', text: 't', kind: 'assessment_results' as const }];
     expect(
