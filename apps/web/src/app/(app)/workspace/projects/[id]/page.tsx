@@ -1,3 +1,4 @@
+import { isOpenCategory } from '@pipeline/contracts';
 import { ANONYMOUS, DomainError } from '@pipeline/domain';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -25,6 +26,7 @@ export default async function ProjectPage({
   const s = getContainer().services;
   const t = await getTranslations('Project');
   const tc = await getTranslations('Company');
+  const td = await getTranslations('Dashboard');
   let project;
   try {
     project = await s.projects.getForOwner(actor, id);
@@ -138,13 +140,31 @@ export default async function ProjectPage({
             )}
           </section>
         ) : project.state === 'APPROVED' || project.state === 'SUSPENDED' ? (
-          <>
+          isOpenCategory(project.category) ? (
             <Dashboard
               data={await s.assessment.dashboard(actor, id)}
               canEdit={canEdit}
               openIndicator={indicator}
             />
-          </>
+          ) : (
+            // A closed product or an idea isn't working toward the DPG Standard: the checks stay out of the way (#180).
+            <details open={!!indicator} className="group rounded-card border border-border bg-card p-5">
+              <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <h2 className="text-lg font-medium">{td('optionalTitle')}</h2>
+                <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{td('optionalBody')}</p>
+                <span className="mt-3 inline-block text-sm underline group-open:hidden">
+                  {td('optionalShow')}
+                </span>
+              </summary>
+              <div className="mt-8">
+                <Dashboard
+                  data={await s.assessment.dashboard(actor, id)}
+                  canEdit={canEdit}
+                  openIndicator={indicator}
+                />
+              </div>
+            </details>
+          )
         ) : null}
       </div>
       {history && (

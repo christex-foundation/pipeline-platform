@@ -1,3 +1,4 @@
+import { PROJECT_CATEGORIES } from '@pipeline/contracts';
 import { PublicProjectsQuery } from '@pipeline/contracts';
 import { ANONYMOUS } from '@pipeline/domain';
 import Link from 'next/link';
@@ -14,7 +15,7 @@ import { staticMeta } from '@/lib/seo';
 
 export const generateMetadata = () => staticMeta('explore', '/explore');
 
-const CATEGORIES = ['OPEN_SOFTWARE', 'OPEN_CONTENT', 'OPEN_DATA', 'OPEN_AI_MODEL'] as const;
+const CATEGORIES = PROJECT_CATEGORIES;
 const READINESS = {
   any: {},
   '50': { readinessMin: 50 },

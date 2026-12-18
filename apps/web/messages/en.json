@@ -249,7 +249,8 @@
       "harm": "Harmful-use concern raised",
       "noHarm": "No harmful-use concern",
       "note": "Both are advisory and run on the submission as it is now. The owner sees the full assessment only after acceptance."
-    }
+    },
+    "stage": "Stage"
   },
   "Nav": {
     "main": "Main",
@@ -291,7 +292,9 @@
       "OPEN_SOFTWARE": "Open software",
       "OPEN_CONTENT": "Open content",
       "OPEN_DATA": "Open data",
-      "OPEN_AI_MODEL": "Open AI model"
+      "OPEN_AI_MODEL": "Open AI model",
+      "CLOSED_PRODUCT": "Product or service (not open source)",
+      "NOT_BUILT": "Nothing built yet"
     },
     "readinessFilter": {
       "50": "50% or more",
@@ -355,7 +358,8 @@
     "contributorOpenPortfolio": "View portfolio",
     "share": "Share",
     "shareCopied": "Link copied",
-    "commentsCount": "{count, plural, one {# comment} other {# comments}}"
+    "commentsCount": "{count, plural, one {# comment} other {# comments}}",
+    "notOnOpenPath": "This project isn’t open source, so it isn’t scored against the Digital Public Goods Standard."
   },
   "Explore": {
     "sortBy": "Sort by",
@@ -1040,7 +1044,7 @@
     "title": "Set up your project",
     "steps": {
       "basics": "Basics",
-      "purpose": "Purpose and SDGs",
+      "purpose": "Purpose",
       "repository": "Repository",
       "attestation": "Attestation",
       "review": "Review and submit"
@@ -1063,7 +1067,9 @@
       "OPEN_SOFTWARE": "Open software",
       "OPEN_CONTENT": "Open content",
       "OPEN_DATA": "Open data",
-      "OPEN_AI_MODEL": "Open AI model"
+      "OPEN_AI_MODEL": "Open AI model",
+      "CLOSED_PRODUCT": "Product or service (not open source)",
+      "NOT_BUILT": "Nothing built yet"
     },
     "maturities": {
       "IDEA": "Idea",
@@ -1074,10 +1080,10 @@
     },
     "problem": "What problem does it solve?",
     "intendedUsers": "Who is it for?",
-    "sdgs": "Sustainable Development Goals",
-    "sdgsHelp": "Pick up to five goals your project most directly advances.",
+    "sdgs": "Sustainable Development Goals (optional)",
+    "sdgsHelp": "If your project advances any of these goals, pick up to five. Skip this if none fit.",
     "sdgRationale": "How does it advance {sdg}?",
-    "repositoryHelp": "Optional for a draft. Connecting GitHub lets Raydr check your repository after acceptance.",
+    "repositoryHelp": "Optional. Connect GitHub if your code lives there. You can do it later, or not at all.",
     "agree": "I confirm the statement above",
     "attest": "Accept attestation",
     "attested": "Attestation accepted.",
@@ -1087,7 +1093,6 @@
       "summary": "Add a summary",
       "problem": "Describe the problem",
       "category": "Choose a category",
-      "sdgs": "Select at least one SDG",
       "attestation": "Accept the attestation"
     },
     "ready": "Everything is in place. You can submit now.",
@@ -1103,8 +1108,8 @@
     "stepOf": "Step {n} of {total}",
     "intro": {
       "basics": "Reviewers see this first. Plain words work best.",
-      "purpose": "Explain the problem and who benefits. This is what decides whether the project serves a public purpose.",
-      "repository": "Optional for now. Once accepted, Raydr checks your code against the DPG standard and suggests what to fix.",
+      "purpose": "Explain the problem and who benefits. Reviewers read this part most closely.",
+      "repository": "Optional. If you connect a repository, Raydr checks your code after acceptance and suggests what to improve.",
       "attestation": "Confirm you have the right to register this project. Only the owner can do this.",
       "review": "Check what is left, then send the project for review."
     },
@@ -1117,7 +1122,8 @@
     "whatNextTitle": "What happens after you submit",
     "whatNext": "Raydr screens the project automatically, then a reviewer reads it. You will get an email with the decision. You cannot edit the project while it is in review.",
     "submitting": "Submitting…",
-    "nextTo": "Next: {step}"
+    "nextTo": "Next: {step}",
+    "licenseHelp": "Leave blank if it isn’t open source."
   },
   "Dashboard": {
     "overview": "Overview",
@@ -1215,7 +1221,10 @@
     "choose": "Choose…",
     "required": "required",
     "reassessHelp": "Check again after you push changes or update your answers.",
-    "runFirst": "Run assessment"
+    "runFirst": "Run assessment",
+    "optionalTitle": "Open-source checks (optional)",
+    "optionalBody": "These nine checks are for projects working toward the Digital Public Goods Standard. Yours isn’t open source, so nothing here counts against you. They are here if you decide to open it up later.",
+    "optionalShow": "Show the checks"
   },
   "GitHubSetup": {
     "title": "Connect GitHub",

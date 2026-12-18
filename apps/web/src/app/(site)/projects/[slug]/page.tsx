@@ -1,3 +1,4 @@
+import { isOpenCategory } from '@pipeline/contracts';
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -98,54 +99,57 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
             </section>
           )}
 
-          <section
-            id="checks"
-            aria-labelledby="readiness-h"
-            className={`scroll-mt-24 ${p.problem || p.intendedUsers ? section : ''}`}
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-              <h2 id="readiness-h" className="text-lg">
-                {t('checksTitle')}
-              </h2>
-              {p.assessment?.assessedAt && (
-                <p className="text-sm text-muted-foreground">
-                  {t('assessedOn', {
-                    date: format.dateTime(p.assessment.assessedAt, { dateStyle: 'medium' }),
-                    version: p.assessment.standardVersion,
-                  })}
-                </p>
-              )}
-            </div>
-            {p.assessment ? (
-              <div className="mt-6 gap-x-10 sm:columns-2">
-                {groups.map((g) => (
-                  <div key={g.key} className="mb-8 min-w-0 break-inside-avoid">
-                    <h3 className="flex max-w-none items-center justify-between gap-3 border-b border-foreground pb-2 font-sans text-base">
-                      <StatusBadge status={g.key} />
-                      <span className="font-display text-sm text-muted-foreground" data-num>
-                        {g.items.length}
-                      </span>
-                    </h3>
-                    <ol className="divide-y divide-border">
-                      {g.items.map((i) => (
-                        <li key={i.indicator} className="flex gap-3 py-2.5 text-sm">
-                          <span
-                            className="w-4 shrink-0 text-right font-display text-muted-foreground"
-                            data-num
-                          >
-                            {i.indicator}
-                          </span>
-                          <span className="min-w-0">{name(i.indicator)}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                ))}
+          {/* A closed product or an idea isn't measured against the DPG Standard in public (#180). */}
+          {isOpenCategory(p.category) && (
+            <section
+              id="checks"
+              aria-labelledby="readiness-h"
+              className={`scroll-mt-24 ${p.problem || p.intendedUsers ? section : ''}`}
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                <h2 id="readiness-h" className="text-lg">
+                  {t('checksTitle')}
+                </h2>
+                {p.assessment?.assessedAt && (
+                  <p className="text-sm text-muted-foreground">
+                    {t('assessedOn', {
+                      date: format.dateTime(p.assessment.assessedAt, { dateStyle: 'medium' }),
+                      version: p.assessment.standardVersion,
+                    })}
+                  </p>
+                )}
               </div>
-            ) : (
-              <p className="mt-4 text-muted-foreground">{t('notAssessed')}</p>
-            )}
-          </section>
+              {p.assessment ? (
+                <div className="mt-6 gap-x-10 sm:columns-2">
+                  {groups.map((g) => (
+                    <div key={g.key} className="mb-8 min-w-0 break-inside-avoid">
+                      <h3 className="flex max-w-none items-center justify-between gap-3 border-b border-foreground pb-2 font-sans text-base">
+                        <StatusBadge status={g.key} />
+                        <span className="font-display text-sm text-muted-foreground" data-num>
+                          {g.items.length}
+                        </span>
+                      </h3>
+                      <ol className="divide-y divide-border">
+                        {g.items.map((i) => (
+                          <li key={i.indicator} className="flex gap-3 py-2.5 text-sm">
+                            <span
+                              className="w-4 shrink-0 text-right font-display text-muted-foreground"
+                              data-num
+                            >
+                              {i.indicator}
+                            </span>
+                            <span className="min-w-0">{name(i.indicator)}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 text-muted-foreground">{t('notAssessed')}</p>
+              )}
+            </section>
+          )}
 
           {/* Gaps turn into tasks: the way to help sits right under them. */}
           <section

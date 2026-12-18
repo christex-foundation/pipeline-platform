@@ -29,7 +29,8 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
     ['project.not_found'],
   );
   if (detail === STEP_UP) return <StepUpPage title={tp('back')} />;
-  const { project, screening, reviews, attestation } = detail;
+  const { project, screening, reviews, attestation, stage } = detail;
+  const tc = await getTranslations('Company');
   const live = project.state === 'APPROVED' || project.state === 'SUSPENDED';
   const inReview = project.state === 'UNDER_REVIEW';
   // In review this is the preliminary check, run after screening so the decision has a score behind it.
@@ -109,6 +110,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                   [t('category'), project.category],
                   [t('problem'), project.problem],
                   [t('intendedUsers'), project.intendedUsers],
+                  [t('stage'), stage && tc(`stages.${stage.stage}`)],
                   [t('maturity'), project.maturity],
                   [t('license'), project.license],
                   [
