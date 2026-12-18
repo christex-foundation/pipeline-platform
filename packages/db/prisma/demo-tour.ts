@@ -29,6 +29,11 @@ async function user(email: string, name: string, admin = false) {
       create: { userId: u.id, role: 'ADMIN', grantReason: 'Demo tour' },
       update: { role: 'ADMIN', revokedAt: null },
     });
+  // Screenshots show the page, not the guided tour that opens on a first visit.
+  await prisma.userTour.createMany({
+    data: ['overview', 'roadmap', 'application'].map((tab) => ({ userId: u.id, tourKey: `project.${tab}` })),
+    skipDuplicates: true,
+  });
   const token = randomBytes(24).toString('hex');
   await prisma.session.create({
     data: {
@@ -247,6 +252,64 @@ for (const [id, title, indicator, skills, complexity, description] of TASKS) {
     update: { state: 'OPEN', description },
   });
 }
+
+await prisma.companyProfile.upsert({
+  where: { projectId: clinic.id },
+  create: { projectId: clinic.id, country: 'SL', sector: 'HEALTH', path: 'GRANTS' },
+  update: {},
+});
+// The clinic's path: one finished stage and the current one, with a milestone of each kind (#187).
+await prisma.roadmap.deleteMany({ where: { projectId: clinic.id } });
+await prisma.roadmap.create({
+  data: {
+    projectId: clinic.id,
+    stage: 'MVP',
+    title: 'Building the first version',
+    position: 1,
+    status: 'DONE',
+  },
+});
+await prisma.roadmap.create({
+  data: {
+    projectId: clinic.id,
+    stage: 'FIRST_CUSTOMERS',
+    title: 'First customers',
+    position: 2,
+    status: 'CURRENT',
+    startedAt: ago(30),
+    milestones: {
+      create: [
+        {
+          title: 'Twenty clinics using it every week',
+          why: 'Weekly use shows the app has become part of how a clinic works.',
+          area: 'CUSTOMERS',
+          position: 1,
+          completion: 'METRIC',
+          metricLabel: 'clinics',
+          metricTarget: 20,
+          metricCurrent: 14,
+          isPrivate: true,
+        },
+        {
+          title: 'A clinic can set it up without our help',
+          area: 'PRODUCT',
+          position: 2,
+          tasks: { connect: [{ id: TASKS[1]![0] }] },
+        },
+        {
+          title: 'Register the business',
+          why: 'A registered company can sign contracts with clinics and open a bank account.',
+          area: 'LEGAL',
+          position: 3,
+          source: 'PLAYBOOK',
+          state: 'PROPOSED',
+          completion: 'DOCUMENT',
+          isPrivate: true,
+        },
+      ],
+    },
+  },
+});
 
 const org = await prisma.organization.upsert({
   where: { slug: 'demo-health-fund' },
