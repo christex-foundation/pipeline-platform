@@ -50,7 +50,7 @@ export const orgInviteEmail = (appUrl: string, orgName: string, url: string, tra
       paragraphs: [
         transfer
           ? `The current owner of ${orgName} wants to hand the organization over to you. As owner, you’d look after its members, verification and funding.`
-          : `You’ve been invited to join ${orgName} on Raydr. Organizations here back open-source projects with support and funding.`,
+          : `You’ve been invited to join ${orgName} on Raydr. Organizations here back companies with support and funding.`,
       ],
       action: { label: transfer ? 'Review the transfer' : 'Accept the invitation', url },
       showLink: true,
