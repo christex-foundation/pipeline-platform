@@ -14,12 +14,16 @@ export type NewTask = {
   source: TaskSource;
   dedupeHash?: string;
   createdByUserId?: string;
+  roadmapMilestoneId?: string | null;
   rules: { ruleId: string; indicator: string }[];
 };
 export type TaskFilter = { state?: TaskState; indicator?: string; priority?: TaskPriority; skill?: string };
 // shortcut: Task.dependsOn exists in the schema but isn't editable yet (ids would need same-project checks); expose it with the dependency UI.
 export type TaskEditable = Partial<
-  Pick<NewTask, 'title' | 'description' | 'priority' | 'labels' | 'skills' | 'complexity'>
+  Pick<
+    NewTask,
+    'title' | 'description' | 'priority' | 'labels' | 'skills' | 'complexity' | 'roadmapMilestoneId'
+  >
 >;
 
 const detail = {

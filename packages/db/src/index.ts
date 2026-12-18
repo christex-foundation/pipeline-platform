@@ -12,6 +12,12 @@ export type { ProjectRow, ProjectDraftFields } from './repositories/project.repo
 export type { RepositoryRow } from './repositories/github.repository';
 export type { NewEvidence, NewRuleResult } from './repositories/assessment.repository';
 export type { NewTask, TaskFilter, TaskEditable } from './repositories/task.repository';
+export type {
+  NewRoadmap,
+  RoadmapEditable,
+  NewRoadmapMilestone,
+  RoadmapMilestoneEditable,
+} from './repositories/roadmap.repository';
 export type { ProfileInput, OpenTaskFilter } from './repositories/contributor.repository';
 export type { NewNotification } from './repositories/notification.repository';
 export type { FundingDetail, NewAgreement } from './repositories/funding.repository';

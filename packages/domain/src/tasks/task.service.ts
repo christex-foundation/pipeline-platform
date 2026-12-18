@@ -44,6 +44,11 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
       return { ruleId: id, indicator: rule.indicator };
     });
 
+  /** A task can only sit under a milestone of its own project. */
+  async function checkMilestone(r: Repositories, projectId: string, milestoneId?: string | null) {
+    if (milestoneId && (await r.roadmaps.findMilestone(milestoneId))?.roadmap.projectId !== projectId)
+      throw new ValidationError('task.unknown_milestone');
+  }
   /** Loads a task and authorizes the capability on its project. Hidden projects and tasks look missing. */
   async function load(
     r: Repositories,
@@ -118,6 +123,7 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
         const { ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());
         authorize(actor, 'task.manage', ctx, { hideAs: 'not_found', notFoundCode: 'project.not_found' });
         const { ruleIds = [], ...fields } = input;
+        await checkMilestone(r, projectId, fields.roadmapMilestoneId);
         const task = (await r.tasks.create({
           ...fields,
           projectId,
@@ -146,6 +152,7 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
       return uow.run(async (r) => {
         const { task } = await load(r, actor, taskId, 'task.manage');
         const { ruleIds, ...fields } = input;
+        await checkMilestone(r, task.projectId, fields.roadmapMilestoneId);
         if ((await r.tasks.update(task.id, revision, fields)).count !== 1)
           throw new ConflictError('task.revision_conflict');
         if (ruleIds) await r.tasks.setRules(task.id, rulesFor(ruleIds));

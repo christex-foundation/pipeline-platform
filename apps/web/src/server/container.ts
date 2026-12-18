@@ -4,6 +4,7 @@ import {
   createAccessService,
   createAdmissionService,
   createAssessmentService,
+  createRoadmapService,
   createTaskService,
   createContributorService,
   createContributionService,
@@ -142,6 +143,7 @@ function build() {
       // No interpreter or sync here: runs execute in the worker.
       assessment: createAssessmentService({ uow, clock }),
       tasks: createTaskService({ uow, clock }),
+      roadmaps: createRoadmapService({ uow, clock }),
       contributors: createContributorService({ uow, clock }),
       contributions: createContributionService({ uow, clock }),
       discovery: createTaskDiscoveryService({ uow, clock }),
