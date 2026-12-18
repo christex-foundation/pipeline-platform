@@ -1,6 +1,7 @@
 import {
   ArrowUpRight,
   BadgeCheck,
+  BookOpen,
   Bot,
   Building2,
   ClipboardCheck,
@@ -92,6 +93,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       title: t('groupOps'),
       items: [
         { href: '/admin/agents', label: t('agents'), icon: <Bot aria-hidden /> },
+        { href: '/admin/playbook', label: t('playbook'), icon: <BookOpen aria-hidden /> },
         { href: '/admin/jobs', label: t('jobs'), icon: <ServerCog aria-hidden />, count: counts.jobs },
         { href: '/admin/audit', label: t('audit'), icon: <ScrollText aria-hidden /> },
       ],

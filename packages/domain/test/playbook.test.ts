@@ -136,15 +136,100 @@ describe('playbook', () => {
         recheckAt: days(180),
       },
     });
-    await expect(playbook().publish(admin, draft.id)).resolves.toEqual({ status: 'PUBLISHED' });
+    await expect(playbook().publish(admin, draft.id)).resolves.toEqual({ id: draft.id });
     await expect(playbook().publish(admin, draft.id)).rejects.toThrow('playbook.not_draft');
-    await expect(playbook().retire(admin, draft.id)).resolves.toEqual({ status: 'RETIRED' });
+    await expect(playbook().retire(admin, draft.id)).resolves.toEqual({ id: draft.id });
     expect(await h.prisma.auditEvent.count({ where: { targetId: draft.id } })).toBe(2);
   });
 
   it('is for admins with a recent second-factor check only', async () => {
-    await expect(playbook().list(owner)).rejects.toThrow();
-    await expect(playbook().list({ ...admin, elevatedUntil: undefined } as Actor)).rejects.toThrow();
-    expect((await playbook().list(admin, { status: 'DRAFT' })).map((e) => e.key)).toEqual(['draft']);
+    await expect(playbook().overview(owner)).rejects.toThrow();
+    await expect(playbook().overview({ ...admin, elevatedUntil: undefined } as Actor)).rejects.toThrow();
+    await expect(playbook().overview(admin)).resolves.toBeTruthy();
+  });
+
+  const fields = {
+    stage: 'MATURITY' as const,
+    area: 'BUSINESS' as const,
+    countries: ['GH'],
+    sectors: [],
+    paths: [],
+    title: 'Written in the editor',
+    why: 'Because.',
+    doneWhen: 'When done.',
+    evidenceNeeded: '',
+    suggestedTasks: [],
+    completion: 'TASKS' as const,
+    metricLabel: null,
+    metricTarget: null,
+    sourceUrl: null,
+    reviewedBy: null,
+    reviewedAt: null,
+    recheckAt: null,
+  };
+
+  it('writes a draft, publishes it, and starts the next version as a new draft', async () => {
+    const { id } = await playbook().createDraft(admin, 'edited', fields);
+    await expect(playbook().createDraft(admin, 'edited', fields)).rejects.toThrow('playbook.key_taken');
+    await playbook().updateDraft(admin, id, { ...fields, title: 'Reworded' });
+    await playbook().publish(admin, id);
+    await expect(playbook().updateDraft(admin, id, fields)).rejects.toThrow('playbook.not_draft');
+
+    const next = await playbook().revise(admin, id);
+    await expect(playbook().revise(admin, id)).rejects.toThrow('playbook.draft_exists');
+    const got = await playbook().get(admin, next.id);
+    expect(got.entry).toMatchObject({ key: 'edited', version: 2, status: 'DRAFT', title: 'Reworded' });
+    expect(got.versions.map((v) => [v.version, v.status])).toEqual([
+      [2, 'DRAFT'],
+      [1, 'PUBLISHED'],
+    ]);
+    const row = (await playbook().overview(admin)).entries.find((e) => e.key === 'edited');
+    expect(row).toMatchObject({ id, status: 'PUBLISHED', draftId: next.id });
+  });
+
+  it('tests a draft against sample companies and compares it with the published version', async () => {
+    const [v1] = await h.prisma.playbookEntry.findMany({ where: { key: 'edited', version: 1 } });
+    const [v2] = await h.prisma.playbookEntry.findMany({ where: { key: 'edited', version: 2 } });
+    await playbook().updateDraft(admin, v2!.id, { ...fields, countries: ['SL'] });
+    const { samples } = await playbook().get(admin, v2!.id);
+    const by = Object.fromEntries(samples.map((x) => [x.key, [x.suggested, x.publishedSuggested]]));
+    expect(by).toEqual({
+      unanswered: [false, false],
+      freetownShop: [true, false],
+      freetownClinic: [true, false],
+      accraFintech: [false, true],
+      secondCountry: [true, false],
+    });
+    expect(v1!.status).toBe('PUBLISHED');
+  });
+
+  it('shows how founders responded without saying who, and what is due a check', async () => {
+    const e = await entry('feedback', { stage: 'NEW_COUNTRY', recheckAt: days(10) });
+    await entry('feedback-later', { stage: 'NEW_COUNTRY', recheckAt: days(200) });
+    for (const [slug, act] of [
+      ['pb-f1', 'accept'],
+      ['pb-f2', 'edit'],
+      ['pb-f3', 'dismiss'],
+      ['pb-f4', 'wait'],
+    ] as const) {
+      const projectId = await project(slug);
+      await roadmaps().create(owner, projectId, { stage: 'NEW_COUNTRY', title: 'New country' });
+      const m = (await suggestions(projectId)).find((x) => x.playbookEntry?.key === 'feedback')!;
+      if (act === 'dismiss')
+        await roadmaps().transitionMilestone(owner, m.id, 'DISMISSED', 'We already did this');
+      if (act === 'edit')
+        await roadmaps().updateMilestone(owner, m.id, m.revision, { title: 'Our own wording' });
+      if (act === 'accept' || act === 'edit') await roadmaps().transitionMilestone(owner, m.id, 'PLANNED');
+    }
+    const got = await playbook().get(admin, e.id);
+    expect(got.feedback).toEqual({ waiting: 1, accepted: 2, edited: 1, dismissed: 1 });
+    expect(got.reasons).toEqual(['We already did this']);
+    expect(JSON.stringify(got)).not.toContain('pb-f3');
+    const { due, entries } = await playbook().overview(admin);
+    const dueTitles = due.map((d) => d.title);
+    expect(dueTitles).toContain('Milestone feedback');
+    expect(dueTitles).not.toContain('Milestone feedback-later');
+    expect(due.find((d) => d.title === 'Milestone legal-overdue')?.overdue).toBe(true);
+    expect(entries.find((x) => x.key === 'feedback')!.feedback.accepted).toBe(2);
   });
 });

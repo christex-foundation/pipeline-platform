@@ -645,7 +645,9 @@
     "playbook_not_found": "This playbook entry no longer exists.",
     "playbook_not_draft": "Only a draft can be published.",
     "playbook_not_published": "Only a published entry can be retired.",
-    "playbook_incomplete": "This entry isn’t ready to publish. Legal and tax entries need a reviewer, a source and a date to check again."
+    "playbook_incomplete": "This entry isn’t ready to publish. Legal and tax entries need a reviewer, a source and a date to check again.",
+    "playbook_key_taken": "An entry with this key already exists.",
+    "playbook_draft_exists": "This entry already has a draft. Open it instead."
   },
   "Account": {
     "title": "Settings",
@@ -2645,7 +2647,8 @@
       "MODERATOR": "Moderator"
     },
     "agents": "AI agents",
-    "owners": "Owners"
+    "owners": "Owners",
+    "playbook": "Playbook"
   },
   "AdminHome": {
     "title": "Overview",
@@ -3135,5 +3138,107 @@
     "doneWhen": "Done when:",
     "evidence": "Keep as evidence:",
     "source": "Source"
+  },
+  "AdminPlaybook": {
+    "title": "Playbook",
+    "lede": "The reviewed entries roadmap suggestions come from. Founders see an entry once it is published, when they plan the stage it belongs to.",
+    "new": "New entry",
+    "newLede": "It starts as a draft. Nothing reaches founders until you publish it.",
+    "empty": "No entries yet.",
+    "everyone": "Any",
+    "due": "Due another check",
+    "dueEmpty": "Nothing is due in the next 30 days.",
+    "dueOn": "Check by {date}",
+    "overdueSince": "Overdue since {date}",
+    "cols": {
+      "entry": "Entry",
+      "area": "Area",
+      "appliesTo": "Applies to",
+      "version": "Status",
+      "feedback": "Founders",
+      "sample": "Sample company",
+      "thisVersion": "This version",
+      "published": "Published version",
+      "alongside": "Also suggested"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "RETIRED": "Retired"
+    },
+    "statusHelp": {
+      "DRAFT": "A draft. Founders don’t see it. Publishing retires the version it replaces; roadmaps that already use the old version keep it.",
+      "PUBLISHED": "Published. Founders get it as a suggestion when they plan this stage. To change it, start a new version.",
+      "RETIRED": "Retired. It is no longer suggested. Roadmaps that already use it keep it."
+    },
+    "version": "Version {n}",
+    "openDraft": "Open the draft",
+    "feedbackLine": "{accepted} accepted, {dismissed} dismissed, {waiting} waiting",
+    "actions": "Status",
+    "publish": "Publish",
+    "retire": "Retire",
+    "revise": "Start a new version",
+    "gaps": "Before this can be published",
+    "gap": {
+      "metric": "A number entry needs what is counted and a target.",
+      "reviewedBy": "Name the person who reviewed it.",
+      "reviewedAt": "Give the date it was reviewed.",
+      "sourceUrl": "Link the source.",
+      "recheckAt": "Set a future date to check it again."
+    },
+    "entry": "Entry",
+    "save": "Save draft",
+    "create": "Create draft",
+    "saved": "Saved.",
+    "fields": {
+      "key": "Key",
+      "title": "Milestone",
+      "why": "Why it matters",
+      "stage": "Stage",
+      "area": "Area",
+      "completion": "Done when (type)",
+      "metricLabel": "What is counted",
+      "metricTarget": "Target",
+      "doneWhen": "Done when",
+      "evidenceNeeded": "Evidence to keep",
+      "suggestedTasks": "Suggested tasks",
+      "countries": "Countries",
+      "sectors": "Sectors",
+      "paths": "Paths",
+      "sourceUrl": "Source link",
+      "reviewedBy": "Reviewed by",
+      "reviewedAt": "Reviewed on",
+      "recheckAt": "Check again by"
+    },
+    "help": {
+      "key": "A short name that stays the same across versions, such as idea.talk-to-customers. Lower-case letters, numbers, dots and hyphens.",
+      "tasks": "One per line. Each becomes a task when a founder accepts the suggestion.",
+      "countries": "Two-letter country codes separated by commas, such as SL, GH. Leave empty for any country.",
+      "any": "Tick none for any.",
+      "legal": "Legal and tax entries need a named reviewer, a review date, a source and a date to check again before they can be published. Once that date passes, the entry stops being suggested."
+    },
+    "test": "Test against sample companies",
+    "testHelp": "Whether each made-up company would get this entry when it plans the {stage} stage, and what else it would get.",
+    "suggested": "Suggested",
+    "notSuggested": "Not suggested",
+    "nothingElse": "Nothing else",
+    "samples": {
+      "unanswered": "A company that answered no questions",
+      "freetownShop": "A shop in Sierra Leone growing from sales",
+      "freetownClinic": "A health company in Sierra Leone seeking grants",
+      "accraFintech": "A finance company in Ghana raising investment",
+      "secondCountry": "A logistics company in Sierra Leone entering Liberia"
+    },
+    "feedback": "How founders responded",
+    "outcome": {
+      "accepted": "Accepted",
+      "edited": "Accepted with changed wording",
+      "dismissed": "Dismissed",
+      "waiting": "Waiting for a decision"
+    },
+    "reasons": "Reasons given for dismissing",
+    "reasonsEmpty": "None yet.",
+    "versions": "Versions",
+    "publishedOn": "Published {date}"
   }
 }
