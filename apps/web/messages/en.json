@@ -641,7 +641,11 @@
     "rate_limited_projectUpdate": "Daily update limit reached. Try again tomorrow.",
     "api_token_limit": "You have 10 tokens already. Revoke one first.",
     "api_token_session_required": "Manage tokens from your account page.",
-    "api_token_not_found": "That token no longer exists."
+    "api_token_not_found": "That token no longer exists.",
+    "playbook_not_found": "This playbook entry no longer exists.",
+    "playbook_not_draft": "Only a draft can be published.",
+    "playbook_not_published": "Only a published entry can be retired.",
+    "playbook_incomplete": "This entry isn’t ready to publish. Legal and tax entries need a reviewer, a source and a date to check again."
   },
   "Account": {
     "title": "Settings",
@@ -3127,6 +3131,9 @@
       "privateHelp": "Only your team sees this milestone, and new tasks under it start private.",
       "create": "Add milestone",
       "save": "Save"
-    }
+    },
+    "doneWhen": "Done when:",
+    "evidence": "Keep as evidence:",
+    "source": "Source"
   }
 }

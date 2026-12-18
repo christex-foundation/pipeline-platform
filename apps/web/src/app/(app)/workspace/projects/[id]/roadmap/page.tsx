@@ -329,6 +329,35 @@ export default async function RoadmapPage({
               )}
             </div>
             {m.why && <p className="max-w-[70ch] text-sm text-muted-foreground">{m.why}</p>}
+            {m.playbookEntry && m.state !== 'DISMISSED' && (
+              <dl className="max-w-[70ch] space-y-1 text-sm">
+                <div>
+                  <dt className="inline font-medium">{tp('doneWhen')}</dt>{' '}
+                  <dd className="inline text-muted-foreground">{m.playbookEntry.doneWhen}</dd>
+                </div>
+                {m.playbookEntry.evidenceNeeded && (
+                  <div>
+                    <dt className="inline font-medium">{tp('evidence')}</dt>{' '}
+                    <dd className="inline text-muted-foreground">{m.playbookEntry.evidenceNeeded}</dd>
+                  </div>
+                )}
+                {m.playbookEntry.sourceUrl && (
+                  <div>
+                    <dt className="sr-only">{tp('source')}</dt>
+                    <dd>
+                      <a
+                        href={m.playbookEntry.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline underline-offset-4"
+                      >
+                        {tp('source')}
+                      </a>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
             {m.state === 'DISMISSED' && m.dismissReason && (
               <p className="text-sm text-muted-foreground">
                 {tp('dismissedBecause', { reason: m.dismissReason })}

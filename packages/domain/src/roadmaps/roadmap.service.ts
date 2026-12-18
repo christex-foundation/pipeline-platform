@@ -97,6 +97,42 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
     if (m.completion === 'METRIC' && !(m.metricLabel && m.metricTarget))
       throw new ValidationError('roadmap.metric_required');
   };
+  /**
+   * Proposes the published playbook entries that fit the company and this stage (#188). Each entry is shown
+   * to a project once, so a dismissed suggestion doesn't come back. Returns how many were proposed.
+   */
+  async function suggestFromPlaybook(
+    r: Repositories,
+    roadmap: { id: string; projectId: string; stage: NewRoadmap['stage'] },
+  ) {
+    const profile = await r.companyProfiles.find(roadmap.projectId);
+    const entries = await r.playbook.suggestable(
+      {
+        stage: roadmap.stage,
+        countries: [profile?.country, ...(profile?.expansionCountries ?? [])].filter((c) => c != null),
+        sector: profile?.sector ?? null,
+        path: profile?.path ?? null,
+      },
+      clock.now(),
+    );
+    const used = new Set(await r.roadmaps.usedPlaybookKeys(roadmap.projectId));
+    const fresh = entries.filter((e) => !used.has(e.key));
+    for (const e of fresh)
+      await r.roadmaps.addMilestone({
+        roadmapId: roadmap.id,
+        title: e.title,
+        why: e.why,
+        area: e.area,
+        completion: e.completion,
+        metricLabel: e.metricLabel,
+        metricTarget: e.metricTarget,
+        isPrivate: e.area !== 'PRODUCT',
+        source: 'PLAYBOOK',
+        state: 'PROPOSED',
+        playbookEntryId: e.id,
+      });
+    return fresh.length;
+  }
   const audit = (
     r: Repositories,
     actor: Actor,
@@ -133,11 +169,13 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
           status: first ? 'CURRENT' : 'PLANNED',
           startedAt: first ? clock.now() : undefined,
         });
+        const suggested = await suggestFromPlaybook(r, { id: roadmap.id, projectId, stage: input.stage });
         await audit(r, actor, 'roadmap.create', 'roadmap', roadmap.id, meta, {
           projectId,
           stage: input.stage,
+          suggested,
         });
-        return { id: roadmap.id, status: first ? ('CURRENT' as const) : ('PLANNED' as const) };
+        return { id: roadmap.id, status: first ? ('CURRENT' as const) : ('PLANNED' as const), suggested };
       });
     },
 
@@ -273,6 +311,22 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
           dismissReason: to === 'DISMISSED' ? reason?.trim() || null : null,
         });
         if (!moved) throw new ConflictError('roadmap.milestone_changed');
+        // Accepting a playbook suggestion brings its suggested tasks, as private as the milestone.
+        if (m.state === 'PROPOSED' && to === 'PLANNED' && m.tasks.length === 0)
+          for (const title of m.playbookEntry?.suggestedTasks ?? []) {
+            const task = await r.tasks.create({
+              projectId: m.roadmap.projectId,
+              title,
+              state: 'OPEN',
+              source: 'MAINTAINER',
+              createdByUserId: by,
+              roadmapMilestoneId: id,
+              isPrivate: m.isPrivate,
+              rules: [],
+            });
+            if (task)
+              await r.tasks.addEvent({ taskId: task.id, actorUserId: by, kind: 'created', toState: 'OPEN' });
+          }
         await audit(r, actor, 'roadmap.milestone.transition', 'roadmap_milestone', id, meta, {
           from: m.state,
           to,
