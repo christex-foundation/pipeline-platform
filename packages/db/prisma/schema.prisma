@@ -1033,34 +1033,80 @@ enum MilestoneCompletion {
 }
 
 /// A goal inside a roadmap. Not the funding `Milestone`, which is tied to an agreement and money.
+enum PlaybookStatus {
+  DRAFT
+  PUBLISHED
+  RETIRED
+}
+
+/// The reviewed source roadmap suggestions come from (#188). One row per version of an entry: a published
+/// row is never edited, so a milestone that points at it keeps what the founder was shown.
+model PlaybookEntry {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  /// Stable across versions, e.g. "idea.talk-to-customers".
+  key            String
+  version        Int                 @default(1)
+  status         PlaybookStatus      @default(DRAFT)
+  stage          RoadmapStage
+  /// LEGAL covers legal and tax: those entries need a reviewer, a source and a date to check again.
+  area           MilestoneArea
+  /// Empty means any country, sector or path.
+  countries      String[]            @default([])
+  sectors        CompanySector[]     @default([])
+  paths          CompanyPath[]       @default([])
+  title          String
+  why            String
+  doneWhen       String
+  evidenceNeeded String              @default("")
+  suggestedTasks String[]            @default([])
+  completion     MilestoneCompletion @default(TASKS)
+  metricLabel    String?
+  metricTarget   Int?
+  sourceUrl      String?
+  reviewedBy     String?
+  reviewedAt     DateTime?           @db.Date
+  recheckAt      DateTime?           @db.Date
+  publishedAt    DateTime?
+  retiredAt      DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  milestones     RoadmapMilestone[]
+
+  @@unique([key, version])
+  @@index([status, stage])
+}
+
 model RoadmapMilestone {
-  id            String                @id @default(uuid(7)) @db.Uuid
-  roadmapId     String                @db.Uuid
-  title         String
-  why           String                @default("")
-  area          MilestoneArea
-  position      Int
-  dueDate       DateTime?             @db.Date
-  source        MilestoneSource       @default(FOUNDER)
-  state         RoadmapMilestoneState @default(PLANNED)
-  completion    MilestoneCompletion   @default(TASKS)
+  id              String                @id @default(uuid(7)) @db.Uuid
+  roadmapId       String                @db.Uuid
+  title           String
+  why             String                @default("")
+  area            MilestoneArea
+  position        Int
+  dueDate         DateTime?             @db.Date
+  source          MilestoneSource       @default(FOUNDER)
+  state           RoadmapMilestoneState @default(PLANNED)
+  completion      MilestoneCompletion   @default(TASKS)
   /// DOCUMENT: a link to the document and a note about it.
-  evidenceUrl   String?
-  evidenceNote  String?
+  evidenceUrl     String?
+  evidenceNote    String?
   /// METRIC: e.g. "paying customers", 14 of 20.
-  metricLabel   String?
-  metricTarget  Int?
-  metricCurrent Int?
-  dismissReason String?
+  metricLabel     String?
+  metricTarget    Int?
+  metricCurrent   Int?
+  dismissReason   String?
   /// New tasks under the milestone start private. Business, legal, money and customer work defaults to this.
-  isPrivate     Boolean               @default(false)
-  completedAt   DateTime?
-  completedById String?               @db.Uuid
-  revision      Int                   @default(0)
-  createdAt     DateTime              @default(now())
-  updatedAt     DateTime              @updatedAt
-  roadmap       Roadmap               @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
-  tasks         Task[]
+  isPrivate       Boolean               @default(false)
+  completedAt     DateTime?
+  completedById   String?               @db.Uuid
+  revision        Int                   @default(0)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  /// The playbook entry, at the version shown, this milestone came from.
+  playbookEntryId String?               @db.Uuid
+  playbookEntry   PlaybookEntry?        @relation(fields: [playbookEntryId], references: [id], onDelete: SetNull)
+  roadmap         Roadmap               @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  tasks           Task[]
 
   @@index([roadmapId, position])
 }

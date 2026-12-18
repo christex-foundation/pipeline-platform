@@ -26,13 +26,29 @@ export type NewRoadmapMilestone = {
   metricTarget?: number | null;
   metricCurrent?: number | null;
   isPrivate?: boolean;
+  /** The playbook entry (one version of it) a suggestion came from. */
+  playbookEntryId?: string;
 };
-export type RoadmapMilestoneEditable = Partial<Omit<NewRoadmapMilestone, 'roadmapId' | 'source' | 'state'>>;
+export type RoadmapMilestoneEditable = Partial<
+  Omit<NewRoadmapMilestone, 'roadmapId' | 'source' | 'state' | 'playbookEntryId'>
+>;
 
 const milestones = {
   orderBy: { position: 'asc' },
   // Merged duplicates are closed copies of another task: they never count toward a milestone.
-  include: { tasks: { where: { duplicateOfId: null }, select: { id: true, title: true, state: true } } },
+  include: {
+    tasks: { where: { duplicateOfId: null }, select: { id: true, title: true, state: true } },
+    playbookEntry: {
+      select: {
+        key: true,
+        version: true,
+        doneWhen: true,
+        evidenceNeeded: true,
+        sourceUrl: true,
+        suggestedTasks: true,
+      },
+    },
+  },
 } satisfies Prisma.Roadmap$milestonesArgs;
 
 export function createRoadmapRepository(db: DbClient) {
@@ -70,8 +86,16 @@ export function createRoadmapRepository(db: DbClient) {
     findMilestone: (id: string) =>
       db.roadmapMilestone.findUnique({
         where: { id },
-        include: { roadmap: { select: { projectId: true } }, tasks: milestones.include.tasks },
+        include: { roadmap: { select: { projectId: true } }, ...milestones.include },
       }),
+    /** Keys of the playbook entries this project has already been shown, whatever it did with them. */
+    usedPlaybookKeys: async (projectId: string) =>
+      (
+        await db.roadmapMilestone.findMany({
+          where: { roadmap: { projectId }, playbookEntryId: { not: null } },
+          select: { playbookEntry: { select: { key: true } } },
+        })
+      ).map((m) => m.playbookEntry!.key),
     /** Appends after the roadmap's last milestone. */
     async addMilestone(m: NewRoadmapMilestone) {
       const max = await db.roadmapMilestone.aggregate({

@@ -19,6 +19,7 @@ export type {
   RoadmapMilestoneEditable,
 } from './repositories/roadmap.repository';
 export type { CompanyProfileFields } from './repositories/company-profile.repository';
+export type { PlaybookFilter } from './repositories/playbook.repository';
 export type { ProfileInput, OpenTaskFilter } from './repositories/contributor.repository';
 export type { NewNotification } from './repositories/notification.repository';
 export type { FundingDetail, NewAgreement } from './repositories/funding.repository';

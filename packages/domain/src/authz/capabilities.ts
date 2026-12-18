@@ -20,6 +20,7 @@ export const CAPABILITIES = [
   'org.update',
   'admin.audit.view',
   'admin.skills.manage',
+  'admin.playbook.manage',
   'moderation.decide',
   'admin.jobs.manage',
   'org.verify',
