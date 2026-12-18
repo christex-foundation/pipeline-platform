@@ -8,7 +8,7 @@ import {
   ROADMAP_STAGES,
 } from '@pipeline/contracts';
 import { X } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
@@ -30,14 +30,22 @@ export function CompanyProfileForm({
   initial,
   roadmapStage,
   canEdit,
+  messages,
 }: {
   projectId: string;
+  /** The Company messages, passed from the server so they ship with this page only (see client-namespaces.ts). */
+  messages: Record<string, unknown>;
   initial: Answers;
   /** Set when the project has a current roadmap: that is the stage, so it isn't asked here. */
   roadmapStage: string | null;
   canEdit: boolean;
 }) {
-  const t = useTranslations('Company');
+  const t = (key: string, vars: Record<string, string> = {}) => {
+    const text = key
+      .split('.')
+      .reduce<unknown>((m, k) => (m as Record<string, unknown> | undefined)?.[k], messages);
+    return Object.entries(vars).reduce((out, [k, v]) => out.replace(`{${k}}`, v), String(text ?? key));
+  };
   const locale = useLocale();
   const { run, busy, error } = useAction();
   const [form, setForm] = useState(initial);

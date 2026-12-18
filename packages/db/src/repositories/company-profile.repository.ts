@@ -1,5 +1,10 @@
 import type { DbClient } from '../client';
-import type { CompanyPath, CompanyRegistration, CompanySector, RoadmapStage } from '../generated/prisma/client';
+import type {
+  CompanyPath,
+  CompanyRegistration,
+  CompanySector,
+  RoadmapStage,
+} from '../generated/prisma/client';
 
 export type CompanyProfileFields = {
   stage?: RoadmapStage | null;

@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getMessages, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { CompanyProfileForm } from '../company-profile';
@@ -55,6 +55,7 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
         <CompanyProfileForm
           projectId={project.id}
           canEdit={canEdit}
+          messages={(await getMessages()).Company as Record<string, unknown>}
           roadmapStage={company.stage?.source === 'roadmap' ? company.stage.stage : null}
           initial={{
             // Until the founder answers, the stage starts from the maturity given at sign-up.
