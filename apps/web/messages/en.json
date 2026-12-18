@@ -384,7 +384,11 @@
     "share": "Share",
     "shareCopied": "Link copied",
     "commentsCount": "{count, plural, one {# comment} other {# comments}}",
-    "notOnOpenPath": "This project isn’t open source, so it isn’t scored against the Digital Public Goods Standard."
+    "notOnOpenPath": "This project isn’t open source, so it isn’t scored against the Digital Public Goods Standard.",
+    "reached": "Milestones reached",
+    "reachedVerified": "Verified {date}",
+    "reachedSelf": "Self-reported",
+    "reachedNote": "Verified means Raydr checked the evidence for that milestone. It does not mean Raydr certifies the company."
   },
   "Explore": {
     "sortBy": "Sort by",
@@ -672,7 +676,12 @@
     "playbook_not_published": "Only a published entry can be retired.",
     "playbook_incomplete": "This entry isn’t ready to publish. Legal and tax entries need a reviewer, a source and a date to check again.",
     "playbook_key_taken": "An entry with this key already exists.",
-    "playbook_draft_exists": "This entry already has a draft. Open it instead."
+    "playbook_draft_exists": "This entry already has a draft. Open it instead.",
+    "roadmap_milestone_not_done": "Mark the milestone done before asking for a check.",
+    "roadmap_evidence_required": "Add a link or a note first.",
+    "roadmap_verification_in_progress": "This milestone is already with a reviewer or verified.",
+    "roadmap_verification_not_waiting": "This milestone is no longer waiting. The founder may have changed it.",
+    "roadmap_verification_reason_required": "Give a reason so the founder knows what to add."
   },
   "Account": {
     "title": "Settings",
@@ -2673,7 +2682,8 @@
     },
     "agents": "AI agents",
     "owners": "Owners",
-    "playbook": "Playbook"
+    "playbook": "Playbook",
+    "milestones": "Milestones"
   },
   "AdminHome": {
     "title": "Overview",
@@ -3175,6 +3185,16 @@
       "action": "Ask for suggestions",
       "queued": "Any new playbook suggestions are here now. The AI is looking at your roadmap and may add notes or ideas in a few minutes. Reload to see them.",
       "recent": "You asked within the last hour. Any new playbook suggestions are here now."
+    },
+    "verified": "Verified {date}",
+    "verifyWaiting": "Waiting for Raydr to check",
+    "verifyMore": "Raydr asked for more:",
+    "verify": {
+      "action": "Ask Raydr to verify",
+      "help": "Add a link or a note that shows this is done. Raydr reviewers will see this milestone and your evidence, even if it is private. Leave out anything you would not want a reviewer to read.",
+      "link": "Link to the evidence",
+      "note": "Note",
+      "send": "Send for checking"
     }
   },
   "AdminPlaybook": {
@@ -3278,5 +3298,19 @@
     "reasonsEmpty": "None yet.",
     "versions": "Versions",
     "publishedOn": "Published {date}"
+  },
+  "AdminMilestones": {
+    "lede": "Finished milestones whose founders asked for a check. Open the evidence and compare it with what the milestone asks for. Verifying says Raydr saw this evidence, nothing more.",
+    "empty": "No milestones are waiting for a check.",
+    "company": "Company",
+    "why": "Why it matters",
+    "doneWhen": "Done when",
+    "evidenceNeeded": "Evidence to expect",
+    "number": "Number",
+    "link": "Link",
+    "note": "Founder’s note",
+    "reason": "Reason (the founder sees it; needed to ask for more)",
+    "verify": "Verify",
+    "askMore": "Ask for more"
   }
 }

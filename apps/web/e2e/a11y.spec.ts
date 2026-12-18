@@ -86,6 +86,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     `/admin/admissions/${fx.projectId}`,
     '/admin/audit',
     '/admin/agents',
+    '/admin/milestones',
     '/admin/playbook',
     '/admin/playbook/new',
     '/admin/jobs',

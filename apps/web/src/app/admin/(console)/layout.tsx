@@ -68,6 +68,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           icon: <Building2 aria-hidden />,
           count: counts.verifications,
         },
+        { href: '/admin/milestones', label: t('milestones'), icon: <Flag aria-hidden /> },
         { href: '/admin/owners', label: t('owners'), icon: <UsersRound aria-hidden /> },
         { href: '/admin/recognition', label: t('recognition'), icon: <BadgeCheck aria-hidden /> },
       ],

@@ -35,6 +35,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
   const t = await getTranslations('Public');
   const format = await getFormatter();
   const tm = await getTranslations('Milestones');
+  const reached = await getContainer().services.roadmaps.publicDone(p.slug);
   const publicMilestones = await getContainer().services.milestones.publicMilestones(p.slug);
   const recognition = await getContainer().services.externalApplication.recognition(p.slug);
   const actor = await currentActor();
@@ -283,6 +284,28 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
               </ul>
             )}
           </section>
+          {reached.length > 0 && (
+            <section aria-labelledby="reached-h">
+              <h2 id="reached-h" className="text-base">
+                {t('reached')}
+              </h2>
+              <ol className="mt-3 divide-y divide-border border-y border-border">
+                {reached.map((m) => (
+                  <li key={m.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
+                    <span>{m.title}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {m.verification === 'VERIFIED' && m.verifiedAt
+                        ? t('reachedVerified', {
+                            date: format.dateTime(m.verifiedAt, { dateStyle: 'medium' }),
+                          })
+                        : t('reachedSelf')}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-xs text-muted-foreground">{t('reachedNote')}</p>
+            </section>
+          )}
           {publicMilestones.length > 0 && (
             <section aria-labelledby="ms-h">
               <h2 id="ms-h" className="text-base">
