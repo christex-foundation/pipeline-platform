@@ -1,0 +1,266 @@
+import type {
+  NewRoadmap,
+  NewRoadmapMilestone,
+  Repositories,
+  RoadmapEditable,
+  RoadmapMilestoneEditable,
+  UnitOfWork,
+} from '@pipeline/db';
+import { authorize } from '../authz/guard';
+import type { Clock } from '../ports/clock';
+import { loadProjectForAuthz } from '../projects/project.service';
+import type { Actor } from '../shared/actor';
+import {
+  ConflictError,
+  NotFoundError,
+  PreconditionFailedError,
+  UnauthenticatedError,
+  ValidationError,
+} from '../shared/errors';
+import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
+import { assertTransition, defineStateMachine } from '../shared/state-machine';
+
+export type RoadmapMilestoneState = 'PROPOSED' | 'PLANNED' | 'DONE' | 'DISMISSED';
+
+/** A suggestion (PROPOSED) only reaches the roadmap when a person accepts it. Finished and dismissed ones can be reopened. */
+export const roadmapMilestoneStateMachine = defineStateMachine<RoadmapMilestoneState>('roadmap.milestone', {
+  PROPOSED: ['PLANNED', 'DISMISSED'],
+  PLANNED: ['DONE', 'DISMISSED'],
+  DONE: ['PLANNED'],
+  DISMISSED: ['PLANNED'],
+});
+
+type Progress = {
+  completion: 'TASKS' | 'DOCUMENT' | 'METRIC';
+  evidenceUrl: string | null;
+  metricTarget: number | null;
+  metricCurrent: number | null;
+  tasks: readonly { state: string }[];
+};
+
+/**
+ * Whether a milestone can be marked done: every task still in play is accepted (at least one), a document
+ * link is there, or the number has reached its target. Closed and deferred tasks don't count either way.
+ */
+export function milestoneReady(m: Progress): boolean {
+  if (m.completion === 'DOCUMENT') return !!m.evidenceUrl;
+  if (m.completion === 'METRIC') return m.metricTarget != null && (m.metricCurrent ?? 0) >= m.metricTarget;
+  const live = m.tasks.filter((t) => t.state !== 'CLOSED' && t.state !== 'DEFERRED');
+  return live.length > 0 && live.every((t) => t.state === 'ACCEPTED');
+}
+
+type MilestoneInput = Omit<NewRoadmapMilestone, 'roadmapId' | 'source' | 'state'>;
+
+/**
+ * Roadmaps by stage (#184): a project has one roadmap per stage of its path, each with milestones, and tasks
+ * can sit under a milestone. Exactly one roadmap is current. The project team sees all of it; owners and
+ * maintainers change it. These are not funding milestones (funding/milestone.service.ts).
+ */
+export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: Clock }) {
+  const userId = (actor: Actor) => {
+    if (actor.kind !== 'user') throw new UnauthenticatedError();
+    return actor.userId;
+  };
+  /** Authorizes on the project. Hidden projects look missing, as `code`. */
+  async function guard(
+    r: Pick<Repositories, 'projects' | 'accessGrants'>,
+    actor: Actor,
+    projectId: string,
+    capability: 'project.viewPrivate' | 'task.manage',
+    code = 'project.not_found',
+  ) {
+    const { ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now()).catch((e) => {
+      throw e instanceof NotFoundError ? new NotFoundError(code) : e;
+    });
+    authorize(actor, capability, ctx, { hideAs: 'not_found', notFoundCode: code });
+  }
+  async function loadRoadmap(r: Repositories, actor: Actor, id: string) {
+    const roadmap = await r.roadmaps.find(id);
+    if (!roadmap) throw new NotFoundError('roadmap.not_found');
+    await guard(r, actor, roadmap.projectId, 'task.manage', 'roadmap.not_found');
+    return roadmap;
+  }
+  async function loadMilestone(r: Repositories, actor: Actor, id: string) {
+    const m = await r.roadmaps.findMilestone(id);
+    if (!m) throw new NotFoundError('roadmap.milestone_not_found');
+    await guard(r, actor, m.roadmap.projectId, 'task.manage', 'roadmap.milestone_not_found');
+    return m;
+  }
+  /** A number milestone needs its label and target; the body schema can't see the stored half on an edit. */
+  const checkMetric = (m: {
+    completion?: string;
+    metricLabel?: string | null;
+    metricTarget?: number | null;
+  }) => {
+    if (m.completion === 'METRIC' && !(m.metricLabel && m.metricTarget))
+      throw new ValidationError('roadmap.metric_required');
+  };
+  const audit = (
+    r: Repositories,
+    actor: Actor,
+    action: string,
+    targetType: 'roadmap' | 'roadmap_milestone',
+    targetId: string,
+    meta?: RequestMeta,
+    summary?: object,
+  ) => r.audit.record({ ...auditActor(actor), ...auditMeta(meta), action, targetType, targetId, summary });
+
+  return {
+    /** Every roadmap of the project in order, with milestones, their tasks and whether each can be marked done. */
+    async list(actor: Actor, projectId: string) {
+      await guard(uow.read, actor, projectId, 'project.viewPrivate');
+      const roadmaps = await uow.read.roadmaps.list(projectId);
+      return {
+        roadmaps: roadmaps.map((x) => ({
+          ...x,
+          milestones: x.milestones.map((m) => ({ ...m, ready: milestoneReady(m) })),
+        })),
+      };
+    },
+
+    /** A project's first roadmap becomes its current stage; later ones wait as planned. */
+    async create(actor: Actor, projectId: string, input: Omit<NewRoadmap, 'projectId'>, meta?: RequestMeta) {
+      userId(actor);
+      return uow.run(async (r) => {
+        await guard(r, actor, projectId, 'task.manage');
+        await r.projects.lock(projectId);
+        const first = !(await r.roadmaps.current(projectId));
+        const roadmap = await r.roadmaps.create({
+          ...input,
+          projectId,
+          status: first ? 'CURRENT' : 'PLANNED',
+          startedAt: first ? clock.now() : undefined,
+        });
+        await audit(r, actor, 'roadmap.create', 'roadmap', roadmap.id, meta, {
+          projectId,
+          stage: input.stage,
+        });
+        return { id: roadmap.id, status: first ? ('CURRENT' as const) : ('PLANNED' as const) };
+      });
+    },
+
+    async update(actor: Actor, id: string, revision: number, input: RoadmapEditable, meta?: RequestMeta) {
+      userId(actor);
+      return uow.run(async (r) => {
+        await loadRoadmap(r, actor, id);
+        if (!(await r.roadmaps.update(id, revision, input))) throw new ConflictError('roadmap.changed');
+        await audit(r, actor, 'roadmap.update', 'roadmap', id, meta);
+        return { revision: revision + 1 };
+      });
+    },
+
+    /**
+     * Move the project to this stage. Never blocked: the result lists what the stage being left still had
+     * open, and `carryOver` brings those milestones (and their tasks) along.
+     */
+    async activate(actor: Actor, id: string, opts: { carryOver?: boolean } = {}, meta?: RequestMeta) {
+      userId(actor);
+      return uow.run(async (r) => {
+        const { projectId } = await loadRoadmap(r, actor, id);
+        await r.projects.lock(projectId);
+        // Re-read under the lock: two stage changes at once must not leave two current roadmaps.
+        const [target, previous] = await Promise.all([r.roadmaps.find(id), r.roadmaps.current(projectId)]);
+        if (!target) throw new NotFoundError('roadmap.not_found');
+        if (previous?.id === id) return { unfinished: [], carriedOver: false };
+        const now = clock.now();
+        const unfinished = (previous?.milestones ?? []).filter(
+          (m) => m.state === 'PLANNED' || m.state === 'PROPOSED',
+        );
+        const carriedOver = !!opts.carryOver && unfinished.length > 0;
+        if (previous) await r.roadmaps.setStatus(previous.id, 'DONE', { completedAt: now });
+        if (carriedOver)
+          await r.roadmaps.moveMilestones(
+            unfinished.map((m) => m.id),
+            id,
+          );
+        await r.roadmaps.setStatus(id, 'CURRENT', { startedAt: target.startedAt ?? now, completedAt: null });
+        await audit(r, actor, 'roadmap.activate', 'roadmap', id, meta, {
+          from: previous?.id ?? null,
+          unfinished: unfinished.length,
+          carriedOver,
+        });
+        return { unfinished: unfinished.map(({ id, title }) => ({ id, title })), carriedOver };
+      });
+    },
+
+    /** A milestone a person adds goes straight onto the roadmap. */
+    async addMilestone(actor: Actor, roadmapId: string, input: MilestoneInput, meta?: RequestMeta) {
+      userId(actor);
+      checkMetric(input);
+      return uow.run(async (r) => {
+        await loadRoadmap(r, actor, roadmapId);
+        const m = await r.roadmaps.addMilestone({ ...input, roadmapId, source: 'FOUNDER', state: 'PLANNED' });
+        await audit(r, actor, 'roadmap.milestone.create', 'roadmap_milestone', m.id, meta, { roadmapId });
+        return m;
+      });
+    },
+
+    /** Worker (playbook, Business Agent): suggestions arrive as proposals; only a person adds them to the roadmap. */
+    async proposeMilestones(roadmapId: string, source: 'PLAYBOOK' | 'AGENT', items: MilestoneInput[]) {
+      return uow.run(async (r) => {
+        if (!(await r.roadmaps.find(roadmapId))) throw new NotFoundError('roadmap.not_found');
+        const ids: string[] = [];
+        for (const item of items) {
+          checkMetric(item);
+          ids.push((await r.roadmaps.addMilestone({ ...item, roadmapId, source, state: 'PROPOSED' })).id);
+        }
+        return { ids };
+      });
+    },
+
+    /** Edit a milestone, including its document link or its current number. Optimistic on `revision`. */
+    async updateMilestone(
+      actor: Actor,
+      id: string,
+      revision: number,
+      input: RoadmapMilestoneEditable,
+      meta?: RequestMeta,
+    ) {
+      userId(actor);
+      return uow.run(async (r) => {
+        const m = await loadMilestone(r, actor, id);
+        checkMetric({
+          completion: input.completion ?? m.completion,
+          metricLabel: input.metricLabel === undefined ? m.metricLabel : input.metricLabel,
+          metricTarget: input.metricTarget === undefined ? m.metricTarget : input.metricTarget,
+        });
+        if (!(await r.roadmaps.updateMilestone(id, revision, input)))
+          throw new ConflictError('roadmap.milestone_changed');
+        await audit(r, actor, 'roadmap.milestone.update', 'roadmap_milestone', id, meta);
+        return { revision: revision + 1 };
+      });
+    },
+
+    /**
+     * Accept a suggestion or reopen (→ PLANNED), mark done, or dismiss. Done is the founder's own report, and
+     * only allowed once the milestone's tasks, document or number say it is ready.
+     */
+    async transitionMilestone(
+      actor: Actor,
+      id: string,
+      to: Exclude<RoadmapMilestoneState, 'PROPOSED'>,
+      reason?: string,
+      meta?: RequestMeta,
+    ) {
+      const by = userId(actor);
+      return uow.run(async (r) => {
+        const m = await loadMilestone(r, actor, id);
+        assertTransition(roadmapMilestoneStateMachine, m.state, to);
+        if (to === 'DONE' && !milestoneReady(m))
+          throw new PreconditionFailedError('roadmap.milestone_not_ready');
+        const moved = await r.roadmaps.setMilestoneState(id, m.state, to, {
+          completedAt: to === 'DONE' ? clock.now() : null,
+          completedById: to === 'DONE' ? by : null,
+          dismissReason: to === 'DISMISSED' ? reason?.trim() || null : null,
+        });
+        if (!moved) throw new ConflictError('roadmap.milestone_changed');
+        await audit(r, actor, 'roadmap.milestone.transition', 'roadmap_milestone', id, meta, {
+          from: m.state,
+          to,
+        });
+        return { state: to };
+      });
+    },
+  };
+}
+export type RoadmapService = ReturnType<typeof createRoadmapService>;

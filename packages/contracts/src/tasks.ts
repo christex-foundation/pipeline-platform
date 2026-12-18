@@ -32,6 +32,8 @@ const TaskFields = {
   skills: z.array(Tag).max(8).optional(),
   complexity: z.number().int().min(1).max(5).nullable().optional(),
   ruleIds: z.array(RuleId).max(10).optional(),
+  /** The roadmap milestone this task works toward; null takes it out of its milestone. */
+  roadmapMilestoneId: z.uuid().nullable().optional(),
 };
 export const TaskCreateBody = z.object(TaskFields);
 export const TaskUpdateBody = z.object({
