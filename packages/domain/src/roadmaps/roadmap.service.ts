@@ -8,6 +8,7 @@ import type {
 } from '@pipeline/db';
 import { authorize } from '../authz/guard';
 import type { Clock } from '../ports/clock';
+import { companyForPlaybook, playbookApplies } from '../playbook/playbook.service';
 import { loadProjectForAuthz } from '../projects/project.service';
 import type { Actor } from '../shared/actor';
 import {
@@ -106,15 +107,11 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
     roadmap: { id: string; projectId: string; stage: NewRoadmap['stage'] },
   ) {
     const profile = await r.companyProfiles.find(roadmap.projectId);
-    const entries = await r.playbook.suggestable(
-      {
-        stage: roadmap.stage,
-        countries: [profile?.country, ...(profile?.expansionCountries ?? [])].filter((c) => c != null),
-        sector: profile?.sector ?? null,
-        path: profile?.path ?? null,
-      },
-      clock.now(),
-    );
+    const company = companyForPlaybook(profile);
+    const entries = (await r.playbook.list({ status: 'PUBLISHED', stage: roadmap.stage }))
+      .filter((e) => playbookApplies(e, company, clock.now()))
+      // In the order the entries were written.
+      .sort((a, b) => a.id.localeCompare(b.id));
     const used = new Set(await r.roadmaps.usedPlaybookKeys(roadmap.projectId));
     const fresh = entries.filter((e) => !used.has(e.key));
     for (const e of fresh)

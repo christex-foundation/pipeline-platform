@@ -1,56 +1,30 @@
 import type { DbClient } from '../client';
-import type { CompanyPath, CompanySector, PlaybookStatus, RoadmapStage } from '../generated/prisma/client';
+import type { PlaybookStatus, Prisma, RoadmapStage } from '../generated/prisma/client';
 
-export type PlaybookFilter = {
-  status?: PlaybookStatus;
-  stage?: RoadmapStage;
-  /** With these set, also keeps entries that apply to any country, sector or path. */
-  countries?: string[];
-  sector?: CompanySector | null;
-  path?: CompanyPath | null;
-};
+export type PlaybookFilter = { status?: PlaybookStatus; stage?: RoadmapStage; key?: string };
+export type PlaybookFields = Omit<
+  Prisma.PlaybookEntryUncheckedCreateInput,
+  'id' | 'key' | 'version' | 'status' | 'publishedAt' | 'retiredAt' | 'createdAt' | 'updatedAt' | 'milestones'
+>;
 
 /**
- * Playbook entries (#188). Found by stage, country, sector and path with plain filters: at this size no
- * search engine is needed.
+ * Playbook entries (#188), one row per version. The table is small: callers filter by country, sector and
+ * path in code (domain `playbookApplies`), so no search engine is needed.
  */
 export function createPlaybookRepository(db: DbClient) {
-  const applies = (f: PlaybookFilter) => [
-    ...(f.countries
-      ? [{ OR: [{ countries: { isEmpty: true } }, { countries: { hasSome: f.countries } }] }]
-      : []),
-    ...(f.sector !== undefined
-      ? [{ OR: [{ sectors: { isEmpty: true } }, ...(f.sector ? [{ sectors: { has: f.sector } }] : [])] }]
-      : []),
-    ...(f.path !== undefined
-      ? [{ OR: [{ paths: { isEmpty: true } }, ...(f.path ? [{ paths: { has: f.path } }] : [])] }]
-      : []),
-  ];
   return {
     find: (id: string) => db.playbookEntry.findUnique({ where: { id } }),
+    /** In the order written within a stage (ids are time-ordered), newest version of a key first. */
     list: (f: PlaybookFilter = {}) =>
       db.playbookEntry.findMany({
-        where: { status: f.status, stage: f.stage, AND: applies(f) },
+        where: f,
         orderBy: [{ stage: 'asc' }, { key: 'asc' }, { version: 'desc' }],
       }),
-    /**
-     * What may be suggested to a company today: published entries that fit it. A legal or tax entry whose
-     * check date has passed is left out until someone checks it again.
-     */
-    suggestable: (
-      f: Required<Pick<PlaybookFilter, 'stage' | 'countries' | 'sector' | 'path'>>,
-      today: Date,
-    ) =>
-      db.playbookEntry.findMany({
-        where: {
-          status: 'PUBLISHED',
-          stage: f.stage,
-          AND: applies(f),
-          NOT: { area: 'LEGAL', OR: [{ recheckAt: null }, { recheckAt: { lt: today } }] },
-        },
-        // Ids are time-ordered, so entries are suggested in the order they were written.
-        orderBy: { id: 'asc' },
-      }),
+    create: (key: string, version: number, data: PlaybookFields) =>
+      db.playbookEntry.create({ data: { ...data, key, version }, select: { id: true } }),
+    /** Only a draft can change: published and retired versions are what founders were shown. */
+    updateDraft: async (id: string, data: PlaybookFields) =>
+      (await db.playbookEntry.updateMany({ where: { id, status: 'DRAFT' }, data })).count === 1,
     /** Publishes this version and retires the one it replaces. */
     async publish(id: string, key: string, at: Date) {
       await db.playbookEntry.updateMany({
@@ -61,5 +35,20 @@ export function createPlaybookRepository(db: DbClient) {
     },
     retire: (id: string, at: Date) =>
       db.playbookEntry.update({ where: { id }, data: { status: 'RETIRED', retiredAt: at } }),
+    /**
+     * What founders did with each suggestion. No project or person is selected: admins see outcomes and
+     * reasons, never whose they are.
+     */
+    outcomes: (key?: string) =>
+      db.roadmapMilestone.findMany({
+        where: { playbookEntry: key ? { key } : { isNot: null } },
+        select: {
+          state: true,
+          title: true,
+          why: true,
+          dismissReason: true,
+          playbookEntry: { select: { key: true, title: true, why: true } },
+        },
+      }),
   };
 }
