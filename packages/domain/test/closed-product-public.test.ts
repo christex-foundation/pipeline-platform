@@ -3,6 +3,7 @@ import {
   createActivityService,
   createContributorService,
   createExportService,
+  createNotificationService,
   createPublicDiscoveryService,
   createTaskDiscoveryService,
 } from '../src';
@@ -124,6 +125,22 @@ describe('closed product with a private repository: what the public sees (#178)'
     expect(all.repo).toBeNull();
     expect(all.task.guidance.affectedFiles).toEqual([]);
     expect(all.task.github).toBeNull();
+    // The task page tells an outsider the code is private and how they get in (#179).
+    expect(all.task.privateCode).toBe(true);
+    const project = await h.prisma.project.findUniqueOrThrow({ where: { slug: 'closed-shop' } });
+    await createNotificationService({
+      uow: h.uow,
+      email: h.email,
+      clock: h.clock,
+      appUrl: 'http://t',
+    }).handle('task.assignment_decided', taskId, {
+      projectId: project.id,
+      userId: project.ownerUserId,
+      approved: true,
+    });
+    expect((await h.prisma.notification.findFirstOrThrow({ where: { type: 'task.assignment' } })).title).toBe(
+      'You can start on your Closed Shop task once the team invites you to their private repository',
+    );
     // The founder's own words and work that isn't a pull request still show.
     expect(all.task.title).toBe('Write a setup guide');
     expect(all.feed.items.map((i) => i.text).sort()).toEqual(['Merged pull request', 'Translated the guide']);

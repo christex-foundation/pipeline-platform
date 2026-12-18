@@ -393,7 +393,10 @@ export function createNotificationService({
             type: 'task.assignment',
             userIds: [p.userId as string],
             title: p.approved
-              ? `You can start on your ${name} task`
+              ? // The code is private: nobody outside can open a pull request until the team invites them (#179).
+                projectId && (await uow.read.activity.hasPrivateRepo(projectId))
+                ? `You can start on your ${name} task once the team invites you to their private repository`
+                : `You can start on your ${name} task`
               : `Your request to work on a ${name} task was declined`,
             link: '/workspace/profile',
             key: `assign-dec:${aggregateId}`,

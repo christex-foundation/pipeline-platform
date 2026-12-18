@@ -88,6 +88,8 @@ export function createTaskDiscoveryService({
         createdAt: t.createdAt,
         indicators: t.indicators,
         project: t.project,
+        // Outsiders can't see a private repository: the team invites whoever they approve (#179).
+        privateCode: t.hasPrivateRepo,
         guidance: {
           why: text(g.why),
           requirementRef: text(g.requirementRef),

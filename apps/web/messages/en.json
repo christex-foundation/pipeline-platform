@@ -1439,6 +1439,7 @@
     "someone": "A contributor",
     "assignee": "is working on this",
     "wantsIt": "asked to work on this",
+    "privateRepoAccess": "{repo} is private. After you approve someone, <a>invite them on GitHub</a> so they can see the code and open a pull request. Remove them when the work is done.",
     "submission": "submitted work",
     "approve": "Approve",
     "decline": "Decline",
@@ -1530,6 +1531,7 @@
       "issue": "{repo} issue #{n}",
       "pull": "Pull request #{n}",
       "noGithub": "Not published to GitHub yet.",
+      "privateCode": "This product's code is private. Ask to work on the task first. If the team approves, they invite you to the repository on GitHub, and you open your pull request there.",
       "referenceLink": "Read the requirement in the DPG Standard"
     },
     "emptyBody": "Try fewer filters. New tasks appear as projects get assessed.",
