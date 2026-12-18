@@ -28,6 +28,9 @@ export type EntryValues = {
   completion: string;
   metricLabel: string | null;
   metricTarget: number | null;
+  repeatEvery: string | null;
+  dueDay: number | null;
+  dueMonth: number | null;
   sourceUrl: string | null;
   reviewedBy: string | null;
   reviewedAt: string | null;
@@ -49,6 +52,9 @@ export const BLANK_ENTRY: EntryValues = {
   completion: 'TASKS',
   metricLabel: null,
   metricTarget: null,
+  repeatEvery: null,
+  dueDay: null,
+  dueMonth: null,
   sourceUrl: null,
   reviewedBy: null,
   reviewedAt: null,
@@ -75,6 +81,9 @@ export function EntryForm({
     countries: initial.countries.join(', '),
     suggestedTasks: initial.suggestedTasks.join('\n'),
     metricTarget: initial.metricTarget?.toString() ?? '',
+    repeatEvery: initial.repeatEvery ?? '',
+    dueDay: initial.dueDay?.toString() ?? '',
+    dueMonth: initial.dueMonth?.toString() ?? '',
   });
   const set = (k: keyof typeof f, v: unknown) => {
     setSaved(false);
@@ -169,6 +178,9 @@ export function EntryForm({
             .filter(Boolean),
           metricLabel: f.completion === 'METRIC' ? f.metricLabel || null : null,
           metricTarget: f.completion === 'METRIC' && f.metricTarget ? Number(f.metricTarget) : null,
+          repeatEvery: f.repeatEvery || null,
+          dueDay: f.repeatEvery && f.dueDay ? Number(f.dueDay) : null,
+          dueMonth: f.repeatEvery && f.repeatEvery !== 'MONTHLY' && f.dueMonth ? Number(f.dueMonth) : null,
           sourceUrl: f.sourceUrl || null,
           reviewedBy: f.reviewedBy || null,
         };
@@ -210,6 +222,49 @@ export function EntryForm({
           </label>
         </div>
       )}
+      <div className="grid gap-5 sm:grid-cols-3">
+        <label className={labelClass}>
+          {t('fields.repeatEvery')}
+          <select
+            value={f.repeatEvery}
+            onChange={(e) => set('repeatEvery', e.target.value)}
+            className="field mt-2 w-full font-normal"
+          >
+            {['', 'MONTHLY', 'QUARTERLY', 'YEARLY'].map((r) => (
+              <option key={r} value={r}>
+                {t(`repeats.${r || 'NONE'}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {f.repeatEvery && (
+          <label className={labelClass}>
+            {t('fields.dueDay')}
+            <input
+              type="number"
+              min={1}
+              max={28}
+              value={f.dueDay}
+              onChange={(e) => set('dueDay', e.target.value)}
+              className="field mt-2 w-full font-normal"
+            />
+          </label>
+        )}
+        {f.repeatEvery && f.repeatEvery !== 'MONTHLY' && (
+          <label className={labelClass}>
+            {t('fields.dueMonth')}
+            <input
+              type="number"
+              min={1}
+              max={12}
+              value={f.dueMonth}
+              onChange={(e) => set('dueMonth', e.target.value)}
+              className="field mt-2 w-full font-normal"
+            />
+          </label>
+        )}
+      </div>
+      {f.repeatEvery && <p className="text-sm text-muted-foreground">{t('help.repeat')}</p>}
       {text('doneWhen')}
       {text('evidenceNeeded')}
       {text('suggestedTasks', t('help.tasks'))}

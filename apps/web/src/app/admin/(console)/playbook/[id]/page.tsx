@@ -84,6 +84,16 @@ export default async function PlaybookEntryPage({ params }: { params: Promise<{ 
                       ? `${t('completions.METRIC')}: ${e.metricTarget} ${e.metricLabel}`
                       : t(`completions.${e.completion}`),
                   ],
+                  [
+                    t('fields.repeatEvery'),
+                    e.repeatEvery &&
+                      [
+                        t(`repeats.${e.repeatEvery}`),
+                        e.dueDay && t('dueOn', { day: e.dueDay, month: e.dueMonth ?? 0 }),
+                      ]
+                        .filter(Boolean)
+                        .join(', '),
+                  ],
                   [t('fields.countries'), e.countries.join(', ') || t('everyone')],
                   [t('fields.sectors'), e.sectors.map((x) => t(`sectors.${x}`)).join(', ') || t('everyone')],
                   [t('fields.paths'), e.paths.map((x) => t(`paths.${x}`)).join(', ') || t('everyone')],
