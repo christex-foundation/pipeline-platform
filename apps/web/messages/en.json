@@ -1709,6 +1709,7 @@
       "moderation_action": "Moderation decisions about my content",
       "security_event": "Sign-ins, signed-out sessions and role changes",
       "org_verification": "Organization verification decisions",
+      "milestone_verification": "Milestone verification decisions",
       "funding_update": "Funding proposals and agreements",
       "profile_share": "Reminders to set up and share my profile"
     },

@@ -50,6 +50,8 @@ export function milestoneReady(m: Progress): boolean {
   return live.length > 0 && live.every((t) => t.state === 'ACCEPTED');
 }
 
+/** A reviewer verified a finished milestone or asked for more: the team is notified (worker). */
+export const MILESTONE_VERIFICATION_DECIDED = 'roadmap.milestone_verification_decided';
 /** Asks the Business Agent to look at a roadmap's suggestions (worker). */
 export const ROADMAP_SUGGESTIONS_REQUESTED = 'roadmap.suggestions_requested';
 
@@ -313,6 +315,8 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
       if (decision === 'CHANGES_REQUESTED' && !reason?.trim())
         throw new ValidationError('roadmap.verification_reason_required');
       return uow.run(async (r) => {
+        const m = await r.roadmaps.findMilestone(id);
+        if (!m) throw new NotFoundError('roadmap.milestone_not_found');
         const decided = await r.roadmaps.setVerification(id, ['REQUESTED'], {
           verification: decision,
           verificationReason: reason?.trim() || null,
@@ -323,6 +327,21 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
         if (!decided) throw new ConflictError('roadmap.verification_not_waiting');
         await audit(r, actor, 'roadmap.milestone.verification_decide', 'roadmap_milestone', id, meta, {
           decision,
+        });
+        // Tells the project's owners and maintainers, in the inbox and by email (their settings apply).
+        // One decision per request, so the request's time keys the event and the notice.
+        const at = (m.verificationRequestedAt ?? clock.now()).getTime();
+        await r.outbox.add({
+          type: MILESTONE_VERIFICATION_DECIDED,
+          aggregateId: id,
+          dedupeKey: `${MILESTONE_VERIFICATION_DECIDED}:${id}:${at}`,
+          payload: {
+            projectId: m.roadmap.projectId,
+            title: m.title,
+            decision,
+            reason: reason?.trim() || null,
+            at,
+          },
         });
         return { verification: decision };
       });

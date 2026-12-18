@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createBusinessService,
+  createNotificationService,
+  MILESTONE_VERIFICATION_DECIDED,
   createRoadmapService,
   ROADMAP_SUGGESTIONS_REQUESTED,
   statesFiguresOrDeadlines,
@@ -260,7 +262,27 @@ describe('milestone verification (#191)', () => {
     });
     await svc.decideVerification(elevated, id, 'CHANGES_REQUESTED', 'The sheet is empty.');
     expect(await state()).toBe('CHANGES_REQUESTED');
+    // The team hears about it in the inbox (and by email, per their settings).
+    const event = await h.prisma.outboxEvent.findFirstOrThrow({
+      where: { type: MILESTONE_VERIFICATION_DECIDED, aggregateId: id },
+    });
+    const notes = createNotificationService({
+      uow: h.uow,
+      email: h.email,
+      clock: h.clock,
+      appUrl: 'https://pipeline.test',
+    });
+    await notes.handle(event.type, id, event.payload as never);
+    expect(
+      await h.prisma.notification.findFirst({
+        where: { recipientUserId: (owner as { userId: string }).userId, type: 'milestone.verification' },
+      }),
+    ).toMatchObject({
+      title: 'Raydr needs more to verify a verify-me milestone: Ten paying customers',
+      body: 'Reason: The sheet is empty.',
+    });
 
+    h.advance(60_000);
     await svc.requestVerification(owner, id, { evidenceNote: 'Filled in now.' });
     await svc.decideVerification(elevated, id, 'VERIFIED', undefined);
     expect(await state()).toBe('VERIFIED');

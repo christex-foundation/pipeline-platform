@@ -19,6 +19,7 @@ import {
   REPOSITORY_SYNC,
   PROJECT_APPROVED,
   ROADMAP_SUGGESTIONS_REQUESTED,
+  MILESTONE_VERIFICATION_DECIDED,
   PROJECT_CHANGES_REQUESTED,
   PROJECT_MODERATED,
   PROJECT_REJECTED,
@@ -157,6 +158,7 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
     [MODERATION_ACTION]: notice,
     [APPEAL_DECIDED]: notice,
     [ORG_VERIFICATION_DECIDED]: notice,
+    [MILESTONE_VERIFICATION_DECIDED]: notice,
     [FUNDING_UPDATED]: notice,
     [FUNDING_DRAFT_REQUESTED]: {
       timeoutMs: 240_000,
