@@ -82,7 +82,16 @@ export function TaskActions({
   );
 }
 
-export function NewTask({ projectId, rules }: { projectId: string; rules: { id: string; label: string }[] }) {
+export function NewTask({
+  projectId,
+  rules,
+  milestoneId,
+}: {
+  projectId: string;
+  rules: { id: string; label: string }[];
+  /** Set to add the task under a roadmap milestone; it starts as private as the milestone. */
+  milestoneId?: string;
+}) {
   const t = useTranslations('Roadmap');
   const id = useId();
   const { run, busy, error } = useAction();
@@ -92,7 +101,7 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
   const [ruleId, setRuleId] = useState('');
   if (!open)
     return (
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button variant="outline" size={milestoneId ? 'sm' : undefined} onClick={() => setOpen(true)}>
         {t('newTask')}
       </Button>
     );
@@ -105,7 +114,7 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
           async () => {
             await api(`/api/v1/projects/${projectId}/tasks`, {
               method: 'POST',
-              body: { title, description, ruleIds: ruleId ? [ruleId] : [] },
+              body: { title, description, ruleIds: ruleId ? [ruleId] : [], roadmapMilestoneId: milestoneId },
             });
             setOpen(false);
             setTitle('');

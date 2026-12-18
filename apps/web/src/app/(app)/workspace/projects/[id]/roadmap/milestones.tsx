@@ -1,0 +1,389 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { FormError } from '@/components/form-error';
+import { Button } from '@/components/ui/button';
+import { api } from '@/lib/api';
+import { messageReader } from '@/lib/messages';
+import { useAction } from '@/lib/use-action';
+
+/** The RoadmapPlan messages, passed from the server page so they ship with this page only. */
+type Messages = Record<string, unknown>;
+const AREAS = ['PRODUCT', 'CUSTOMERS', 'BUSINESS', 'LEGAL', 'MONEY', 'TEAM'] as const;
+const COMPLETIONS = ['TASKS', 'DOCUMENT', 'METRIC'] as const;
+
+/** Plans a stage that has no roadmap yet. The project's first one becomes its current stage. */
+export function CreateRoadmap({
+  projectId,
+  stage,
+  title,
+  label,
+}: {
+  projectId: string;
+  stage: string;
+  title: string;
+  label: string;
+}) {
+  const { run, busy, error } = useAction();
+  return (
+    <div className="space-y-2">
+      <Button
+        disabled={busy}
+        onClick={() =>
+          void run(() =>
+            api(`/api/v1/projects/${projectId}/roadmaps`, { method: 'POST', body: { stage, title } }),
+          )
+        }
+      >
+        {label}
+      </Button>
+      <FormError code={error} />
+    </div>
+  );
+}
+
+/** Moves the company to another stage. Never blocked: it warns about what the current stage leaves open. */
+export function MoveStage({
+  roadmapId,
+  unfinished,
+  messages,
+}: {
+  roadmapId: string;
+  unfinished: number;
+  messages: Messages;
+}) {
+  const t = messageReader(messages);
+  const { run, busy, error } = useAction();
+  const [asking, setAsking] = useState(false);
+  const move = (carryOver: boolean) =>
+    void run(() => api(`/api/v1/roadmaps/${roadmapId}/activate`, { method: 'POST', body: { carryOver } }));
+  if (asking)
+    return (
+      <div role="group" aria-label={t('move.action')} className="space-y-3">
+        <p className="max-w-[60ch] text-sm">{t('move.warning', { n: unfinished })}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={busy} onClick={() => move(true)}>
+            {t('move.bring')}
+          </Button>
+          <Button variant="outline" disabled={busy} onClick={() => move(false)}>
+            {t('move.leave')}
+          </Button>
+          <Button variant="ghost" onClick={() => setAsking(false)}>
+            {t('cancel')}
+          </Button>
+        </div>
+        <FormError code={error} />
+      </div>
+    );
+  return (
+    <div className="space-y-2">
+      <Button variant="outline" disabled={busy} onClick={() => (unfinished ? setAsking(true) : move(false))}>
+        {t('move.action')}
+      </Button>
+      <FormError code={error} />
+    </div>
+  );
+}
+
+export type MilestoneValues = {
+  id: string;
+  revision: number;
+  title: string;
+  why: string;
+  area: string;
+  completion: string;
+  dueDate: string | null;
+  evidenceUrl: string | null;
+  evidenceNote: string | null;
+  metricLabel: string | null;
+  metricTarget: number | null;
+  metricCurrent: number | null;
+  isPrivate: boolean;
+};
+
+/** Add a milestone to a roadmap, or edit one (a suggestion can be edited before it is added). */
+export function MilestoneForm({
+  roadmapId,
+  milestone,
+  messages,
+}: {
+  roadmapId: string;
+  milestone?: MilestoneValues;
+  messages: Messages;
+}) {
+  const t = messageReader(messages);
+  const id = useId();
+  const { run, busy, error } = useAction();
+  const [open, setOpen] = useState(false);
+  const blank = {
+    title: '',
+    why: '',
+    area: 'PRODUCT',
+    completion: 'TASKS',
+    dueDate: '',
+    evidenceUrl: '',
+    evidenceNote: '',
+    metricLabel: '',
+    metricTarget: '',
+    metricCurrent: '',
+    // Unset until the founder chooses: the server makes everything but product work private.
+    isPrivate: null as boolean | null,
+  };
+  const start = milestone
+    ? {
+        ...blank,
+        ...Object.fromEntries(Object.entries(milestone).map(([k, v]) => [k, v ?? ''])),
+        isPrivate: milestone.isPrivate,
+      }
+    : blank;
+  const [f, setF] = useState(start);
+  const set = (k: keyof typeof blank, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
+  if (!open)
+    return (
+      <Button
+        variant={milestone ? 'ghost' : 'outline'}
+        size={milestone ? 'sm' : undefined}
+        onClick={() => setOpen(true)}
+      >
+        {milestone ? t('edit') : t('form.add')}
+      </Button>
+    );
+  const text = (
+    k: 'title' | 'why' | 'evidenceUrl' | 'evidenceNote' | 'metricLabel',
+    label: string,
+    long = false,
+  ) => (
+    <label className="block space-y-1.5">
+      <span className="font-medium">{label}</span>
+      {long ? (
+        <textarea
+          rows={2}
+          maxLength={2000}
+          value={String(f[k])}
+          onChange={(e) => set(k, e.target.value)}
+          className="field w-full"
+        />
+      ) : (
+        <input
+          type={k === 'evidenceUrl' ? 'url' : 'text'}
+          required={k === 'title' || k === 'metricLabel'}
+          minLength={k === 'title' ? 3 : undefined}
+          maxLength={k === 'title' ? 140 : k === 'metricLabel' ? 80 : 500}
+          value={String(f[k])}
+          onChange={(e) => set(k, e.target.value)}
+          className="field w-full"
+        />
+      )}
+    </label>
+  );
+  const number = (k: 'metricTarget' | 'metricCurrent', label: string) => (
+    <label className="block space-y-1.5">
+      <span className="font-medium">{label}</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={k === 'metricTarget' ? 1 : 0}
+        required={k === 'metricTarget'}
+        value={String(f[k])}
+        onChange={(e) => set(k, e.target.value)}
+        className="field w-full"
+      />
+    </label>
+  );
+  const isPrivate = f.isPrivate ?? f.area !== 'PRODUCT';
+  return (
+    <form
+      className="w-full max-w-xl space-y-3 rounded-card border border-border bg-card p-5 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const body = {
+          title: f.title,
+          why: f.why,
+          area: f.area,
+          completion: f.completion,
+          dueDate: f.dueDate || null,
+          evidenceUrl: f.evidenceUrl || null,
+          evidenceNote: f.evidenceNote || null,
+          metricLabel: f.metricLabel || null,
+          metricTarget: f.metricTarget === '' ? null : Number(f.metricTarget),
+          metricCurrent: f.metricCurrent === '' ? null : Number(f.metricCurrent),
+          isPrivate,
+        };
+        void run(async () => {
+          if (milestone)
+            await api(`/api/v1/roadmap-milestones/${milestone.id}`, {
+              method: 'PATCH',
+              body: { ...body, revision: milestone.revision },
+            });
+          else {
+            await api(`/api/v1/roadmaps/${roadmapId}/milestones`, { method: 'POST', body });
+            setF(blank);
+          }
+          setOpen(false);
+        });
+      }}
+    >
+      {text('title', t('form.title'))}
+      {text('why', t('form.why'), true)}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block space-y-1.5">
+          <span className="font-medium">{t('form.area')}</span>
+          <select value={f.area} onChange={(e) => set('area', e.target.value)} className="field w-full">
+            {AREAS.map((a) => (
+              <option key={a} value={a}>
+                {t(`areas.${a}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block space-y-1.5">
+          <span className="font-medium">{t('form.due')}</span>
+          <input
+            type="date"
+            value={String(f.dueDate).slice(0, 10)}
+            onChange={(e) => set('dueDate', e.target.value)}
+            className="field w-full"
+          />
+        </label>
+      </div>
+      <label className="block space-y-1.5">
+        <span className="font-medium">{t('form.completion')}</span>
+        <select
+          value={f.completion}
+          onChange={(e) => set('completion', e.target.value)}
+          className="field w-full"
+        >
+          {COMPLETIONS.map((c) => (
+            <option key={c} value={c}>
+              {t(`completions.${c}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {f.completion === 'DOCUMENT' && (
+        <>
+          {text('evidenceUrl', t('form.evidenceUrl'))}
+          {text('evidenceNote', t('form.evidenceNote'), true)}
+        </>
+      )}
+      {f.completion === 'METRIC' && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {text('metricLabel', t('form.metricLabel'))}
+          {number('metricCurrent', t('form.metricCurrent'))}
+          {number('metricTarget', t('form.metricTarget'))}
+        </div>
+      )}
+      <label className="flex items-start gap-2">
+        <input
+          id={`${id}-p`}
+          type="checkbox"
+          className="mt-1"
+          checked={isPrivate}
+          onChange={(e) => set('isPrivate', e.target.checked)}
+        />
+        <span>
+          {t('form.private')}
+          <span className="block text-xs text-muted-foreground">{t('form.privateHelp')}</span>
+        </span>
+      </label>
+      <FormError code={error} />
+      <div className="flex gap-2">
+        <Button type="submit" disabled={busy}>
+          {milestone ? t('form.save') : t('form.create')}
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+          {t('cancel')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Add a suggestion, mark done, dismiss (with an optional reason) or reopen. The server enforces each step. */
+export function MilestoneActions({
+  id,
+  state,
+  ready,
+  messages,
+}: {
+  id: string;
+  state: string;
+  ready: boolean;
+  messages: Messages;
+}) {
+  const t = messageReader(messages);
+  const fieldId = useId();
+  const { run, busy, error } = useAction();
+  const [dismissing, setDismissing] = useState(false);
+  const [reason, setReason] = useState('');
+  const go = (to: string, why?: string) =>
+    void run(() =>
+      api(`/api/v1/roadmap-milestones/${id}/transition`, {
+        method: 'POST',
+        body: { to, reason: why || undefined },
+      }),
+    );
+  if (dismissing)
+    return (
+      <form
+        className="w-full max-w-xl space-y-2 text-sm"
+        onSubmit={(e) => {
+          e.preventDefault();
+          go('DISMISSED', reason);
+        }}
+      >
+        <label htmlFor={fieldId} className="block font-medium">
+          {t('dismissReason')}
+        </label>
+        <input
+          id={fieldId}
+          maxLength={500}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          className="field w-full"
+        />
+        <div className="flex gap-2">
+          <Button type="submit" variant="outline" size="sm" disabled={busy}>
+            {t('dismiss')}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setDismissing(false)}>
+            {t('cancel')}
+          </Button>
+        </div>
+        <FormError code={error} />
+      </form>
+    );
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {state === 'PROPOSED' && (
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => go('PLANNED')}>
+            {t('accept')}
+          </Button>
+        )}
+        {state === 'PLANNED' && (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy || !ready}
+            title={ready ? undefined : t('notReady')}
+            onClick={() => go('DONE')}
+          >
+            {t('markDone')}
+          </Button>
+        )}
+        {(state === 'DONE' || state === 'DISMISSED') && (
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => go('PLANNED')}>
+            {t('reopen')}
+          </Button>
+        )}
+        {(state === 'PROPOSED' || state === 'PLANNED') && (
+          <Button variant="ghost" size="sm" disabled={busy} onClick={() => setDismissing(true)}>
+            {t('dismiss')}
+          </Button>
+        )}
+      </div>
+      <FormError code={error} />
+    </div>
+  );
+}

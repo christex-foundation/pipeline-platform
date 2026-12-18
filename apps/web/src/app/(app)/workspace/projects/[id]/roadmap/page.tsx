@@ -1,8 +1,10 @@
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { DomainError } from '@pipeline/domain';
-import { TaskListQuery } from '@pipeline/contracts';
+import { ROADMAP_STAGES, TaskListQuery } from '@pipeline/contracts';
+import { Lock } from 'lucide-react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getMessages, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import {
@@ -14,6 +16,7 @@ import {
   TaskActions,
   type PublishState,
 } from './actions';
+import { CreateRoadmap, MilestoneActions, MilestoneForm, MoveStage } from './milestones';
 import { AcceptWork, Corrections, Requests } from './team';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/empty-state';
@@ -44,12 +47,6 @@ const COLUMNS = [
   'ACCEPTED',
   'CLOSED',
 ] as const;
-/** The stages an owner thinks in; each groups the task states the page lists below. */
-const STAGES = [
-  { key: 'decide', states: ['PROPOSED'] },
-  { key: 'roadmap', states: ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW', 'CHANGES_REQUESTED'] },
-  { key: 'finished', states: ['ACCEPTED', 'DEFERRED', 'CLOSED'] },
-] as const;
 const PUBLISHABLE = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW', 'CHANGES_REQUESTED'];
 // A request older than this without an issue or a block most likely failed in the worker: offer a retry.
 const STALLED_AFTER_MS = 10 * 60_000;
@@ -72,7 +69,8 @@ export default async function RoadmapPage({
 }) {
   const { id } = await params;
   const actor = await requireUser(`/workspace/projects/${id}/roadmap`);
-  const parsed = TaskListQuery.safeParse(await searchParams);
+  const query = await searchParams;
+  const parsed = TaskListQuery.safeParse(query);
   const filter = parsed.success ? parsed.data : {};
   const t = await getTranslations('Roadmap');
   let data;
@@ -84,10 +82,27 @@ export default async function RoadmapPage({
   }
   const { tasks, canManage } = data;
   const s = getContainer().services;
-  const [publishing, repos] = await Promise.all([
+  const [publishing, repos, plan, company, messages] = await Promise.all([
     s.tasks.issuePublishing(actor, id),
     s.github.listRepositories(actor, id).catch(() => []),
+    s.roadmaps.list(actor, id),
+    s.companyProfile.get(actor, id).catch(() => null),
+    getMessages().then((m) => m.RoadmapPlan as Record<string, unknown>),
   ]);
+  const tp = await getTranslations('RoadmapPlan');
+  const tc = await getTranslations('Company');
+  const format = await getFormatter();
+  // The path: one roadmap per stage. The page opens on the current stage; ?stage= looks at another.
+  const current = plan.roadmaps.find((r) => r.status === 'CURRENT');
+  const stage =
+    ROADMAP_STAGES.find((x) => x === query.stage) ?? current?.stage ?? company?.stage?.stage ?? 'IDEA';
+  const shown =
+    plan.roadmaps.find((r) => r.stage === stage && r.status === 'CURRENT') ??
+    plan.roadmaps.find((r) => r.stage === stage);
+  const inState = (state: string) => (shown?.milestones ?? []).filter((m) => m.state === state);
+  const unfinished = (current?.milestones ?? []).filter(
+    (m) => m.state === 'PLANNED' || m.state === 'PROPOSED',
+  ).length;
   const repoById = new Map(repos.map((r) => [r.id, r.fullName]));
   const team = canManage ? await s.contributions.teamView(actor, id) : { assignments: [], corrections: [] };
   const byTask = new Map<string, typeof team.assignments>();
@@ -116,7 +131,255 @@ export default async function RoadmapPage({
     return { kind: 'idle' };
   };
   const anyPending = tasks.some((x) => !x.githubIssueNumber && publishState(x)?.kind === 'pending');
-  const count = (state: string) => tasks.filter((x) => x.state === state).length;
+  // Tasks under a milestone show inside it; the rest keep their own lists further down.
+  const loose = tasks.filter((x) => !x.roadmapMilestoneId);
+  const count = (state: string) => loose.filter((x) => x.state === state).length;
+  const privateMark = (
+    <Badge className="inline-flex items-center gap-1 text-foreground">
+      <Lock aria-hidden className="size-3" />
+      {tp('private')}
+    </Badge>
+  );
+  type PlanMilestone = (typeof plan.roadmaps)[number]['milestones'][number];
+  /** Progress as the founder reads it: tasks done, the document, or 14 of 20. */
+  const progress = (m: PlanMilestone) => {
+    if (m.completion === 'DOCUMENT')
+      return {
+        text: m.evidenceUrl ? tp('progress.document') : tp('progress.documentNeeded'),
+        part: m.evidenceUrl ? 1 : 0,
+      };
+    if (m.completion === 'METRIC') {
+      const [now, target] = [m.metricCurrent ?? 0, m.metricTarget ?? 0];
+      return {
+        text: tp('progress.metric', { current: now, target, label: m.metricLabel ?? '' }),
+        part: target ? Math.min(1, now / target) : 0,
+      };
+    }
+    const live = m.tasks.filter((x) => x.state !== 'CLOSED' && x.state !== 'DEFERRED');
+    const done = live.filter((x) => x.state === 'ACCEPTED').length;
+    return {
+      text: live.length ? tp('progress.tasks', { done, total: live.length }) : tp('progress.noTasks'),
+      part: live.length ? done / live.length : 0,
+    };
+  };
+  // What the page opens on: a decision that is waiting, else the first milestone still in play.
+  const firstPlanned = inState('PLANNED')[0];
+  const next = !shown
+    ? null
+    : inState('PROPOSED').length
+      ? {
+          href: '#suggestions-h',
+          title: tp('next.decide', { n: inState('PROPOSED').length }),
+          body: tp('next.decideHelp'),
+        }
+      : firstPlanned
+        ? {
+            href: `#m-${firstPlanned.id}`,
+            title: firstPlanned.ready
+              ? tp('next.markDone', { title: firstPlanned.title })
+              : tp('next.work', { title: firstPlanned.title }),
+            body: progress(firstPlanned).text,
+          }
+        : null;
+  const taskRow = (task: (typeof tasks)[number]) => {
+    const g = (task.guidance ?? {}) as Guidance;
+    return (
+      <li key={task.id} className="p-4 text-sm">
+        <div className="grid gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 space-y-2">
+            <h4 className="font-sans text-base font-medium">{task.title}</h4>
+            <div className="flex flex-wrap gap-1">
+              {task.isPrivate && privateMark}
+              {task.source === 'AI' && (
+                <Badge className="bg-accent font-medium text-foreground">{t('aiSuggested')}</Badge>
+              )}
+              <Badge variant="outline">{t('priorityBadge', { p: t(`priorities.${task.priority}`) })}</Badge>
+              {[...new Set(task.indicators.map((i) => indicatorName(i.ruleId)))].map((name) => (
+                <Badge key={name} variant="outline">
+                  {name}
+                </Badge>
+              ))}
+              {task.skills.map((s) => (
+                <Badge key={s} variant="outline">
+                  {s}
+                </Badge>
+              ))}
+              {task.complexity && <Badge variant="outline">{t('complexity', { n: task.complexity })}</Badge>}
+            </div>
+          </div>
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            {canManage && task.state === 'IN_REVIEW' && <AcceptWork taskId={task.id} />}
+            {canManage && (
+              <TaskActions
+                taskId={task.id}
+                taskTitle={task.title}
+                state={task.state}
+                publishing={publishing.enabled}
+              />
+            )}
+            {task.githubIssueNumber &&
+            task.githubIssueRepositoryId &&
+            repoById.get(task.githubIssueRepositoryId) ? (
+              <a
+                className="text-xs underline underline-offset-4"
+                href={`https://github.com/${repoById.get(task.githubIssueRepositoryId)}/issues/${task.githubIssueNumber}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('issue', {
+                  n: task.githubIssueNumber,
+                  repo: repoById.get(task.githubIssueRepositoryId)!,
+                })}
+              </a>
+            ) : (
+              publishState(task) && <PublishIssue taskId={task.id} status={publishState(task)!} />
+            )}
+          </div>
+        </div>
+        {canManage && (byTask.get(task.id)?.length ?? 0) > 0 && (
+          <Requests
+            items={byTask.get(task.id)!.map((a) => ({
+              id: a.id,
+              status: a.status,
+              message: a.message,
+              who: a.person.name ?? (a.person.handle ? `@${a.person.handle}` : t('someone')),
+              handle: a.person.handle,
+              submissionUrl: a.submissionUrl,
+            }))}
+          />
+        )}
+        {(task.description || g.proposedChange) && (
+          <details className="mt-3">
+            <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+              {t('guidance')}
+            </summary>
+            <div className="mt-2 space-y-2">
+              {task.description && <p className="whitespace-pre-wrap">{task.description}</p>}
+              {g.why && (
+                <p>
+                  <span className="font-medium">{t('why')}</span> {g.why}{' '}
+                  {g.requirementRef && (
+                    <a href={g.requirementRef} className="underline" target="_blank" rel="noreferrer">
+                      {t('requirement')}
+                    </a>
+                  )}
+                </p>
+              )}
+              {g.proposedChange && (
+                <p>
+                  <span className="font-medium">{t('proposedChange')}</span> {g.proposedChange}
+                </p>
+              )}
+              {!!g.affectedFiles?.length && (
+                <p>
+                  <span className="font-medium">{t('affectedFiles')}</span>{' '}
+                  <span className="font-mono text-xs">{g.affectedFiles.join(', ')}</span>
+                </p>
+              )}
+              {!!g.acceptanceCriteria?.length && (
+                <div>
+                  <p className="font-medium">{t('acceptanceCriteria')}</p>
+                  <ul className="list-disc pl-5">
+                    {g.acceptanceCriteria.map((c) => (
+                      <li key={c}>{c}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {!!g.evidenceNeeded?.length && (
+                <div>
+                  <p className="font-medium">{t('evidenceNeeded')}</p>
+                  <ul className="list-disc pl-5">
+                    {g.evidenceNeeded.map((c) => (
+                      <li key={c}>{c}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {['IN_REVIEW', 'CHANGES_REQUESTED'].includes(task.state) && (
+                <p className="text-xs text-muted-foreground">{t('acceptNote')}</p>
+              )}
+            </div>
+          </details>
+        )}
+      </li>
+    );
+  };
+  const milestoneCard = (m: PlanMilestone) => {
+    const p = progress(m);
+    const own = tasks.filter((x) => x.roadmapMilestoneId === m.id);
+    return (
+      <li
+        key={m.id}
+        id={`m-${m.id}`}
+        className="scroll-mt-24 space-y-4 rounded-card border border-border bg-card p-4 sm:p-5"
+      >
+        <div className="grid gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 space-y-2">
+            <h4 className="font-sans text-base font-medium">{m.title}</h4>
+            <div className="flex flex-wrap gap-1">
+              <Badge>{tp(`areas.${m.area}`)}</Badge>
+              {m.isPrivate && privateMark}
+              {m.source !== 'FOUNDER' && (
+                <Badge className="bg-accent font-medium text-foreground">{tp(`sources.${m.source}`)}</Badge>
+              )}
+              {m.state === 'DONE' && <Badge className="text-foreground">{tp('selfReported')}</Badge>}
+              {m.dueDate && m.state !== 'DONE' && (
+                <Badge>{tp('due', { date: format.dateTime(m.dueDate, { dateStyle: 'medium' }) })}</Badge>
+              )}
+            </div>
+            {m.why && <p className="max-w-[70ch] text-sm text-muted-foreground">{m.why}</p>}
+            {m.state === 'DISMISSED' && m.dismissReason && (
+              <p className="text-sm text-muted-foreground">
+                {tp('dismissedBecause', { reason: m.dismissReason })}
+              </p>
+            )}
+          </div>
+          {canManage && (
+            <div className="flex flex-col items-start gap-2 md:items-end">
+              <MilestoneActions id={m.id} state={m.state} ready={m.ready} messages={messages} />
+            </div>
+          )}
+        </div>
+        {m.state !== 'DISMISSED' && (
+          <div className="space-y-1.5 text-sm">
+            <p>
+              {p.text}
+              {m.completion === 'DOCUMENT' && m.evidenceUrl && (
+                <>
+                  {' '}
+                  <a
+                    href={m.evidenceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {tp('openDocument')}
+                  </a>
+                </>
+              )}
+            </p>
+            <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-secondary">
+              <div className="h-full bg-signal" style={{ width: `${Math.round(p.part * 100)}%` }} />
+            </div>
+          </div>
+        )}
+        {own.length > 0 && (
+          <ul className="divide-y divide-border rounded-card border border-border">{own.map(taskRow)}</ul>
+        )}
+        {canManage && m.state !== 'DISMISSED' && (
+          <div className="flex flex-wrap items-start gap-2">
+            {m.state === 'PLANNED' && <NewTask projectId={id} rules={rules} milestoneId={m.id} />}
+            <MilestoneForm
+              roadmapId={m.roadmapId}
+              messages={messages}
+              milestone={{ ...m, dueDate: m.dueDate?.toISOString() ?? null }}
+            />
+          </div>
+        )}
+      </li>
+    );
+  };
 
   return (
     <div className="space-y-8">
@@ -127,45 +390,118 @@ export default async function RoadmapPage({
       <p id={LIVE_REGION_ID} role="status" className="sr-only" />
       <RefreshWhilePublishing active={anyPending} />
 
-      {tasks.length > 0 && (
-        // One strip, three stages: what waits on the owner, what is in play, what is done.
-        <nav data-project-tour="roadmap-stages" aria-label={t('stagesLabel')}>
-          <ol className="grid divide-y divide-border rounded-card border border-border bg-card text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            {STAGES.map((stage) => {
-              const total = stage.states.reduce((n, st) => n + count(st), 0);
-              return (
-                <li key={stage.key} className="space-y-2 p-4">
-                  <p className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium">{t(`stages.${stage.key}`)}</span>
-                    <span className="font-heading text-lg tabular-nums" data-num>
-                      {total}
-                    </span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">{t(`stagesHelp.${stage.key}`)}</p>
-                  <ul className="flex flex-wrap gap-x-3 gap-y-1">
-                    {stage.states.map((st) =>
-                      count(st) ? (
-                        <li key={st}>
-                          <a
-                            href={`#col-${st}`}
-                            className="underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
-                          >
-                            {t(`states.${st}`)} <span className="tabular-nums">{count(st)}</span>
-                          </a>
-                        </li>
-                      ) : (
-                        <li key={st} className="text-muted-foreground">
-                          {t(`states.${st}`)} <span className="tabular-nums">0</span>
-                        </li>
-                      ),
-                    )}
-                  </ul>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      )}
+      <nav data-project-tour="roadmap-stages" aria-label={tp('pathLabel')} className="overflow-x-auto">
+        <ol className="flex min-w-max divide-x divide-border rounded-card border border-border bg-card text-sm">
+          {ROADMAP_STAGES.map((x, i) => {
+            const r =
+              plan.roadmaps.find((y) => y.stage === x && y.status === 'CURRENT') ??
+              plan.roadmaps.find((y) => y.stage === x);
+            return (
+              <li key={x} className="flex-1">
+                <Link
+                  href={`?stage=${x}`}
+                  aria-current={r?.status === 'CURRENT' ? 'step' : undefined}
+                  className={`block h-full min-w-32 space-y-1 border-b-2 px-3 py-3 hover:bg-accent/50 ${x === stage ? 'border-signal' : 'border-transparent'}`}
+                >
+                  <span className="block text-xs text-muted-foreground tabular-nums">{i + 1}</span>
+                  <span className="block font-medium">{tc(`stages.${x}`)}</span>
+                  <span
+                    className={`block text-xs ${r?.status === 'CURRENT' ? 'font-medium text-signal-text' : 'text-muted-foreground'}`}
+                  >
+                    {r ? tp(`status.${r.status}`) : '\u00a0'}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <section data-project-tour="roadmap-milestones" aria-labelledby="stage-h" className="space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+          <div className="space-y-1">
+            <h3 id="stage-h" className="text-lg font-medium">
+              {tc(`stages.${stage}`)}
+            </h3>
+            <p className="max-w-[70ch] text-sm text-muted-foreground">
+              {!shown ? tp('notPlanned') : shown.status === 'CURRENT' ? tp('isCurrent') : tp('notCurrent')}
+            </p>
+          </div>
+          {canManage &&
+            (!shown ? (
+              <CreateRoadmap
+                projectId={id}
+                stage={stage}
+                title={tc(`stages.${stage}`)}
+                label={current ? tp('planStage') : tp('start')}
+              />
+            ) : (
+              shown.status !== 'CURRENT' && (
+                <MoveStage roadmapId={shown.id} unfinished={unfinished} messages={messages} />
+              )
+            ))}
+        </div>
+
+        {next && shown?.status === 'CURRENT' && (
+          <a
+            href={next.href}
+            className="block rounded-card border border-signal bg-card p-4 hover:bg-accent/50 sm:p-5"
+          >
+            <span className="block text-xs text-muted-foreground">{tp('next.label')}</span>
+            <span className="mt-1 block font-medium">{next.title}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{next.body}</span>
+          </a>
+        )}
+
+        {shown && inState('PROPOSED').length > 0 && (
+          <section aria-labelledby="suggestions-h" className="space-y-3">
+            <div>
+              <h4 id="suggestions-h" className="scroll-mt-24 font-sans text-base font-medium">
+                {tp('suggestions')}{' '}
+                <span className="text-muted-foreground tabular-nums">({inState('PROPOSED').length})</span>
+              </h4>
+              <p className="text-xs text-muted-foreground">{tp('suggestionsHelp')}</p>
+            </div>
+            <ul className="space-y-3">{inState('PROPOSED').map(milestoneCard)}</ul>
+          </section>
+        )}
+
+        {shown && (
+          <section aria-labelledby="milestones-h" className="space-y-3">
+            <h4 id="milestones-h" className="font-sans text-base font-medium">
+              {tp('milestones')}{' '}
+              <span className="text-muted-foreground tabular-nums">
+                (
+                {tp('doneOf', {
+                  done: inState('DONE').length,
+                  total: inState('DONE').length + inState('PLANNED').length,
+                })}
+                )
+              </span>
+            </h4>
+            {inState('PLANNED').length + inState('DONE').length === 0 && (
+              <p className="text-sm text-muted-foreground">{tp('noMilestones')}</p>
+            )}
+            <ul className="space-y-3">{[...inState('PLANNED'), ...inState('DONE')].map(milestoneCard)}</ul>
+            {canManage && <MilestoneForm roadmapId={shown.id} messages={messages} />}
+            {inState('DISMISSED').length > 0 && (
+              <details>
+                <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
+                  {tp('dismissed', { n: inState('DISMISSED').length })}
+                </summary>
+                <ul className="mt-3 space-y-3">{inState('DISMISSED').map(milestoneCard)}</ul>
+              </details>
+            )}
+          </section>
+        )}
+      </section>
+
+      <h3 className="border-t border-border pt-8 text-lg font-medium">
+        {tp('otherTasks')}
+        <span className="mt-1 block max-w-[70ch] text-sm font-normal text-muted-foreground">
+          {tp('otherTasksHelp')}
+        </span>
+      </h3>
 
       <form
         data-project-tour="roadmap-tasks"
@@ -173,6 +509,7 @@ export default async function RoadmapPage({
         role="search"
         aria-label={t('filters')}
       >
+        {typeof query.stage === 'string' && <input type="hidden" name="stage" value={stage} />}
         <label className="col-span-2 flex flex-col gap-1.5 sm:min-w-64">
           {t('indicator')}
           <select name="indicator" defaultValue={filter.indicator ?? ''} className="field w-full">
@@ -230,10 +567,10 @@ export default async function RoadmapPage({
         />
       )}
 
-      {tasks.length === 0 ? (
+      {loose.length === 0 ? (
         <EmptyState seed={17} title={t('emptyTitle')} body={t('empty')} />
       ) : (
-        COLUMNS.filter((c) => tasks.some((x) => x.state === c)).map((col) => (
+        COLUMNS.filter((c) => loose.some((x) => x.state === c)).map((col) => (
           <section key={col} aria-labelledby={`col-${col}`} className="scroll-mt-24 space-y-3">
             <div>
               <h3 id={`col-${col}`} className="text-lg font-medium">
@@ -243,144 +580,7 @@ export default async function RoadmapPage({
               <p className="text-xs text-muted-foreground">{t(`stateHelp.${col}`)}</p>
             </div>
             <ul className="divide-y divide-border rounded-card border border-border bg-card">
-              {tasks
-                .filter((x) => x.state === col)
-                .map((task) => {
-                  const g = (task.guidance ?? {}) as Guidance;
-                  return (
-                    <li key={task.id} className="p-4 text-sm">
-                      <div className="grid gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
-                        <div className="min-w-0 space-y-2">
-                          <h4 className="font-sans text-base font-medium">{task.title}</h4>
-                          <div className="flex flex-wrap gap-1">
-                            {task.source === 'AI' && (
-                              <Badge className="bg-accent font-medium text-foreground">
-                                {t('aiSuggested')}
-                              </Badge>
-                            )}
-                            <Badge variant="outline">
-                              {t('priorityBadge', { p: t(`priorities.${task.priority}`) })}
-                            </Badge>
-                            {[...new Set(task.indicators.map((i) => indicatorName(i.ruleId)))].map((name) => (
-                              <Badge key={name} variant="outline">
-                                {name}
-                              </Badge>
-                            ))}
-                            {task.skills.map((s) => (
-                              <Badge key={s} variant="outline">
-                                {s}
-                              </Badge>
-                            ))}
-                            {task.complexity && (
-                              <Badge variant="outline">{t('complexity', { n: task.complexity })}</Badge>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex flex-col items-start gap-1 sm:items-end">
-                          {canManage && task.state === 'IN_REVIEW' && <AcceptWork taskId={task.id} />}
-                          {canManage && (
-                            <TaskActions
-                              taskId={task.id}
-                              taskTitle={task.title}
-                              state={task.state}
-                              publishing={publishing.enabled}
-                            />
-                          )}
-                          {task.githubIssueNumber &&
-                          task.githubIssueRepositoryId &&
-                          repoById.get(task.githubIssueRepositoryId) ? (
-                            <a
-                              className="text-xs underline underline-offset-4"
-                              href={`https://github.com/${repoById.get(task.githubIssueRepositoryId)}/issues/${task.githubIssueNumber}`}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              {t('issue', {
-                                n: task.githubIssueNumber,
-                                repo: repoById.get(task.githubIssueRepositoryId)!,
-                              })}
-                            </a>
-                          ) : (
-                            publishState(task) && (
-                              <PublishIssue taskId={task.id} status={publishState(task)!} />
-                            )
-                          )}
-                        </div>
-                      </div>
-                      {canManage && (byTask.get(task.id)?.length ?? 0) > 0 && (
-                        <Requests
-                          items={byTask.get(task.id)!.map((a) => ({
-                            id: a.id,
-                            status: a.status,
-                            message: a.message,
-                            who: a.person.name ?? (a.person.handle ? `@${a.person.handle}` : t('someone')),
-                            handle: a.person.handle,
-                            submissionUrl: a.submissionUrl,
-                          }))}
-                        />
-                      )}
-                      {(task.description || g.proposedChange) && (
-                        <details className="mt-3">
-                          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
-                            {t('guidance')}
-                          </summary>
-                          <div className="mt-2 space-y-2">
-                            {task.description && <p className="whitespace-pre-wrap">{task.description}</p>}
-                            {g.why && (
-                              <p>
-                                <span className="font-medium">{t('why')}</span> {g.why}{' '}
-                                {g.requirementRef && (
-                                  <a
-                                    href={g.requirementRef}
-                                    className="underline"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    {t('requirement')}
-                                  </a>
-                                )}
-                              </p>
-                            )}
-                            {g.proposedChange && (
-                              <p>
-                                <span className="font-medium">{t('proposedChange')}</span> {g.proposedChange}
-                              </p>
-                            )}
-                            {!!g.affectedFiles?.length && (
-                              <p>
-                                <span className="font-medium">{t('affectedFiles')}</span>{' '}
-                                <span className="font-mono text-xs">{g.affectedFiles.join(', ')}</span>
-                              </p>
-                            )}
-                            {!!g.acceptanceCriteria?.length && (
-                              <div>
-                                <p className="font-medium">{t('acceptanceCriteria')}</p>
-                                <ul className="list-disc pl-5">
-                                  {g.acceptanceCriteria.map((c) => (
-                                    <li key={c}>{c}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
-                            {!!g.evidenceNeeded?.length && (
-                              <div>
-                                <p className="font-medium">{t('evidenceNeeded')}</p>
-                                <ul className="list-disc pl-5">
-                                  {g.evidenceNeeded.map((c) => (
-                                    <li key={c}>{c}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
-                            {['IN_REVIEW', 'CHANGES_REQUESTED'].includes(task.state) && (
-                              <p className="text-xs text-muted-foreground">{t('acceptNote')}</p>
-                            )}
-                          </div>
-                        </details>
-                      )}
-                    </li>
-                  );
-                })}
+              {loose.filter((x) => x.state === col).map(taskRow)}
             </ul>
           </section>
         ))
