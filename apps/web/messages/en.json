@@ -2838,6 +2838,10 @@
       "summarizer": {
         "name": "Demo summary",
         "purpose": "The demo workflow used to check the agent runtime."
+      },
+      "business-roadmap": {
+        "name": "Business roadmap",
+        "purpose": "Fits reviewed playbook entries to a company and proposes a few milestones of its own. Never gives legal or tax steps."
       }
     }
   },

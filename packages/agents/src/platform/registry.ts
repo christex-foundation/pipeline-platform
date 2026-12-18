@@ -61,6 +61,13 @@ export const AGENT_REGISTRY = {
     maxOutputTokens: 8000,
     timeoutMs: 180_000,
   },
+  'business-roadmap': {
+    purpose:
+      'Fits reviewed playbook entries to a company and proposes a few milestones of its own (#190). Proposes only; never gives legal or tax steps.',
+    tier: 'reasoning',
+    maxOutputTokens: 6000,
+    timeoutMs: 180_000,
+  },
 } as const satisfies Record<
   string,
   { purpose: string; tier: 'fast' | 'reasoning'; maxOutputTokens: number; timeoutMs: number }
