@@ -85,6 +85,36 @@ export function MoveStage({
   );
 }
 
+/** Asks for suggestions for this stage. Playbook entries arrive at once; the AI's notes follow within minutes. */
+export function AskSuggestions({ roadmapId, messages }: { roadmapId: string; messages: Messages }) {
+  const t = messageReader(messages);
+  const { run, busy, error } = useAction();
+  const [result, setResult] = useState<{ suggested: number; queued: boolean } | null>(null);
+  return (
+    <div className="space-y-2">
+      <Button
+        variant="outline"
+        disabled={busy}
+        onClick={() =>
+          void run(async () =>
+            setResult(
+              await api<{ suggested: number; queued: boolean }>(`/api/v1/roadmaps/${roadmapId}/suggest`, {
+                method: 'POST',
+              }),
+            ),
+          )
+        }
+      >
+        {t('ask.action')}
+      </Button>
+      <p role="status" className="max-w-[60ch] text-sm text-muted-foreground">
+        {result && t(result.queued ? 'ask.queued' : 'ask.recent')}
+      </p>
+      <FormError code={error} />
+    </div>
+  );
+}
+
 export type MilestoneValues = {
   id: string;
   revision: number;
