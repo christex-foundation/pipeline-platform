@@ -28,9 +28,14 @@ export type NewRoadmapMilestone = {
   isPrivate?: boolean;
   /** The playbook entry (one version of it) a suggestion came from. */
   playbookEntryId?: string;
+  suggestedTasks?: string[];
+  suggestionReason?: string | null;
 };
 export type RoadmapMilestoneEditable = Partial<
-  Omit<NewRoadmapMilestone, 'roadmapId' | 'source' | 'state' | 'playbookEntryId'>
+  Omit<
+    NewRoadmapMilestone,
+    'roadmapId' | 'source' | 'state' | 'playbookEntryId' | 'suggestedTasks' | 'suggestionReason'
+  >
 >;
 
 const milestones = {
@@ -107,6 +112,16 @@ export function createRoadmapRepository(db: DbClient) {
         select: { id: true },
       });
     },
+    /** Every milestone of the project, on any roadmap and in any state. */
+    projectMilestones: (projectId: string) =>
+      db.roadmapMilestone.findMany({
+        where: { roadmap: { projectId } },
+        select: { title: true, state: true, source: true },
+      }),
+    /** Adds the agent's note and tasks to a suggestion the founder hasn't decided on or edited; false otherwise. */
+    annotateSuggestion: async (id: string, data: { suggestionReason: string; suggestedTasks?: string[] }) =>
+      (await db.roadmapMilestone.updateMany({ where: { id, state: 'PROPOSED', revision: 0 }, data }))
+        .count === 1,
     updateMilestone: async (id: string, revision: number, data: RoadmapMilestoneEditable) =>
       (
         await db.roadmapMilestone.updateMany({
