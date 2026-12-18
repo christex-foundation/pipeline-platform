@@ -48,7 +48,8 @@ type Req = {
   submissionUrl: string | null;
 };
 
-export function Requests({ items }: { items: Req[] }) {
+/** `privateRepo`: the project's private repository, which the team must invite an approved contributor to (#179). */
+export function Requests({ items, privateRepo }: { items: Req[]; privateRepo?: string }) {
   const t = useTranslations('Roadmap');
   const { run, busy, error } = useAction();
   return (
@@ -103,6 +104,23 @@ export function Requests({ items }: { items: Req[] }) {
           )}
         </div>
       ))}
+      {privateRepo && (
+        <p className="pt-1 text-muted-foreground">
+          {t.rich('privateRepoAccess', {
+            repo: privateRepo,
+            a: (c) => (
+              <a
+                href={`https://github.com/${privateRepo}/settings/access`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                {c}
+              </a>
+            ),
+          })}
+        </p>
+      )}
       <FormError code={error} />
     </div>
   );

@@ -203,7 +203,9 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-sm text-muted-foreground">{td('noGithub')}</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {td(task.privateCode ? 'privateCode' : 'noGithub')}
+                </p>
               )}
             </section>
           </div>

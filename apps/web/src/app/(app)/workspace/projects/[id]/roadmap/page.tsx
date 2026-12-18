@@ -245,6 +245,7 @@ export default async function RoadmapPage({
         </div>
         {canManage && (byTask.get(task.id)?.length ?? 0) > 0 && (
           <Requests
+            privateRepo={repos.find((r) => r.private)?.fullName}
             items={byTask.get(task.id)!.map((a) => ({
               id: a.id,
               status: a.status,
