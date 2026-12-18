@@ -1,4 +1,4 @@
-# Pipeline
+# Raydr
 
 Helps open-source projects become digital public goods: admission, DPG readiness assessment, task roadmaps,
 contributors, funding and application preparation. Plan: [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
