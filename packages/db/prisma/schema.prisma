@@ -1077,42 +1077,57 @@ model PlaybookEntry {
 }
 
 model RoadmapMilestone {
-  id               String                @id @default(uuid(7)) @db.Uuid
-  roadmapId        String                @db.Uuid
-  title            String
-  why              String                @default("")
-  area             MilestoneArea
-  position         Int
-  dueDate          DateTime?             @db.Date
-  source           MilestoneSource       @default(FOUNDER)
-  state            RoadmapMilestoneState @default(PLANNED)
-  completion       MilestoneCompletion   @default(TASKS)
+  id                      String                @id @default(uuid(7)) @db.Uuid
+  roadmapId               String                @db.Uuid
+  title                   String
+  why                     String                @default("")
+  area                    MilestoneArea
+  position                Int
+  dueDate                 DateTime?             @db.Date
+  source                  MilestoneSource       @default(FOUNDER)
+  state                   RoadmapMilestoneState @default(PLANNED)
+  completion              MilestoneCompletion   @default(TASKS)
   /// DOCUMENT: a link to the document and a note about it.
-  evidenceUrl      String?
-  evidenceNote     String?
+  evidenceUrl             String?
+  evidenceNote            String?
   /// METRIC: e.g. "paying customers", 14 of 20.
-  metricLabel      String?
-  metricTarget     Int?
-  metricCurrent    Int?
-  dismissReason    String?
+  metricLabel             String?
+  metricTarget            Int?
+  metricCurrent           Int?
+  dismissReason           String?
   /// New tasks under the milestone start private. Business, legal, money and customer work defaults to this.
-  isPrivate        Boolean               @default(false)
-  completedAt      DateTime?
-  completedById    String?               @db.Uuid
-  revision         Int                   @default(0)
-  createdAt        DateTime              @default(now())
-  updatedAt        DateTime              @updatedAt
+  isPrivate               Boolean               @default(false)
+  completedAt             DateTime?
+  completedById           String?               @db.Uuid
+  /// Whether Raydr checked the evidence for a finished milestone (#191). Any later edit puts it back to NONE.
+  verification            MilestoneVerification @default(NONE)
+  /// The reviewer's reason when asking for more.
+  verificationReason      String?
+  verificationRequestedAt DateTime?
+  verifiedAt              DateTime?
+  verifiedById            String?               @db.Uuid
+  revision                Int                   @default(0)
+  createdAt               DateTime              @default(now())
+  updatedAt               DateTime              @updatedAt
   /// Tasks added when the founder accepts the suggestion: the entry's, or the Business Agent's version of them.
-  suggestedTasks   String[]              @default([])
+  suggestedTasks          String[]              @default([])
   /// The Business Agent's note on why this fits the company (#190). AI-written; shown as such.
-  suggestionReason String?
+  suggestionReason        String?
   /// The playbook entry, at the version shown, this milestone came from.
-  playbookEntryId  String?               @db.Uuid
-  playbookEntry    PlaybookEntry?        @relation(fields: [playbookEntryId], references: [id], onDelete: SetNull)
-  roadmap          Roadmap               @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
-  tasks            Task[]
+  playbookEntryId         String?               @db.Uuid
+  playbookEntry           PlaybookEntry?        @relation(fields: [playbookEntryId], references: [id], onDelete: SetNull)
+  roadmap                 Roadmap               @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  tasks                   Task[]
 
   @@index([roadmapId, position])
+  @@index([verification])
+}
+
+enum MilestoneVerification {
+  NONE
+  REQUESTED
+  VERIFIED
+  CHANGES_REQUESTED
 }
 
 /// Per-project settings that need an explicit, recorded owner decision.

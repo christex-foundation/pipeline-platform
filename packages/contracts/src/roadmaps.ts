@@ -55,3 +55,13 @@ export const RoadmapMilestoneTransitionBody = z.object({
   to: z.enum(['PLANNED', 'DONE', 'DISMISSED']),
   reason: z.string().trim().max(500).optional(),
 });
+
+/** Evidence for a finished milestone, sent with a request for Raydr to check it (#191). Links only, no uploads. */
+export const MilestoneVerificationRequestBody = z.object({
+  evidenceUrl: MilestoneFields.evidenceUrl,
+  evidenceNote: MilestoneFields.evidenceNote,
+});
+export const MilestoneVerificationDecisionBody = z.object({
+  decision: z.enum(['VERIFIED', 'CHANGES_REQUESTED']),
+  reason: z.string().trim().max(1000).optional(),
+});
