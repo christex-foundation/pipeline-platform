@@ -1,6 +1,8 @@
 import { ANONYMOUS, DomainError } from '@pipeline/domain';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { buttonVariants } from '@/components/ui/button';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { Dashboard } from './dashboard';
@@ -22,6 +24,7 @@ export default async function ProjectPage({
   const actor = await requireUser(`/workspace/projects/${id}`);
   const s = getContainer().services;
   const t = await getTranslations('Project');
+  const tc = await getTranslations('Company');
   let project;
   try {
     project = await s.projects.getForOwner(actor, id);
@@ -29,13 +32,14 @@ export default async function ProjectPage({
     if (e instanceof DomainError && e.code === 'project.not_found') notFound();
     throw e;
   }
-  const [admission, sdgs, repos, activity, funding, requested] = await Promise.all([
+  const [admission, sdgs, repos, activity, funding, requested, company] = await Promise.all([
     s.admission.history(actor, id),
     s.sdgs.list(ANONYMOUS),
     s.github.listRepositories(actor, id).catch(() => []),
     s.activity.projectFeed(actor, id).catch(() => null),
     s.funding.listForProject(actor, id).catch(() => []),
     s.github.installRequested(actor, id).catch(() => false),
+    s.companyProfile.get(actor, id).catch(() => null),
   ]);
   const me = actor.kind === 'user' ? project.members.find((m) => m.userId === actor.userId)?.role : undefined;
   const editable = project.state === 'DRAFT' || project.state === 'CHANGES_REQUESTED';
@@ -55,6 +59,24 @@ export default async function ProjectPage({
     // A live project reads as work on the left and its history beside it; every other state is one column.
     <div className={live ? 'grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]' : 'space-y-10'}>
       <div className="min-w-0 space-y-10">
+        {/* Asked once: the prompt goes away after the first save, even a blank one. */}
+        {canEdit && company && !company.profile && project.state !== 'ARCHIVED' && (
+          <section
+            aria-labelledby="company-prompt-h"
+            className="rounded-card border border-border bg-card p-5"
+          >
+            <h2 id="company-prompt-h" className="text-lg font-medium">
+              {tc('promptTitle')}
+            </h2>
+            <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{tc('promptBody')}</p>
+            <Link
+              href={`/workspace/projects/${id}/settings#company-h`}
+              className={buttonVariants({ variant: 'outline', className: 'mt-4' })}
+            >
+              {tc('promptAction')}
+            </Link>
+          </section>
+        )}
         {project.state === 'ARCHIVED' && me === 'OWNER' && (
           <Lifecycle
             projectId={project.id}

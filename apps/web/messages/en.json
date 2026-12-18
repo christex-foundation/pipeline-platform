@@ -2972,5 +2972,69 @@
       "title": "Use Raydr from your AI tools",
       "description": "Connect Claude and other AI tools to Raydr with an MCP server: find tasks, check readiness and manage your roadmap from chat."
     }
+  },
+  "Company": {
+    "title": "About your company",
+    "settingsHelp": "A few answers so your roadmap fits where you are. Only your team sees them.",
+    "promptTitle": "Tell us about your company",
+    "promptBody": "Five short questions: your stage, country, sector, registration and how you plan to grow. Your roadmap uses the answers, and only your team sees them.",
+    "promptAction": "Answer now",
+    "choose": "Choose…",
+    "addCountry": "Add a country…",
+    "removeCountry": "Remove {country}",
+    "save": "Save answers",
+    "saved": "Saved",
+    "stageFromRoadmap": "This comes from your current roadmap. Change it on the Roadmap tab.",
+    "fields": {
+      "stage": "Stage",
+      "country": "Country",
+      "expansionCountries": "Countries you plan to enter",
+      "sector": "Sector",
+      "registration": "Registration",
+      "path": "How you plan to grow"
+    },
+    "help": {
+      "stage": "Where the company is today.",
+      "country": "Where the company operates now.",
+      "registration": "Whether the business is registered, and as what.",
+      "path": "Pick the one that matters most right now. You can change it later."
+    },
+    "stages": {
+      "IDEA": "Idea",
+      "MVP": "Building the first version",
+      "FIRST_CUSTOMERS": "First customers",
+      "PRODUCT_FIT": "Product fit",
+      "GROWTH": "Growth",
+      "NEW_COUNTRY": "Entering a new country",
+      "MATURITY": "Mature business"
+    },
+    "sectors": {
+      "AGRICULTURE": "Agriculture and food",
+      "COMMERCE": "Retail and commerce",
+      "EDUCATION": "Education",
+      "ENERGY": "Energy and climate",
+      "FINANCE": "Finance",
+      "GOVERNMENT": "Government and civic",
+      "HEALTH": "Health",
+      "LOGISTICS": "Transport and logistics",
+      "MEDIA": "Media and creative",
+      "SOFTWARE": "Software and IT",
+      "OTHER": "Something else"
+    },
+    "registrations": {
+      "NOT_REGISTERED": "Not registered yet",
+      "SOLE_PROPRIETOR": "Sole proprietor",
+      "PARTNERSHIP": "Partnership",
+      "PRIVATE_COMPANY": "Private limited company",
+      "PUBLIC_COMPANY": "Public company",
+      "NONPROFIT": "Non-profit or NGO",
+      "COOPERATIVE": "Cooperative",
+      "OTHER": "Something else"
+    },
+    "paths": {
+      "INVESTORS": "Raise money from investors",
+      "GRANTS": "Win grants",
+      "SALES": "Grow from sales"
+    }
   }
 }
