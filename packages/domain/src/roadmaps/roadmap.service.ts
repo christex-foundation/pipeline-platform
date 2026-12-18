@@ -50,6 +50,44 @@ export function milestoneReady(m: Progress): boolean {
   return live.length > 0 && live.every((t) => t.state === 'ACCEPTED');
 }
 
+/** Asks the Business Agent to look at a roadmap's suggestions (worker). */
+export const ROADMAP_SUGGESTIONS_REQUESTED = 'roadmap.suggestions_requested';
+
+/**
+ * Proposes the published playbook entries that fit the company and this stage (#188). Each entry is shown
+ * to a project once, so a dismissed suggestion doesn't come back. Returns how many were proposed.
+ */
+export async function suggestFromPlaybook(
+  r: Repositories,
+  roadmap: { id: string; projectId: string; stage: NewRoadmap['stage'] },
+  now: Date,
+) {
+  const profile = await r.companyProfiles.find(roadmap.projectId);
+  const company = companyForPlaybook(profile);
+  const entries = (await r.playbook.list({ status: 'PUBLISHED', stage: roadmap.stage }))
+    .filter((e) => playbookApplies(e, company, now))
+    // In the order the entries were written.
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const used = new Set(await r.roadmaps.usedPlaybookKeys(roadmap.projectId));
+  const fresh = entries.filter((e) => !used.has(e.key));
+  for (const e of fresh)
+    await r.roadmaps.addMilestone({
+      roadmapId: roadmap.id,
+      title: e.title,
+      why: e.why,
+      area: e.area,
+      completion: e.completion,
+      metricLabel: e.metricLabel,
+      metricTarget: e.metricTarget,
+      isPrivate: e.area !== 'PRODUCT',
+      source: 'PLAYBOOK',
+      state: 'PROPOSED',
+      playbookEntryId: e.id,
+      suggestedTasks: e.suggestedTasks,
+    });
+  return fresh.length;
+}
+
 type MilestoneInput = Omit<NewRoadmapMilestone, 'roadmapId' | 'source' | 'state'>;
 /** Business, legal, money, customer and team work is private unless the founder says otherwise (#185). */
 const privateByDefault = (m: MilestoneInput) => m.isPrivate ?? m.area !== 'PRODUCT';
@@ -98,38 +136,13 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
     if (m.completion === 'METRIC' && !(m.metricLabel && m.metricTarget))
       throw new ValidationError('roadmap.metric_required');
   };
-  /**
-   * Proposes the published playbook entries that fit the company and this stage (#188). Each entry is shown
-   * to a project once, so a dismissed suggestion doesn't come back. Returns how many were proposed.
-   */
-  async function suggestFromPlaybook(
-    r: Repositories,
-    roadmap: { id: string; projectId: string; stage: NewRoadmap['stage'] },
-  ) {
-    const profile = await r.companyProfiles.find(roadmap.projectId);
-    const company = companyForPlaybook(profile);
-    const entries = (await r.playbook.list({ status: 'PUBLISHED', stage: roadmap.stage }))
-      .filter((e) => playbookApplies(e, company, clock.now()))
-      // In the order the entries were written.
-      .sort((a, b) => a.id.localeCompare(b.id));
-    const used = new Set(await r.roadmaps.usedPlaybookKeys(roadmap.projectId));
-    const fresh = entries.filter((e) => !used.has(e.key));
-    for (const e of fresh)
-      await r.roadmaps.addMilestone({
-        roadmapId: roadmap.id,
-        title: e.title,
-        why: e.why,
-        area: e.area,
-        completion: e.completion,
-        metricLabel: e.metricLabel,
-        metricTarget: e.metricTarget,
-        isPrivate: e.area !== 'PRODUCT',
-        source: 'PLAYBOOK',
-        state: 'PROPOSED',
-        playbookEntryId: e.id,
-      });
-    return fresh.length;
-  }
+  /** Queues the Business Agent for a roadmap. `occasion` keeps one request per occasion. */
+  const askAgent = (r: Repositories, roadmapId: string, occasion: string) =>
+    r.outbox.addOnce({
+      type: ROADMAP_SUGGESTIONS_REQUESTED,
+      aggregateId: roadmapId,
+      dedupeKey: `${ROADMAP_SUGGESTIONS_REQUESTED}:${roadmapId}:${occasion}`,
+    });
   const audit = (
     r: Repositories,
     actor: Actor,
@@ -145,7 +158,13 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
     async list(actor: Actor, projectId: string) {
       await guard(uow.read, actor, projectId, 'project.viewPrivate');
       const roadmaps = await uow.read.roadmaps.list(projectId);
+      const company = companyForPlaybook(await uow.read.companyProfiles.find(projectId));
+      const legal = (await uow.read.playbook.list({ status: 'PUBLISHED' })).filter(
+        (e) => e.area === 'LEGAL' && e.countries.length > 0 && playbookApplies(e, company, clock.now()),
+      );
       return {
+        /** False when there is no reviewed legal or tax guidance for the company's country: the page says so. */
+        legalGuidance: legal.length > 0,
         roadmaps: roadmaps.map((x) => ({
           ...x,
           milestones: x.milestones.map((m) => ({ ...m, ready: milestoneReady(m) })),
@@ -166,7 +185,12 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
           status: first ? 'CURRENT' : 'PLANNED',
           startedAt: first ? clock.now() : undefined,
         });
-        const suggested = await suggestFromPlaybook(r, { id: roadmap.id, projectId, stage: input.stage });
+        const suggested = await suggestFromPlaybook(
+          r,
+          { id: roadmap.id, projectId, stage: input.stage },
+          clock.now(),
+        );
+        await askAgent(r, roadmap.id, 'create');
         await audit(r, actor, 'roadmap.create', 'roadmap', roadmap.id, meta, {
           projectId,
           stage: input.stage,
@@ -212,12 +236,31 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
             id,
           );
         await r.roadmaps.setStatus(id, 'CURRENT', { startedAt: target.startedAt ?? now, completedAt: null });
+        // A stage change is one of the moments the agent looks at the roadmap (#190).
+        await suggestFromPlaybook(r, { id, projectId, stage: target.stage }, now);
+        await askAgent(r, id, `activate:${now.getTime()}`);
         await audit(r, actor, 'roadmap.activate', 'roadmap', id, meta, {
           from: previous?.id ?? null,
           unfinished: unfinished.length,
           carriedOver,
         });
         return { unfinished: unfinished.map(({ id, title }) => ({ id, title })), carriedOver };
+      });
+    },
+
+    /**
+     * The founder asks for suggestions: any playbook entries published since arrive at once, and the agent is
+     * queued, at most once an hour per roadmap.
+     */
+    async requestSuggestions(actor: Actor, id: string, meta?: RequestMeta) {
+      userId(actor);
+      return uow.run(async (r) => {
+        const roadmap = await loadRoadmap(r, actor, id);
+        const now = clock.now();
+        const suggested = await suggestFromPlaybook(r, roadmap, now);
+        const queued = await askAgent(r, id, `ask:${Math.floor(now.getTime() / 3_600_000)}`);
+        await audit(r, actor, 'roadmap.suggest', 'roadmap', id, meta, { suggested, queued });
+        return { suggested, queued };
       });
     },
 
@@ -310,7 +353,9 @@ export function createRoadmapService({ uow, clock }: { uow: UnitOfWork; clock: C
         if (!moved) throw new ConflictError('roadmap.milestone_changed');
         // Accepting a playbook suggestion brings its suggested tasks, as private as the milestone.
         if (m.state === 'PROPOSED' && to === 'PLANNED' && m.tasks.length === 0)
-          for (const title of m.playbookEntry?.suggestedTasks ?? []) {
+          for (const title of m.suggestedTasks.length
+            ? m.suggestedTasks
+            : (m.playbookEntry?.suggestedTasks ?? [])) {
             const task = await r.tasks.create({
               projectId: m.roadmap.projectId,
               title,

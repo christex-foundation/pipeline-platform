@@ -2,6 +2,7 @@ import {
   createAgentRuntime,
   createAssessmentInterpreter,
   createEligibilityScreener,
+  createBusinessAdvisor,
   createEngineeringAdvisor,
   createProjectAssistant,
   createMatchExplainer,
@@ -14,6 +15,7 @@ import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
   createAdmissionService,
   createAssessmentService,
+  createBusinessService,
   createEngineeringService,
   createTaskDiscoveryService,
   createAssistantService,
@@ -167,6 +169,17 @@ export function createContainer(cfg: WorkerConfig) {
         provider: models.provider,
         aiSwitch,
         recordRun: recordRun('matches.explain_requested'),
+      }),
+    }),
+    // With AI off, founders still get the playbook's suggestions: those are proposed by code.
+    business: createBusinessService({
+      uow,
+      clock: systemClock,
+      advisor: createBusinessAdvisor({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('roadmap.suggestions_requested'),
       }),
     }),
     engineering: createEngineeringService({

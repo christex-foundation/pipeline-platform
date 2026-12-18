@@ -18,6 +18,7 @@ import {
   GITHUB_WEBHOOK,
   REPOSITORY_SYNC,
   PROJECT_APPROVED,
+  ROADMAP_SUGGESTIONS_REQUESTED,
   PROJECT_CHANGES_REQUESTED,
   PROJECT_MODERATED,
   PROJECT_REJECTED,
@@ -135,8 +136,17 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
           'approved',
           job.data.correlationId,
         );
+        // An accepted company starts with a roadmap for its stage (#190). Does nothing if it has one.
+        await c.services.business.startForProject(job.data.aggregateId);
         return notify.run(job, ctx);
       },
+    },
+    // Business Agent: fits the playbook's suggestions to the company. AI off or failing leaves them as they are.
+    [ROADMAP_SUGGESTIONS_REQUESTED]: {
+      timeoutMs: 240_000,
+      concurrencyKey: (job) => `roadmap-suggest:${job.data.aggregateId}`,
+      run: (job) =>
+        c.services.business.advise(job.data.aggregateId, { correlationId: job.data.correlationId }),
     },
     [PROJECT_CHANGES_REQUESTED]: notify,
     [ASSIGNMENT_REQUESTED]: notice,

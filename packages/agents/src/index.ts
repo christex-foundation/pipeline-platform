@@ -39,3 +39,4 @@ export {
   ApplicationDraftSchema,
   buildApplicationPrompt,
 } from './application/drafter';
+export { createBusinessAdvisor, BusinessAdviceSchema, buildBusinessPrompt } from './business/roadmap';

@@ -10,6 +10,7 @@ const AGENTS = [
   'compliance-eligibility',
   'compliance-assessment',
   'engineering-guidance',
+  'business-roadmap',
   'application-drafter',
   'project-assistant',
   'community-matching',

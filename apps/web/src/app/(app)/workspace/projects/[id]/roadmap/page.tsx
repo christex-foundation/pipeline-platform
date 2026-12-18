@@ -16,7 +16,7 @@ import {
   TaskActions,
   type PublishState,
 } from './actions';
-import { CreateRoadmap, MilestoneActions, MilestoneForm, MoveStage } from './milestones';
+import { AskSuggestions, CreateRoadmap, MilestoneActions, MilestoneForm, MoveStage } from './milestones';
 import { AcceptWork, Corrections, Requests } from './team';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/empty-state';
@@ -329,6 +329,23 @@ export default async function RoadmapPage({
               )}
             </div>
             {m.why && <p className="max-w-[70ch] text-sm text-muted-foreground">{m.why}</p>}
+            {m.suggestionReason && m.state !== 'DISMISSED' && (
+              <p className="max-w-[70ch] text-sm">
+                <span className="font-medium">{tp('fits')}</span>{' '}
+                <span className="text-muted-foreground">{m.suggestionReason}</span>{' '}
+                <Badge>{tp('aiNote')}</Badge>
+              </p>
+            )}
+            {m.state === 'PROPOSED' && m.suggestedTasks.length > 0 && (
+              <div className="max-w-[70ch] text-sm">
+                <p className="font-medium">{tp('tasksItAdds')}</p>
+                <ul className="list-disc pl-5 text-muted-foreground">
+                  {m.suggestedTasks.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {m.playbookEntry && m.state !== 'DISMISSED' && (
               <dl className="max-w-[70ch] space-y-1 text-sm">
                 <div>
@@ -518,7 +535,17 @@ export default async function RoadmapPage({
               <p className="text-sm text-muted-foreground">{tp('noMilestones')}</p>
             )}
             <ul className="space-y-3">{[...inState('PLANNED'), ...inState('DONE')].map(milestoneCard)}</ul>
-            {canManage && <MilestoneForm roadmapId={shown.id} messages={messages} />}
+            {canManage && (
+              <div className="flex flex-wrap items-start gap-3">
+                <MilestoneForm roadmapId={shown.id} messages={messages} />
+                <AskSuggestions roadmapId={shown.id} messages={messages} />
+              </div>
+            )}
+            {!plan.legalGuidance && (
+              <p className="max-w-[70ch] rounded-card border border-border bg-card p-4 text-sm text-muted-foreground">
+                {tp('noLegalGuidance')}
+              </p>
+            )}
             {inState('DISMISSED').length > 0 && (
               <details>
                 <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">

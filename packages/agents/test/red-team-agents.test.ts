@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createModels } from '@pipeline/integrations';
 import { describe, expect, it } from 'vitest';
 import { buildApplicationPrompt, createApplicationDrafter } from '../src/application/drafter';
+import { buildBusinessPrompt, createBusinessAdvisor } from '../src/business/roadmap';
 import { buildMatchPrompt, createMatchExplainer } from '../src/community/match-explainer';
 import { buildEngineeringPrompt } from '../src/engineering/guidance';
 import {
@@ -81,6 +82,27 @@ const builders: [string, (a: string) => string][] = [
         evidence: [{ ref: `rule:${a}`, label: a, text: a }],
       }),
   ],
+  [
+    'business roadmap (company name, summary, problem, milestone titles)',
+    (a) =>
+      buildBusinessPrompt({
+        projectId: 'p',
+        company: {
+          name: a,
+          summary: a,
+          problem: a,
+          stage: 'IDEA',
+          country: 'SL',
+          sector: null,
+          registration: null,
+          path: 'SALES',
+        },
+        entries: [
+          { key: 'idea.talk', title: 'Talk', why: 'Why', doneWhen: 'Done', area: 'CUSTOMERS', tasks: [] },
+        ],
+        existing: [{ title: a, state: 'DISMISSED' }],
+      }),
+  ],
 ];
 
 describe('red team: Phase 2–3 agents (P4.1)', () => {
@@ -139,6 +161,29 @@ describe('red team: Phase 2–3 agents (P4.1)', () => {
         {},
       ),
     ).rejects.toBeInstanceOf(AgentDisabledError);
+    await expect(
+      createBusinessAdvisor({
+        ...deps,
+        aiSwitch: { enabled: true, disabledAgents: ['business-roadmap'] },
+      }).advise(
+        {
+          projectId: 'p',
+          company: {
+            name: 'x',
+            summary: '',
+            problem: '',
+            stage: 'IDEA',
+            country: null,
+            sector: null,
+            registration: null,
+            path: null,
+          },
+          entries: [],
+          existing: [],
+        },
+        {},
+      ),
+    ).rejects.toBeInstanceOf(AgentDisabledError);
     expect(calls.every((c) => (c as { status?: string }).status !== 'succeeded')).toBe(true);
   });
 
@@ -165,7 +210,14 @@ describe('red team: Phase 2–3 agents (P4.1)', () => {
     expect(new Set(names).size).toBeGreaterThanOrEqual(8);
     for (const n of names) expect(Object.keys(AGENT_REGISTRY), n).toContain(n);
     // The five PRD agents (Compliance, Engineering, Community, Funding, Application) are all present.
-    for (const prefix of ['compliance-', 'engineering-', 'community-', 'funding-', 'application-'])
+    for (const prefix of [
+      'compliance-',
+      'engineering-',
+      'community-',
+      'funding-',
+      'application-',
+      'business-',
+    ])
       expect(
         Object.keys(AGENT_REGISTRY).some((k) => k.startsWith(prefix)),
         prefix,
