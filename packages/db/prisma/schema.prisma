@@ -26,29 +26,29 @@ enum UserStatus {
 // ---------- Auth.js (Prisma adapter schema, database sessions) ----------
 
 model User {
-  id                 String              @id @default(uuid(7)) @db.Uuid
-  name               String?
-  email              String?             @unique
-  emailVerified      DateTime?
-  image              String?
-  status             UserStatus          @default(ACTIVE)
-  revision           Int                 @default(0)
-  workspaceTourPending Boolean            @default(false)
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  accounts           Account[]
-  sessions           Session[]
-  apiTokens          ApiToken[]
-  profile            UserProfile?
-  totp               TotpCredential?
-  memberships        Membership[]
-  projectMemberships ProjectMembership[]
-  comments           ProjectComment[]
-  projectUpdates     ProjectUpdate[]
-  contributorProfile ContributorProfile?
-  matchExplanations  MatchExplanation[]
-  platformAdmin      PlatformAdmin?      @relation("AdminUser")
-  tours               UserTour[]
+  id                   String              @id @default(uuid(7)) @db.Uuid
+  name                 String?
+  email                String?             @unique
+  emailVerified        DateTime?
+  image                String?
+  status               UserStatus          @default(ACTIVE)
+  revision             Int                 @default(0)
+  workspaceTourPending Boolean             @default(false)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  accounts             Account[]
+  sessions             Session[]
+  apiTokens            ApiToken[]
+  profile              UserProfile?
+  totp                 TotpCredential?
+  memberships          Membership[]
+  projectMemberships   ProjectMembership[]
+  comments             ProjectComment[]
+  projectUpdates       ProjectUpdate[]
+  contributorProfile   ContributorProfile?
+  matchExplanations    MatchExplanation[]
+  platformAdmin        PlatformAdmin?      @relation("AdminUser")
+  tours                UserTour[]
 }
 
 /// A guided tour is offered once per user and tour key; closing it counts as seen.
@@ -376,6 +376,7 @@ model Project {
   /// Generated column (see migration 20261205010000): weighted tsvector over name, summary and problem.
   searchVector           Unsupported("tsvector")?
   tasks                  Task[]
+  roadmaps               Roadmap[]
   setting                ProjectSetting?
   contributions          Contribution[]
   fundingProposals       FundingProposal[]
@@ -916,9 +917,12 @@ model Task {
   githubPrNumbers         Int[]              @default([])
   revision                Int                @default(0)
   createdByUserId         String?            @db.Uuid
+  /// The roadmap milestone this task works toward, if any (not a funding Milestone).
+  roadmapMilestoneId      String?            @db.Uuid
   createdAt               DateTime           @default(now())
   updatedAt               DateTime           @updatedAt
   project                 Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  roadmapMilestone        RoadmapMilestone?  @relation(fields: [roadmapMilestoneId], references: [id], onDelete: SetNull)
   indicators              TaskIndicator[]
   events                  TaskEvent[]
   matchExplanations       MatchExplanation[]
@@ -926,6 +930,7 @@ model Task {
   @@unique([projectId, dedupeHash])
   @@index([projectId, state])
   @@index([githubIssueRepositoryId, githubIssueNumber])
+  @@index([roadmapMilestoneId])
 }
 
 model TaskIndicator {
@@ -951,6 +956,104 @@ model TaskEvent {
   task        Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@index([taskId, createdAt])
+}
+
+// ── Roadmaps by stage (#184) ────────────────────────────────────────────────
+
+enum RoadmapStage {
+  IDEA
+  MVP
+  FIRST_CUSTOMERS
+  PRODUCT_FIT
+  GROWTH
+  NEW_COUNTRY
+  MATURITY
+}
+
+enum RoadmapStatus {
+  PLANNED
+  CURRENT
+  DONE
+}
+
+/// One stage of a company's path. A project has several; the service keeps at most one CURRENT (under the project lock).
+model Roadmap {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  projectId   String             @db.Uuid
+  stage       RoadmapStage
+  title       String
+  goal        String             @default("")
+  position    Int
+  status      RoadmapStatus      @default(PLANNED)
+  revision    Int                @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  project     Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestones  RoadmapMilestone[]
+
+  @@index([projectId, position])
+}
+
+enum MilestoneArea {
+  PRODUCT
+  CUSTOMERS
+  BUSINESS
+  LEGAL
+  MONEY
+  TEAM
+}
+
+enum MilestoneSource {
+  FOUNDER
+  PLAYBOOK
+  AGENT
+}
+
+enum RoadmapMilestoneState {
+  PROPOSED
+  PLANNED
+  DONE
+  DISMISSED
+}
+
+/// How a milestone is finished: its tasks are done, a document is provided, or a number is reached.
+enum MilestoneCompletion {
+  TASKS
+  DOCUMENT
+  METRIC
+}
+
+/// A goal inside a roadmap. Not the funding `Milestone`, which is tied to an agreement and money.
+model RoadmapMilestone {
+  id            String                @id @default(uuid(7)) @db.Uuid
+  roadmapId     String                @db.Uuid
+  title         String
+  why           String                @default("")
+  area          MilestoneArea
+  position      Int
+  dueDate       DateTime?             @db.Date
+  source        MilestoneSource       @default(FOUNDER)
+  state         RoadmapMilestoneState @default(PLANNED)
+  completion    MilestoneCompletion   @default(TASKS)
+  /// DOCUMENT: a link to the document and a note about it.
+  evidenceUrl   String?
+  evidenceNote  String?
+  /// METRIC: e.g. "paying customers", 14 of 20.
+  metricLabel   String?
+  metricTarget  Int?
+  metricCurrent Int?
+  dismissReason String?
+  completedAt   DateTime?
+  completedById String?               @db.Uuid
+  revision      Int                   @default(0)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  roadmap       Roadmap               @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  tasks         Task[]
+
+  @@index([roadmapId, position])
 }
 
 /// Per-project settings that need an explicit, recorded owner decision.
