@@ -337,7 +337,13 @@ export default async function RoadmapPage({
           </div>
           {canManage && (
             <div className="flex flex-col items-start gap-2 md:items-end">
-              <MilestoneActions id={m.id} state={m.state} ready={m.ready} messages={messages} />
+              <MilestoneActions
+                id={m.id}
+                title={m.title}
+                state={m.state}
+                ready={m.ready}
+                messages={messages}
+              />
             </div>
           )}
         </div>
@@ -496,12 +502,10 @@ export default async function RoadmapPage({
         )}
       </section>
 
-      <h3 className="border-t border-border pt-8 text-lg font-medium">
-        {tp('otherTasks')}
-        <span className="mt-1 block max-w-[70ch] text-sm font-normal text-muted-foreground">
-          {tp('otherTasksHelp')}
-        </span>
-      </h3>
+      <div className="space-y-1 border-t border-border pt-8">
+        <h3 className="text-lg font-medium">{tp('otherTasks')}</h3>
+        <p className="max-w-[70ch] text-sm text-muted-foreground">{tp('otherTasksHelp')}</p>
+      </div>
 
       <form
         data-project-tour="roadmap-tasks"

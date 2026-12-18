@@ -3055,13 +3055,13 @@
     "planStage": "Plan this stage",
     "move": {
       "action": "Move to this stage",
-      "warning": "Your current stage still has {n} milestones open. Bring them along, or leave them where they are?",
+      "warning": "Milestones still open in your current stage: {n}. Bring them along, or leave them where they are?",
       "bring": "Move and bring them along",
       "leave": "Move and leave them"
     },
     "next": {
       "label": "Next",
-      "decide": "{n} suggestions are waiting for your decision",
+      "decide": "{n, plural, one {# suggestion is} other {# suggestions are}} waiting for your decision",
       "decideHelp": "Add the ones that fit, change them, or dismiss the rest.",
       "work": "Work on “{title}”",
       "markDone": "“{title}” is ready to mark done"

@@ -302,11 +302,14 @@ export function MilestoneForm({
 /** Add a suggestion, mark done, dismiss (with an optional reason) or reopen. The server enforces each step. */
 export function MilestoneActions({
   id,
+  title,
   state,
   ready,
   messages,
 }: {
   id: string;
+  /** Named in each button's label, so two milestones' buttons can be told apart. */
+  title: string;
   state: string;
   ready: boolean;
   messages: Messages;
@@ -316,6 +319,7 @@ export function MilestoneActions({
   const { run, busy, error } = useAction();
   const [dismissing, setDismissing] = useState(false);
   const [reason, setReason] = useState('');
+  const named = (key: string) => ({ 'aria-label': `${t(key)}: ${title}` });
   const go = (to: string, why?: string) =>
     void run(() =>
       api(`/api/v1/roadmap-milestones/${id}/transition`, {
@@ -337,6 +341,8 @@ export function MilestoneActions({
         </label>
         <input
           id={fieldId}
+          // The Dismiss button this replaces is gone: keep keyboard focus in the form.
+          autoFocus
           maxLength={500}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -357,7 +363,13 @@ export function MilestoneActions({
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {state === 'PROPOSED' && (
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => go('PLANNED')}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            {...named('accept')}
+            onClick={() => go('PLANNED')}
+          >
             {t('accept')}
           </Button>
         )}
@@ -367,18 +379,31 @@ export function MilestoneActions({
             size="sm"
             disabled={busy || !ready}
             title={ready ? undefined : t('notReady')}
+            {...named('markDone')}
             onClick={() => go('DONE')}
           >
             {t('markDone')}
           </Button>
         )}
         {(state === 'DONE' || state === 'DISMISSED') && (
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => go('PLANNED')}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            {...named('reopen')}
+            onClick={() => go('PLANNED')}
+          >
             {t('reopen')}
           </Button>
         )}
         {(state === 'PROPOSED' || state === 'PLANNED') && (
-          <Button variant="ghost" size="sm" disabled={busy} onClick={() => setDismissing(true)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            {...named('dismiss')}
+            onClick={() => setDismissing(true)}
+          >
             {t('dismiss')}
           </Button>
         )}
