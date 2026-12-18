@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 /**
  * The hero as one camera move. The poster holds while the reader scrolls: the cloth behind it eases closer, the
- * headline lifts away, and the readiness signal grows to the middle of the frame, handing over to the nine checks
+ * headline lifts away, and the stage signal grows to the middle of the frame, handing over to the sections
  * below. A CSS scroll timeline on wide screens (globals.css, `.hero-scene`); phones, reduced motion and browsers
  * without scroll timelines get the still poster at its normal height.
  */

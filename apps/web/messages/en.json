@@ -1,75 +1,57 @@
 {
   "Home": {
-    "headline": "Get your open-source project ready to grow",
-    "lede": "Raydr runs nine checks on your repository, then finds help for each gap.",
-    "register": "Register a project",
-    "explore": "Explore projects",
+    "headline": "Take your idea to market, and keep growing",
+    "lede": "Tell Raydr what you're building. Get a roadmap for your stage, clear milestones and people to help you reach them.",
+    "register": "Add your company",
+    "explore": "Explore companies",
     "trust": "Built by Christex Foundation in Freetown.",
     "hero": {
       "example": "Example",
       "project": "Community clinic records",
-      "done": "Assessment finished",
-      "footnote": "Internal readiness, not DPG certification",
-      "MET": "Met",
-      "PARTIAL": "Partly met",
-      "HUMAN": "Needs a person"
+      "stage": "Stage {n} of {total}: First customers"
     },
-    "howTitle": "From first check to funded",
-    "howLede": "Five steps. Your dashboard shows which one you're on and what comes next.",
+    "howTitle": "From idea to market, one stage at a time",
+    "howLede": "Five steps. Your roadmap shows where you are and what comes next.",
     "stages": {
-      "register": {
-        "title": "Register",
-        "body": "Describe the project, link the GitHub repository and pick the goals it serves."
+      "tell": {
+        "title": "Tell us where you are",
+        "body": "Describe what you're building, who it's for and how far you've got. An idea is enough."
       },
-      "review": {
-        "title": "Review",
-        "body": "Someone on the Raydr team checks that it fits. You get a decision with reasons."
+      "roadmap": {
+        "title": "Get your roadmap",
+        "body": "A person on the Raydr team reads your application. Once you're in, you get a roadmap for your stage with suggested milestones. Keep the ones that fit and dismiss the rest."
       },
-      "assess": {
-        "title": "Assess",
-        "body": "Raydr reads the repository and runs all nine checks on it."
+      "milestones": {
+        "title": "Hit milestones",
+        "body": "You always know when a milestone is done: its tasks are finished, a document is written or a number is reached. Mark one private and only your team sees it."
       },
-      "improve": {
-        "title": "Improve",
-        "body": "Each gap becomes a task. Contributors pick them up, and every push is checked again."
+      "help": {
+        "title": "Bring in help",
+        "body": "Publish the tasks you want help with and contributors can pick them up. A funder can back a milestone."
       },
-      "apply": {
-        "title": "Apply",
-        "body": "If you want the DPG Registry, Raydr drafts the application from your evidence. You send it."
+      "next": {
+        "title": "Move to the next stage",
+        "body": "Move on when you're ready. The next stage comes with its own milestones."
       }
     },
-    "standardTitle": "The nine checks",
-    "standardBody": "The checks come from the Digital Public Goods Standard. None of them is hard alone, but they sit across licenses, docs and policies, so one is easy to miss. Raydr reads your repository and checks each.",
-    "standardLink": "Read the full standard",
-    "indicators": {
-      "1": "Say which Sustainable Development Goals the project helps with, and how.",
-      "2": "Use an approved open license: OSI for code, Creative Commons for content, Open Data Commons for data.",
-      "3": "Make it public who owns the project and its name.",
-      "4": "If the project needs closed software to run, show that an open alternative works too.",
-      "5": "Write docs good enough for a stranger to install it and run it.",
-      "6": "Let people export non-personal data in an open format.",
-      "7": "Protect personal data and follow the laws that apply where you work.",
-      "8": "Follow open standards and good engineering practice.",
-      "9": "Think ahead about misuse: keep data safe, deal with harmful content and protect people from harassment."
-    },
-    "rolesTitle": "Not a maintainer? There's work for you",
+    "rolesTitle": "Not a founder? There's work for you",
     "contributors": {
       "title": "Contributors: work that counts",
-      "body": "Every task comes from a real gap in a project's readiness: a missing license file, setup docs nobody can follow, a privacy policy that was never written. Pick one that fits your skills. When the maintainer accepts your work, it goes on your public profile.",
+      "body": "A task might be a setup guide, a pricing page, five customer interviews or a privacy policy. Pick one that fits your skills. When the team accepts your work, it goes on your public profile.",
       "cta": "Browse open tasks"
     },
     "funders": {
       "title": "Funders: progress you can check",
-      "body": "Verified organizations back a project in milestones tied to the checks. A milestone is approved only when the evidence is there. Raydr records the commitment; the money moves outside it.",
-      "cta": "Find projects to fund"
+      "body": "Verified organizations back a company one milestone at a time. A milestone is approved only when the evidence is there. Raydr records the commitment; the money moves outside it.",
+      "cta": "Find companies to fund"
     },
-    "latest": "Projects on Raydr",
-    "seeAll": "See all projects",
+    "latest": "Companies on Raydr",
+    "seeAll": "See all",
     "limitsTitle": "What Raydr won't do",
     "limits": {
       "certify": {
         "title": "It won't certify you",
-        "body": "Only the Digital Public Goods Alliance decides who gets listed. Our readiness score is an estimate to help you prepare."
+        "body": "The product checks are our own estimate. They are not a certificate from anyone."
       },
       "money": {
         "title": "It won't hold money",
@@ -77,48 +59,91 @@
       },
       "submit": {
         "title": "It won't apply for you",
-        "body": "Raydr drafts the application. You read it, change what you like and submit it yourself."
+        "body": "Raydr can draft an application from your evidence. You read it, change it and send it yourself."
+      },
+      "legal": {
+        "title": "It won't register your company or give legal advice",
+        "body": "What you get here is guidance. For registration, tax and licences, ask a local lawyer or accountant."
       }
     },
-    "openSource": "Raydr's own code is public, and it has to pass the same nine checks. <link>See how it does</link>.",
     "faqTitle": "Questions",
     "faq": {
       "what": {
         "q": "What is Raydr?",
-        "a": "A free accelerator for open-source projects that serve the public. It checks your project against the nine indicators of the Digital Public Goods Standard, says what's missing in plain words, and connects you with contributors and funders who can help."
+        "a": "A free accelerator for founders, built in Freetown. You tell it what you're building and it gives you a roadmap for the stage you're in, with milestones and the tasks behind them. Contributors and funders can help you get through them."
       },
       "who": {
         "q": "Who is it for?",
-        "a": "People who run open projects that serve the public: software, data, content or AI models. Also developers, designers and writers looking for useful work, and organizations that want to fund it."
+        "a": "Founders at any stage, including the ones who only have an idea. Developers, designers and writers who want useful work. Organizations that want to fund it."
       },
-      "certify": {
-        "q": "Does Raydr certify my project?",
-        "a": "No. Raydr gives you an internal readiness score. Only the Digital Public Goods Alliance decides whether a project is recognized. Raydr prepares a draft application, and you submit it yourself."
+      "code": {
+        "q": "Do I need code?",
+        "a": "No. An idea is enough to start. The first stage is about the problem and the people who have it, and you can do all of that with a notebook."
+      },
+      "openSource": {
+        "q": "Does it have to be open source?",
+        "a": "No. Closed products are welcome. You can open-source later if you want to, and Raydr will help when you do."
+      },
+      "money": {
+        "q": "Can I make money?",
+        "a": "Yes, and we hope you do. Raydr is for businesses as well as non-profits. Pricing and paying customers are on the roadmap."
+      },
+      "legal": {
+        "q": "Is this legal advice?",
+        "a": "No. It's guidance. For registration, tax and licences, ask a local lawyer or accountant."
       },
       "contribute": {
         "q": "How can I contribute?",
-        "a": "Sign in, add your skills and browse the open tasks. Each one comes from a real gap in a project's readiness, so the work matters. When a maintainer accepts it, it's recorded on your public profile."
+        "a": "Sign in, add your skills and browse the open tasks. Every task comes from a company's roadmap, so someone is waiting for it. When the team accepts your work, it's recorded on your public profile."
       },
-      "registry": {
-        "q": "What is the DPG Registry?",
-        "a": "A public list of digital public goods kept by the Digital Public Goods Alliance. To be listed, a project has to meet the nine indicators of the DPG Standard and pass the Alliance's own review."
-      },
-      "openSource": {
-        "q": "Why does it have to be open source?",
-        "a": "Anyone can use, study, change and share open-source work. The DPG Standard requires it, and it means a tool built for one country can be picked up in another without starting from scratch."
+      "certify": {
+        "q": "Does Raydr certify my product?",
+        "a": "No. The product checks are Raydr's own estimate."
       }
     },
-    "closeTitle": "Start with your repository",
-    "closeBody": "Register your project. Once it's accepted, you get a first check and a list of what to do next.",
+    "closeTitle": "Start where you are",
+    "closeBody": "Tell us what you're building. Once you're accepted, you get a roadmap for your stage and a list of what to do next.",
     "tourTitle": "Real screens from the app",
-    "tourBody": "Demo data: the owner dashboard, the task board, funding and review.",
+    "tourBody": "Demo data: the founder's dashboard, the roadmap, funding and review.",
     "tourCta": "Take the tour",
     "partners": "Supported by",
-    "signal": "{met} of {total} checks met",
     "photos": {
       "hero": "A developer at work on a laptop on a veranda in Freetown, with the hills behind her",
       "contributors": "Two developers pairing at a shared table in a Freetown tech hub"
-    }
+    },
+    "pathTitle": "The path",
+    "pathBody": "Seven stages. Start at whichever one you're in.",
+    "path": {
+      "IDEA": {
+        "title": "Idea",
+        "body": "Check that the problem is real and that people want it solved."
+      },
+      "MVP": {
+        "title": "First version",
+        "body": "Build the smallest thing that solves it."
+      },
+      "FIRST_CUSTOMERS": {
+        "title": "First customers",
+        "body": "Get people using it, and paying or committing."
+      },
+      "PRODUCT_FIT": {
+        "title": "Product fit",
+        "body": "Show that customers stay and tell others."
+      },
+      "GROWTH": {
+        "title": "Growth",
+        "body": "Reach more customers without things breaking."
+      },
+      "NEW_COUNTRY": {
+        "title": "A new country",
+        "body": "Take what works to another market."
+      },
+      "MATURITY": {
+        "title": "Mature business",
+        "body": "Keep it steady, and decide what comes next."
+      }
+    },
+    "ownCode": "Raydr's own code is public."
   },
   "Demo": {
     "title": "Job flow demo",
@@ -263,7 +288,7 @@
     "inbox": "Inbox",
     "unread": "unread",
     "menu": "Menu",
-    "register": "Register a project",
+    "register": "Add your company",
     "tour": "Tour"
   },
   "Status": {
@@ -336,7 +361,7 @@
     "helpTitle": "Want to help?",
     "helpBody": "Open tasks on this project come from gaps in its readiness. Pick one that fits what you're good at.",
     "helpCta": "See open tasks",
-    "exploreLede": "Open projects accepted into Raydr, with their readiness against the DPG Standard. Filter by goal, type or how close they are.",
+    "exploreLede": "Companies and products accepted into Raydr. Filter by goal or type.",
     "searchPlaceholder": "Search by name or what it does",
     "clear": "Clear filters",
     "emptyTitle": "No projects match these filters",
@@ -450,7 +475,7 @@
     "oidc": "Continue with {name}",
     "lede": "One account for everything: your projects, the tasks you pick up and the milestones you fund.",
     "perks": {
-      "register": "Register a project and see where it stands against the DPG Standard",
+      "register": "Add your company and get a roadmap for your stage",
       "tasks": "Pick up tasks that move open projects forward",
       "fund": "Back milestones as a verified funder"
     },
@@ -810,7 +835,7 @@
       "review": "Submit for review"
     },
     "noProjectsTitle": "No projects yet",
-    "noProjectsBody": "Register an open-source project and we’ll review it, then assess it against the Digital Public Goods Standard.",
+    "noProjectsBody": "Tell us what you're building, even if it's only an idea. We'll review it, then give you a roadmap for your stage.",
     "shareCreateTitle": "{count, plural, one {Your project is live. Give it a profile you can share} other {Your # projects are live. Give them a profile you can share}}",
     "shareCreateBody": "A public Raydr profile is one link that shows the projects you run. You pick what it shows, and your email never appears.",
     "shareCreateAction": "Set up profile",
@@ -1450,7 +1475,7 @@
   },
   "Tasks": {
     "title": "Open tasks",
-    "lead": "Small, specific jobs that help open projects meet the DPG Standard. Each one is tied to a real gap in a project's readiness.",
+    "lead": "Small, specific jobs. Each one helps a company reach its next milestone.",
     "recommended": "Recommended for you",
     "addProfile": "Add skills and interests to your contributor profile to get recommendations.",
     "filters": "Filter tasks",
@@ -2142,11 +2167,11 @@
     "reject": "Decline"
   },
   "Footer": {
-    "blurb": "An accelerator for open-source projects, built in Freetown.",
+    "blurb": "An accelerator that takes your idea to market, built in Freetown.",
     "product": "Product",
-    "explore": "Browse projects",
+    "explore": "Browse companies",
     "tasks": "Open tasks",
-    "register": "Register a project",
+    "register": "Add your company",
     "about": "About",
     "aboutPipeline": "About Raydr",
     "guidelines": "Community guidelines",
@@ -2411,10 +2436,10 @@
       "next": "Next screen",
       "of": "{n} of {total}",
       "rolesNav": "Jump to a role",
-      "endTitle": "Try it on your own project",
+      "endTitle": "Try it on your own company",
       "endTasks": "Browse open tasks",
       "roles": {
-        "owner": "Project owner",
+        "owner": "Founder",
         "public": "Anyone",
         "contributor": "Contributor",
         "funder": "Funder",
@@ -2422,28 +2447,28 @@
       },
       "shots": {
         "owner-dashboard": {
-          "t": "Readiness and what to do next",
-          "b": "Every indicator with its status, the gaps behind it and the action that closes each gap."
+          "t": "Where you are and what to do next",
+          "b": "Your stage, your milestones and the product checks. Each has a next action."
         },
         "owner-roadmap": {
-          "t": "Gaps become tasks",
-          "b": "Raydr turns what is missing into tasks contributors can pick up."
+          "t": "A roadmap for your stage",
+          "b": "Milestones for the stage you're in, and the tasks that get each one done."
         },
         "owner-application": {
           "t": "Draft the DPG application",
-          "b": "Raydr drafts answers from your evidence. You check them and submit them yourself."
+          "b": "Optional. If you apply, Raydr drafts answers from your evidence. You check them and submit them yourself."
         },
         "public-project": {
-          "t": "A public page for every accepted project",
-          "b": "Readiness, SDGs and activity, so contributors and funders can see where the project stands."
+          "t": "A public page for every accepted company",
+          "b": "What it does and how it's going, so contributors and funders can decide whether to help."
         },
         "public-explore": {
-          "t": "Find projects",
-          "b": "Search by goal, category and readiness."
+          "t": "Find companies",
+          "b": "Search by goal and type."
         },
         "contributor-tasks": {
           "t": "Work that counts",
-          "b": "Each task is tied to the indicator it moves forward."
+          "b": "Each task comes from a company’s roadmap."
         },
         "contributor-profile": {
           "t": "Your contributor profile",
@@ -2454,8 +2479,8 @@
           "b": "A funding proposal ties money to milestones that are checked against evidence."
         },
         "admin-admissions": {
-          "t": "Review new projects",
-          "b": "A person reviews every project before it is accepted into Raydr."
+          "t": "Review new companies",
+          "b": "A person reviews every company before it is accepted into Raydr."
         }
       }
     },
@@ -2582,25 +2607,25 @@
   },
   "AboutPage": {
     "title": "About Raydr",
-    "lede": "Raydr finds open-source projects that serve the public and helps them grow: a health check, a roadmap of fixes, contributors to do them and funders to back them.",
+    "lede": "Raydr helps founders take a company from an idea to market and keep it growing. You get a roadmap for the stage you're in, and people to help you through it.",
     "whyTitle": "Why it exists",
     "why": [
-      "Meeting the DPG Standard is mostly small work: a license file, a privacy policy, documentation a stranger can follow, a way to export data. None of it is hard on its own, but it's easy to miss a piece, and the standard can't tell you where your project stands.",
-      "Raydr reads your repository, says which of the nine indicators you meet, explains the rest in plain words and turns each gap into a task someone can pick up. If you aim for the DPG Registry, it drafts the application from your evidence. You still send it yourself."
+      "Most founders know what they want to build. Fewer know what to do this month. The advice is scattered, much of it was written for somewhere else, and nobody tells you when a stage is finished.",
+      "Raydr gives you a roadmap for your stage and suggests milestones that fit your company. Each one breaks down into tasks, and you decide what stays. It also checks the product itself in plain words: can a stranger set it up, is personal data safe, can people get their data out. Open-sourcing is optional."
     ],
     "rolesTitle": "Who it is for",
     "roles": {
       "owners": {
-        "t": "Project owners",
-        "b": "Register a project, get an assessment against all nine indicators and a list of what to fix."
+        "t": "Founders",
+        "b": "Add your company at any stage, even with only an idea. You get a roadmap, milestones and a list of what to do next."
       },
       "contributors": {
         "t": "Contributors",
-        "b": "Find small, well-scoped tasks on projects that serve the Sustainable Development Goals, and get credit for verified work."
+        "b": "Find small, well-scoped tasks, in code and outside it, and get credit for work the team accepts."
       },
       "funders": {
         "t": "Funders",
-        "b": "Back milestones tied to the indicators. A milestone counts as done only when the evidence is there."
+        "b": "Back milestones on a company's roadmap. A milestone counts as done only when the evidence is there."
       }
     },
     "tourCta": "See the screens",
@@ -2616,7 +2641,7 @@
       "security": "Report a security issue"
     },
     "limitsTitle": "What Raydr is not",
-    "limits": "Readiness on Raydr is an internal estimate. It is not DPG recognition or certification: only the Digital Public Goods Alliance can recognize a digital public good. We also check Raydr against the same standard, and publish the result.",
+    "limits": "Raydr doesn't hold money, register companies or give legal advice, and it doesn't send applications for you. Its product checks are an internal estimate, not a certification. They follow the Digital Public Goods Standard, and only the Digital Public Goods Alliance can recognize a digital public good. We check Raydr against the same standard and publish the result.",
     "limitsLink": "Raydr against the standard",
     "dpgLink": "What is a digital public good?",
     "photo": "Freetown from the hills at dusk, with the bay behind the city"
@@ -2910,24 +2935,24 @@
   "Meta": {
     "siteName": "Raydr",
     "home": {
-      "title": "Raydr: an accelerator for open-source projects",
-      "description": "Raydr checks your repository against the nine indicators of the Digital Public Goods Standard, says what's missing in plain words, and finds contributors and funders to help."
+      "title": "Raydr: take your idea to market, and keep growing",
+      "description": "Tell Raydr what you're building. Get a roadmap for your stage, clear milestones and people to help you reach them."
     },
     "explore": {
-      "title": "Explore projects",
-      "description": "Open-source projects accepted into Raydr and how ready each one is for the DPG Standard. Filter by goal, type or readiness."
+      "title": "Explore companies",
+      "description": "Companies and products accepted into Raydr. Filter by goal or type."
     },
     "tasks": {
       "title": "Open tasks",
-      "description": "Small, specific jobs on open-source projects working toward the DPG Standard. Each task is tied to a real gap, and merged work is credited to you."
+      "description": "Small, specific jobs on companies building with Raydr: code, writing, design, research. Accepted work is credited to you."
     },
     "tour": {
       "title": "Product tour",
-      "description": "Real Raydr screens with demo data. See what project owners, contributors, funders and reviewers get before you sign up."
+      "description": "Real Raydr screens with demo data. See what founders, contributors, funders and reviewers get before you sign up."
     },
     "about": {
       "title": "About",
-      "description": "Raydr finds open-source projects that serve the public and helps them grow, with health checks, roadmaps, contributors and funding."
+      "description": "Raydr helps founders take a company from an idea to market: a roadmap for each stage, and people to help with it."
     },
     "dpg": {
       "title": "What is a digital public good?",
@@ -2961,18 +2986,18 @@
       "title": "Sign in"
     },
     "project": {
-      "fallback": "{name} on Raydr: readiness against the DPG Standard, open tasks and recent activity.",
+      "fallback": "{name} on Raydr: what it does, open tasks and recent activity.",
       "showcase": "Showcase"
     },
     "contributor": {
       "fallback": "{name}’s public profile on Raydr: skills, projects and verified contributions."
     },
     "org": {
-      "fallback": "{name} on Raydr: the open-source projects it runs and how ready each one is for the DPG Standard."
+      "fallback": "{name} on Raydr: the companies and products it runs."
     },
     "og": {
-      "headline": "Get your open-source project ready to grow",
-      "sub": "Nine checks, then the help to pass them",
+      "headline": "Take your idea to market, and keep growing",
+      "sub": "A roadmap for your stage, and people to help",
       "readiness": "{met} of 9 indicators met",
       "notAssessed": "Not assessed yet"
     },

@@ -6,7 +6,7 @@ set; they differ only in composition. Tokens live in `src/app/tokens.css`; shadc
 
 ## Read first
 
-- Raydr is a free accelerator for open-source projects that serve the public, built by Christex Foundation in
+- Raydr is a free accelerator that takes a company from an idea to market, built by Christex Foundation in
   Freetown. It checks a repository against the nine indicators of the DPG Standard, turns gaps into tasks for
   contributors and lets funders back milestones. Readiness is an internal estimate, never DPG certification.
 - Three audiences: maintainers (register a project, fix gaps), contributors (pick up tasks), funders (back
@@ -89,7 +89,7 @@ In dark mode the page is indigo, so `.night` bands go a step deeper (midnight) t
   - The header morphs from a bar into a floating pill after 40px of scroll (`HeaderShell`: the two backgrounds swap
     by opacity and transform); nav links share a gliding hover highlight.
   - Public pages carry no animation library: their motion is CSS (transitions, and scroll timelines for the landing
-    scenes and the nine checks). The page-weight budget (e2e/weight.spec.ts, 220 KB of JS) depends on it; keep
+    scenes). The page-weight budget (e2e/weight.spec.ts, 220 KB of JS) depends on it; keep
     `motion/react` to app screens.
   - `PageTransition` wraps page content in the site, app shell and admin: a view transition keyed by path, so
     filters and form refreshes never animate.
