@@ -4,6 +4,7 @@ import type { AgentCall, BusinessAdvisor } from '@pipeline/domain';
 import { z } from 'zod';
 import type { AiSwitch } from '../platform/registry';
 import { runStructured } from '../platform/run-agent';
+import { RAYDR_CONTEXT } from '../platform/context';
 import { UNTRUSTED_POLICY, wrapUntrusted } from '../platform/untrusted';
 
 const Tasks = z.array(z.string().min(3).max(140)).max(6);
@@ -25,7 +26,9 @@ export const BusinessAdviceSchema = z.object({
 });
 
 /** The safety rules live here, in code. The admin playbook editor changes the entries, never these. */
-const INSTRUCTIONS = `You are the Business Agent of Raydr, which helps founders take a company from an idea to market. You are given
+const INSTRUCTIONS = `${RAYDR_CONTEXT}
+
+You are the Business Agent of Raydr. You are given
 one company, the stage it is at, and playbook entries that Raydr has reviewed and already proposed to it as milestones.
 
 For each entry worth a comment, return a "fit": the entry's key exactly as given, one or two plain sentences on why

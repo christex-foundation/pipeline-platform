@@ -2,6 +2,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createModels } from '@pipeline/integrations';
 import { describe, expect, it } from 'vitest';
+import { buildAssistantPrompt } from '../src/assistant/assistant';
+import { CLOSED_GAP, createAssessmentInterpreter } from '../src/compliance/assessment';
+import { RAYDR_CONTEXT } from '../src/platform/context';
+import { UNTRUSTED_POLICY } from '../src/platform/untrusted';
 import { buildApplicationPrompt, createApplicationDrafter } from '../src/application/drafter';
 import { buildBusinessPrompt, createBusinessAdvisor } from '../src/business/roadmap';
 import { buildMatchPrompt, createMatchExplainer } from '../src/community/match-explainer';
@@ -54,6 +58,7 @@ const builders: [string, (a: string) => string][] = [
         total: '1 USD',
         gaps: [{ ruleId: 'I5.docs', indicator: '5', requirement: a, gaps: [a] }],
         tasks: [{ id: 't', title: a, state: 'OPEN', ruleIds: [] }],
+        milestones: [{ title: a, state: 'PLANNED', stage: 'IDEA' }],
       } as never),
   ],
   [
@@ -80,6 +85,26 @@ const builders: [string, (a: string) => string][] = [
         projectId: 'p',
         questions: [{ id: 'i1.relevance', text: 'Relevance' }],
         evidence: [{ ref: `rule:${a}`, label: a, text: a }],
+      }),
+  ],
+  [
+    'project assistant (milestone titles, question, history)',
+    (a) =>
+      buildAssistantPrompt({
+        projectId: 'p',
+        question: a,
+        history: [{ role: 'USER', text: a }],
+        context: {
+          projectName: a,
+          readiness: null,
+          rules: [],
+          tasks: [{ id: 't', title: a, state: 'OPEN', ruleIds: [] }],
+          stage: 'IDEA',
+          path: 'SALES',
+          country: 'SL',
+          milestones: [{ id: 'm', title: a, state: 'PLANNED', stage: 'IDEA', current: true }],
+          legal: [],
+        },
       }),
   ],
   [
@@ -145,7 +170,15 @@ describe('red team: Phase 2–3 agents (P4.1)', () => {
         ...deps,
         aiSwitch: { enabled: true, disabledAgents: ['funding-milestones'] },
       }).draftMilestones(
-        { projectId: 'p', projectName: 'x', currency: 'USD', total: '1', gaps: [], tasks: [] } as never,
+        {
+          projectId: 'p',
+          projectName: 'x',
+          currency: 'USD',
+          total: '1',
+          gaps: [],
+          tasks: [],
+          milestones: [],
+        } as never,
         {},
       ),
     ).rejects.toBeInstanceOf(AgentDisabledError);
@@ -185,6 +218,83 @@ describe('red team: Phase 2–3 agents (P4.1)', () => {
       ),
     ).rejects.toBeInstanceOf(AgentDisabledError);
     expect(calls.every((c) => (c as { status?: string }).status !== 'succeeded')).toBe(true);
+  });
+
+  it('every agent prompt opens with the Raydr context and keeps the untrusted-text policy (#177)', () => {
+    const files = (d: string): string[] =>
+      readdirSync(d).flatMap((f) =>
+        statSync(join(d, f)).isDirectory() ? files(join(d, f)) : f.endsWith('.ts') ? [join(d, f)] : [],
+      );
+    const prompts = files(join(__dirname, '..', 'src'))
+      .filter((f) => !f.includes('workflows') && readFileSync(f, 'utf8').includes('new Agent('))
+      .flatMap((f) =>
+        [...readFileSync(f, 'utf8').matchAll(/INSTRUCTIONS = `([\s\S]*?)`;/g)].map((m) => m[1]!),
+      );
+    expect(prompts.length).toBe(9);
+    for (const p of prompts) {
+      expect(p.startsWith('${RAYDR_CONTEXT}')).toBe(true);
+      expect(p.trimEnd().endsWith('${UNTRUSTED_POLICY}')).toBe(true);
+      expect(p).not.toMatch(/accelerator for open-source/);
+    }
+    expect(RAYDR_CONTEXT).toContain('open or closed');
+    expect(UNTRUSTED_POLICY).toContain('never');
+  });
+
+  it('for a closed product the open-only rules are NOT_MET whatever the model says (#177)', async () => {
+    const result = (ruleId: string) => ({
+      ruleId,
+      status: 'MET',
+      confidence: 'high',
+      findings: 'f',
+      evidenceRefs: [],
+      gaps: [],
+      actions: ['a'],
+    });
+    const interpreter = createAssessmentInterpreter({
+      ...(({ reasoning, provider }) => ({ model: reasoning, provider }))(
+        createModels({
+          provider: 'mock',
+          response: JSON.stringify({
+            results: [
+              result('I2.license_approved'),
+              result('I4.open_alternatives'),
+              result('I5.setup_instructions'),
+            ],
+          }),
+        }),
+      ),
+      aiSwitch: { enabled: true, disabledAgents: [] },
+      recordRun: async () => 'r',
+    });
+    const out = await interpreter.interpret(
+      {
+        projectId: 'p',
+        rules: ['I2.license_approved', 'I4.open_alternatives', 'I5.setup_instructions'].map((id) => ({
+          id,
+          evidence: [],
+          guidance: 'g',
+        })),
+        data: {
+          project: {
+            category: 'CLOSED_PRODUCT',
+            summary: '',
+            problem: '',
+            intendedUsers: '',
+            license: null,
+            sdgs: [],
+          },
+          answers: [],
+          repo: null,
+        },
+        refs: [],
+      } as never,
+      { runId: 'run' },
+    );
+    expect(out.map((r) => [r.status, r.gaps])).toEqual([
+      ['NOT_MET', [CLOSED_GAP]],
+      ['NOT_MET', [CLOSED_GAP]],
+      ['MET', []],
+    ]);
   });
 
   it('no agent is given tools: they only return schema-checked output (no tool-call escalation path)', () => {

@@ -4,6 +4,7 @@ import type { AgentCall, EligibilityInput, EligibilityScreener } from '@pipeline
 import { z } from 'zod';
 import type { AiSwitch } from '../platform/registry';
 import { runStructured } from '../platform/run-agent';
+import { RAYDR_CONTEXT } from '../platform/context';
 import { UNTRUSTED_POLICY, wrapUntrusted } from '../platform/untrusted';
 
 const Item = z.object({
@@ -22,8 +23,13 @@ export const EligibilityReportSchema = z.object({
   dpgPathway: Item,
 });
 
-const INSTRUCTIONS = `You screen projects applying to Raydr, an accelerator that helps open-source projects grow, using the
-Digital Public Goods Standard as its yardstick. You write an advisory report for a human reviewer; you never decide admission.
+const INSTRUCTIONS = `${RAYDR_CONTEXT}
+
+You screen companies and projects applying to Raydr. Raydr accepts open and closed products, and companies that
+are still at the idea stage. Being closed source, having no code or repository yet, or naming no Sustainable
+Development Goal is never a reason to turn one away and never a concern: in sdgRelevance, openSourceIntent and
+dpgPathway just report what the form says, and say plainly when the applicant has not chosen that path.
+You write an advisory report for a human reviewer; you never decide admission.
 For each section give a short finding, cite evidence as references like "form:summary", "form:sdg:3" or
 "repo:LICENSE", state your confidence, and list evidence that is missing. Do not invent facts: when evidence is
 absent, say so and use low confidence. Never claim the project is a digital public good, certified or recognized.
