@@ -125,6 +125,22 @@ describe('admission', () => {
     await expect(admission().submit(owner, p.id)).rejects.toThrow('project.attestation_required');
   });
 
+  it('accepts an idea with no SDGs and nothing built, and shows reviewers its stage (#180)', async () => {
+    const owner = await h.user('a-idea@example.org');
+    const admin = await h.user('a-idea-admin@example.org', ['ADMIN']);
+    const p = await projects().createDraft(owner, { name: 'Just an idea' });
+    await projects().updateDraft(owner, p.id, p.revision, {
+      summary: 'A delivery service for market traders',
+      problem: 'Traders lose a day each week fetching stock',
+      category: 'NOT_BUILT',
+      maturity: 'IDEA',
+    });
+    await projects().attest(owner, p.id, OWNER_ATTESTATION.version);
+    await expect(admission().submit(owner, p.id)).resolves.toEqual({ state: 'SUBMITTED' });
+    const detail = await admission().reviewDetail(elevated(admin), p.id);
+    expect(detail.stage).toEqual({ stage: 'IDEA', source: 'maturity' });
+  });
+
   it('submit → screening → review → approve, with outbox and history', async () => {
     const owner = await h.user('a-owner@example.org');
     const admin = await h.user('a-admin@example.org', ['ADMIN']);

@@ -1,3 +1,4 @@
+import { isOpenCategory } from '@pipeline/contracts';
 import { ArrowRight, ChevronRight, Plus } from 'lucide-react';
 import { ReadinessSignal } from '@/components/brand/readiness-signal';
 import { Dit } from '@/components/brand/dit';
@@ -137,7 +138,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
                       notLinked={t('notPublicYet')}
                       state={p.state}
                       signal={
-                        met === undefined ? null : (
+                        met === undefined || !isOpenCategory(p.category) ? null : (
                           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                             <ReadinessSignal met={met ?? 0} className="h-2 gap-1" />
                             {met === null ? td('notAssessed') : tr('count', { met, total: 9 })}

@@ -1,5 +1,6 @@
 'use client';
 
+import { PROJECT_CATEGORIES } from '@pipeline/contracts';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
@@ -25,15 +26,14 @@ type Fields = Omit<Draft, 'id' | 'revision'>;
 
 const STEPS = ['basics', 'purpose', 'repository', 'attestation', 'review'] as const;
 type Step = (typeof STEPS)[number];
-type Missing = 'summary' | 'category' | 'problem' | 'sdgs' | 'attestation';
+type Missing = 'summary' | 'category' | 'problem' | 'attestation';
 const MISSING_STEP: Record<Missing, Step> = {
   summary: 'basics',
   category: 'basics',
   problem: 'purpose',
-  sdgs: 'purpose',
   attestation: 'attestation',
 };
-const CATEGORIES = ['OPEN_SOFTWARE', 'OPEN_CONTENT', 'OPEN_DATA', 'OPEN_AI_MODEL'];
+const CATEGORIES = PROJECT_CATEGORIES;
 const MATURITY = ['IDEA', 'PROTOTYPE', 'PILOT', 'PRODUCTION', 'SCALING'];
 
 /** Onboarding wizard: basics → purpose and SDGs → repository → attestation → review and submit. Autosaves. */
@@ -56,7 +56,7 @@ export function Wizard(props: {
   const [step, setStep] = useState(() => {
     const p = props.project;
     if (!p.summary || !p.category) return 0;
-    if (!p.problem || p.sdgs.length === 0) return 1;
+    if (!p.problem) return 1;
     return props.attested ? 4 : 3;
   });
   const [submitting, setSubmitting] = useState(false);
@@ -108,12 +108,11 @@ export function Wizard(props: {
     !form.summary && 'summary',
     !form.category && 'category',
     !form.problem && 'problem',
-    form.sdgs.length === 0 && 'sdgs',
     !props.attested && 'attestation',
   ].filter(Boolean) as Missing[];
   const done: Record<Step, boolean> = {
     basics: !!form.name && !!form.summary && !!form.category,
-    purpose: !!form.problem && form.sdgs.length > 0,
+    purpose: !!form.problem,
     repository: props.hasRepository,
     attestation: props.attested,
     review: false,
@@ -282,6 +281,7 @@ export function Wizard(props: {
               </label>
               <label className="block space-y-1.5 text-sm">
                 {label(t('license'))}
+                {hint(t('licenseHelp'))}
                 <input
                   className="field w-full"
                   value={form.license ?? ''}
@@ -337,7 +337,7 @@ export function Wizard(props: {
               />
             </label>
             <fieldset className="space-y-3">
-              <legend className="text-sm">{label(t('sdgs'), true)}</legend>
+              <legend className="text-sm">{label(t('sdgs'))}</legend>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 {hint(t('sdgsHelp'))}
                 <span aria-live="polite" className="text-xs text-muted-foreground tabular-nums">

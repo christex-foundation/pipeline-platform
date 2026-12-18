@@ -1,6 +1,17 @@
 import { z } from 'zod';
 
-export const ProjectCategoryEnum = z.enum(['OPEN_SOFTWARE', 'OPEN_CONTENT', 'OPEN_DATA', 'OPEN_AI_MODEL']);
+export const PROJECT_CATEGORIES = [
+  'OPEN_SOFTWARE',
+  'OPEN_CONTENT',
+  'OPEN_DATA',
+  'OPEN_AI_MODEL',
+  'CLOSED_PRODUCT',
+  'NOT_BUILT',
+] as const;
+export const ProjectCategoryEnum = z.enum(PROJECT_CATEGORIES);
+/** Closed products and ideas aren't working toward the DPG Standard, so its checks are optional for them (#180). */
+export const isOpenCategory = (category: string | null | undefined) =>
+  category !== 'CLOSED_PRODUCT' && category !== 'NOT_BUILT';
 export const ProjectMaturityEnum = z.enum(['IDEA', 'PROTOTYPE', 'PILOT', 'PRODUCTION', 'SCALING']);
 export const ProjectStateEnum = z.enum([
   'DRAFT',

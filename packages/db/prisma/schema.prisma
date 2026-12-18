@@ -318,6 +318,10 @@ enum ProjectCategory {
   OPEN_CONTENT
   OPEN_DATA
   OPEN_AI_MODEL
+  /// A product or service that isn't open source (#180).
+  CLOSED_PRODUCT
+  /// Nothing built yet: an idea or a plan.
+  NOT_BUILT
 }
 
 enum ProjectMaturity {

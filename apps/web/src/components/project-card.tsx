@@ -1,3 +1,4 @@
+import { isOpenCategory } from '@pipeline/contracts';
 import { Activity, ArrowUpRight, Images, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -146,7 +147,7 @@ export function ProjectCard({
         )}
         {p.summary && <p className="mt-3 line-clamp-2 text-sm text-ink-2">{p.summary}</p>}
         <div className="mt-auto pt-5">
-          {p.assessment ? (
+          {!isOpenCategory(p.category) ? null : p.assessment ? (
             <Readiness compact {...p.assessment} />
           ) : (
             <p className="text-sm text-muted-foreground">{t('notAssessed')}</p>
