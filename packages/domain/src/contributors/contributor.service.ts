@@ -33,6 +33,9 @@ const RESERVED = new Set([
 ]);
 
 /** Contributor profiles (P2.4). Public portfolios show only opted-in fields and verified work; never an email. */
+/** Stands in for a pull request's title when its repository is private. */
+export const PRIVATE_PR_TITLE = 'Merged pull request';
+
 export function createContributorService({ uow, clock }: { uow: UnitOfWork; clock: Clock }) {
   const userId = (actor: Actor) => {
     if (actor.kind !== 'user') throw new UnauthenticatedError();
@@ -108,7 +111,16 @@ export function createContributorService({ uow, clock }: { uow: UnitOfWork; cloc
         portfolioLinks: show.has('portfolioLinks')
           ? (p.portfolioLinks as { label: string; url: string }[])
           : [],
-        contributions: p.publicAttribution ? await uow.read.contributors.publicContributions(p.userId) : [],
+        contributions: p.publicAttribution
+          ? (await uow.read.contributors.publicContributions(p.userId)).map(
+              ({ githubPrId, project: { repositories, ...project }, ...c }) => ({
+                ...c,
+                // A merged pull request's title comes from the repository: not shown when it is private (#178).
+                title: githubPrId !== null && repositories.length ? PRIVATE_PR_TITLE : c.title,
+                project,
+              }),
+            )
+          : [],
       };
     },
 

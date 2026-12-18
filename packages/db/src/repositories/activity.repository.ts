@@ -38,6 +38,7 @@ export function createActivityRepository(db: DbClient) {
         select: {
           id: true,
           title: true,
+          githubPrId: true,
           type: true,
           verifiedAt: true,
           contributorUserId: true,
@@ -45,6 +46,8 @@ export function createActivityRepository(db: DbClient) {
           publicAttribution: true,
         },
       }),
+    hasPrivateRepo: async (projectId: string) =>
+      (await db.repository.count({ where: { projectId, private: true } })) > 0,
     /** Everyone with a verified contribution here, newest first, with what a public avatar stack may show. */
     contributorPeople: async (projectId: string) => {
       const rows = await db.contribution.findMany({

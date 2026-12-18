@@ -1,3 +1,4 @@
+import { isOpenCategory } from '@pipeline/contracts';
 import type { PublicSort, UnitOfWork } from '@pipeline/db';
 import { systemClock, type Clock } from '../ports/clock';
 import type { GitHubActivity } from '../ports/github';
@@ -19,11 +20,14 @@ export function createPublicDiscoveryService({
   clock?: Clock;
 }) {
   // Readiness is Pipeline's internal assessment; official DPG Registry status is separate (P3.8) and never inferred.
+  // A closed product or an idea isn't measured against the standard in public (#180, #178): no score on its page,
+  // in Explore, in the public API or in the open datasets.
   const assessmentOf = (
     runs: { readiness: number | null; metCount: number | null; completedAt: Date | null }[],
+    category: string | null,
   ) => {
     const r = runs[0];
-    return r && r.readiness !== null
+    return isOpenCategory(category) && r && r.readiness !== null
       ? {
           readiness: r.readiness,
           metCount: r.metCount ?? 0,
@@ -68,7 +72,7 @@ export function createPublicDiscoveryService({
           comments: _count.comments,
           recentContributions: _count.contributions,
           sdgs: sdgs.map((s) => ({ id: s.sdgId, code: s.sdg.code, title: s.sdg.title })),
-          assessment: assessmentOf(assessmentRuns),
+          assessment: assessmentOf(assessmentRuns, p.category),
           showcase: showcaseOf(media),
         })),
       };
@@ -96,8 +100,8 @@ export function createPublicDiscoveryService({
       return {
         ...rest,
         sdgs: sdgs.map((s) => ({ id: s.sdgId, code: s.sdg.code, title: s.sdg.title })),
-        assessment: assessmentOf(assessmentRuns) && {
-          ...assessmentOf(assessmentRuns)!,
+        assessment: assessmentOf(assessmentRuns, rest.category) && {
+          ...assessmentOf(assessmentRuns, rest.category)!,
           standardVersion: run!.standardVersion,
           indicators: run!.indicators,
         },

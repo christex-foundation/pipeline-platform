@@ -184,8 +184,15 @@ export function createContributorRepository(db: DbClient) {
           id: true,
           type: true,
           title: true,
+          githubPrId: true,
           verifiedAt: true,
-          project: { select: { name: true, slug: true } },
+          project: {
+            select: {
+              name: true,
+              slug: true,
+              repositories: { where: { private: true }, select: { id: true }, take: 1 },
+            },
+          },
         },
         orderBy: { verifiedAt: 'desc' },
         take: 200,
@@ -282,7 +289,14 @@ export function createContributorRepository(db: DbClient) {
           githubIssueRepositoryId: true,
           githubPrNumbers: true,
           indicators: { select: { ruleId: true, indicator: true } },
-          project: { select: { name: true, slug: true } },
+          project: {
+            select: {
+              name: true,
+              slug: true,
+              // File paths in a task's brief come from the repository: not for visitors when it is private (#178).
+              repositories: { where: { private: true }, select: { id: true }, take: 1 },
+            },
+          },
         },
       });
       if (!task) return null;
@@ -292,7 +306,8 @@ export function createContributorRepository(db: DbClient) {
             select: { fullName: true },
           })
         : null;
-      return { ...task, repo: repo?.fullName ?? null };
+      const { repositories, ...project } = task.project;
+      return { ...task, project, hasPrivateRepo: repositories.length > 0, repo: repo?.fullName ?? null };
     },
   };
 }

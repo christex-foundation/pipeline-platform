@@ -92,7 +92,7 @@ export function createTaskDiscoveryService({
           why: text(g.why),
           requirementRef: text(g.requirementRef),
           proposedChange: proposedChange?.trim() === t.description.trim() ? null : proposedChange,
-          affectedFiles: strings(g.affectedFiles),
+          affectedFiles: t.hasPrivateRepo ? [] : strings(g.affectedFiles),
           acceptanceCriteria,
           evidenceNeeded: strings(g.evidenceNeeded).filter((e) => !acceptanceCriteria.includes(e)),
           aiWritten: g.aiWritten === true,
