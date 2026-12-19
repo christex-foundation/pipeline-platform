@@ -6,13 +6,24 @@ describe('inventory', () => {
     expect(classifyPath('LICENSE')).toBe('license');
     expect(classifyPath('.github/workflows/ci.yml')).toBe('ci');
     for (const p of [
-      '.env',
-      'certs/tls.pem',
+      '.env.example',
+      'certs/tls.crt',
+      'test/fixtures/key.pem',
       'node_modules/x/package.json',
       'logo.png',
       'deep/nested/README.md',
     ])
       expect(classifyPath(p)).toBeNull();
+  });
+  it('keeps the name of a file that usually holds secrets, never its content', () => {
+    for (const p of ['.env', 'apps/api/.env.production', '.env.test.local', 'certs/tls.pem', 'id_rsa'])
+      expect(classifyPath(p), p).toBe('secret_file');
+    const [f] = selectInventory([{ path: '.env', sha: 'e', size: 10 }]);
+    expect(f!.fetchContent).toBe(false);
+  });
+  it('keeps a large lockfile: only its presence matters', () => {
+    expect(selectInventory([{ path: 'pnpm-lock.yaml', sha: 'p', size: 5e6 }])).toHaveLength(1);
+    expect(selectInventory([{ path: 'README.md', sha: 'r', size: 5e6 }])).toHaveLength(0);
   });
   it('applies caps with decisive files first and no lockfile content', () => {
     const entries = [

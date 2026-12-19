@@ -44,12 +44,22 @@ describe('assessment engine', () => {
     expect(agg.readiness).toBe(89);
   });
 
+  it("Raydr's own checks never change the DPG score", () => {
+    const scored: ScoredRule[] = CURRENT_STANDARD.rules.map((r) => ({
+      rule: r,
+      applicable: true,
+      status: r.raydr ? 'NOT_MET' : 'MET',
+    }));
+    expect(scored.filter((x) => x.status === 'NOT_MET')).toHaveLength(4);
+    expect(aggregate(CURRENT_STANDARD, scored).readiness).toBe(100);
+  });
+
   it('checks only the rules that help any product until the owner plans to apply', () => {
     const count = (dpgIntent: boolean | null, category: string) =>
       CURRENT_STANDARD.rules.filter((r) => inScope(r, { dpgIntent, category })).length;
-    expect(count(true, 'CLOSED_PRODUCT')).toBe(27);
-    expect(count(null, 'CLOSED_PRODUCT')).toBe(15);
-    expect(count(false, 'OPEN_SOFTWARE')).toBe(17); // plus the two license rules
+    expect(count(true, 'CLOSED_PRODUCT')).toBe(31);
+    expect(count(null, 'CLOSED_PRODUCT')).toBe(19);
+    expect(count(false, 'OPEN_SOFTWARE')).toBe(21); // plus the two license rules
   });
 
   it('an AI claim without valid evidence is not met', () => {

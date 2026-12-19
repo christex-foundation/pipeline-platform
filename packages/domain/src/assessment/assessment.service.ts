@@ -29,7 +29,7 @@ import type { AssessmentInput, AssessmentStatus, EvidenceRef, RuleOutcome } from
 
 export const ASSESSMENT_REQUESTED = 'assessment.requested';
 /** Bump when checks or aggregation change, so results are reproducible per (commit, standard, assessor). */
-export const ASSESSOR_VERSION = '1.1.0';
+export const ASSESSOR_VERSION = '1.2.0';
 export const REASSESS_COOLDOWN_MS = 10 * 60 * 1000;
 export const REASSESS_DAILY_QUOTA = 5;
 export const ASSESSMENT_UPDATED = 'assessment.updated';
@@ -168,7 +168,14 @@ export function createAssessmentService({
     const answers = await uow.read.assessment.listAnswers(projectId);
     return {
       project,
-      repo: repo ? { fullName: repo.fullName, commitSha: repo.lastSyncedCommitSha!, files } : null,
+      repo: repo
+        ? {
+            fullName: repo.fullName,
+            commitSha: repo.lastSyncedCommitSha!,
+            files: files.filter((f) => f.classification !== 'secret_file'),
+            secretFiles: files.filter((f) => f.classification === 'secret_file'),
+          }
+        : null,
       answers: answers.map((a) => ({ questionId: a.questionId, value: a.value, verified: !!a.verifiedAt })),
       repoHealthy: repos.length === 0 || repos.some((x) => x.connectionHealth === 'HEALTHY'),
     };
@@ -326,7 +333,8 @@ export function createAssessmentService({
         const prev = await uow.read.assessment.currentRun(run.projectId);
         // Targeted run: carry forward untouched rules, unless overridden (the raw status isn't stored) or any of
         // their repository evidence changed or disappeared (the impact map is an optimisation, this is the check).
-        const fileSha = new Map(input.repo?.files.map((f) => [`repo:${f.path}`, f.sha]) ?? []);
+        const allFiles = [...(input.repo?.files ?? []), ...(input.repo?.secretFiles ?? [])];
+        const fileSha = new Map(allFiles.map((f) => [`repo:${f.path}`, f.sha]));
         const carry = new Map(
           run.targetRules.length && prev?.standardVersion === standard.version
             ? prev.rules
@@ -363,10 +371,10 @@ export function createAssessmentService({
           } else if (rule.type === 'deterministic') {
             const check = CHECKS[rule.id];
             outcomes.set(rule.id, {
+              applicable: true,
               ...(check
                 ? check(input)
                 : { status: 'NOT_ASSESSED', gaps: ['No automated check yet'], actions: [], evidence: [] }),
-              applicable: true,
             });
           } else if (rule.type === 'ai_interpretation') {
             aiRules.push(rule);
@@ -456,7 +464,7 @@ export function createAssessmentService({
             idFor.set(ref, (await r.assessment.createEvidence({ projectId: run.projectId, ...e })).id);
           }
           await r.assessment.setValidity(superseded, 'SUPERSEDED');
-          const repoPaths = new Set(input.repo?.files.map((f) => `repo:${f.path}`) ?? []);
+          const repoPaths = new Set(allFiles.map((f) => `repo:${f.path}`));
           const repoEvidence = current.filter(
             (e) => e.sourceType === 'REPO_FILE' && !superseded.includes(e.id),
           );
@@ -561,7 +569,8 @@ export function createAssessmentService({
         const { indicators } = aggregate(
           standard,
           rules.map((x) => ({
-            rule: byId.get(x.ruleId)!,
+            // Raydr's own checks count here: this view isn't the DPG Standard.
+            rule: { ...byId.get(x.ruleId)!, raydr: false },
             applicable: x.applicability === 'APPLICABLE',
             status: x.status,
           })),

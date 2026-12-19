@@ -1,5 +1,8 @@
 import type { GitHubTreeEntry } from '../ports/github';
 
+/** Bump when a repository must be read again although its commit is the same (new or changed classifications). */
+export const INVENTORY_VERSION = 1;
+
 /** Caps for ingestion (P1.6). Content is fetched only for small text files. */
 export const INVENTORY_LIMITS = {
   maxFiles: 300,
@@ -23,7 +26,9 @@ export type Classification =
   | 'ci'
   | 'deployment_doc'
   | 'docs'
-  | 'test';
+  | 'test'
+  /** A file that usually holds passwords or keys. Only its name is kept; never read, published or sent to the AI. */
+  | 'secret_file';
 
 // Matched per path segment / basename, never with open-ended patterns over the whole path (ReDoS-safe).
 const EXCLUDED_DIRS = new Set([
@@ -47,6 +52,19 @@ const EXCLUDED_DIRS = new Set([
 ]);
 const SECRET_NAMES =
   /^(\.env(\.[\w.-]*)?|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?|\.npmrc|\.pypirc|credentials(\.json)?|secrets?\.(ya?ml|json))$/i;
+/** The subset worth warning about: excludes templates like .env.example and public halves like .crt or .pub. */
+const LEAKED_NAMES =
+  /^(\.env(\.(local|production|prod|staging|live)|\.[\w-]+\.local)?|id_(rsa|dsa|ecdsa|ed25519)|\.pypirc|credentials\.json|secrets\.json)$/i;
+const LEAKED_EXT = new Set(['pem', 'key', 'p12', 'pfx', 'jks', 'keystore']);
+const SAMPLE_DIRS = new Set([
+  'fixtures',
+  '__fixtures__',
+  'testdata',
+  'example',
+  'examples',
+  'sample',
+  'samples',
+]);
 const SECRET_EXT = new Set(['pem', 'key', 'p12', 'pfx', 'crt', 'cer', 'der', 'jks', 'keystore']);
 const BINARY_EXT = new Set([
   'png',
@@ -87,7 +105,7 @@ const BINARY_EXT = new Set([
 const MANIFESTS =
   /^(package\.json|requirements(-\w+)?\.txt|pyproject\.toml|setup\.py|setup\.cfg|Pipfile|go\.mod|Cargo\.toml|pom\.xml|build\.gradle(\.kts)?|composer\.json|Gemfile|mix\.exs|pubspec\.yaml|Package\.swift)$/;
 const LOCKFILES =
-  /^(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|Pipfile\.lock|go\.sum|Cargo\.lock|composer\.lock|Gemfile\.lock|pubspec\.lock|bun\.lockb?)$/;
+  /^(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|Pipfile\.lock|go\.sum|Cargo\.lock|composer\.lock|Gemfile\.lock|pubspec\.lock|bun\.lockb?|npm-shrinkwrap\.json|uv\.lock|pdm\.lock|mix\.lock|Package\.resolved)$/;
 const K8S_DIRS = new Set(['helm', 'k8s', 'kubernetes']);
 const TEST_DIRS = new Set(['test', 'tests', '__tests__', 'spec', 'e2e']);
 
@@ -98,6 +116,12 @@ export function classifyPath(path: string): Classification | null {
   const dirs = segments.slice(0, -1).map((d) => d.toLowerCase());
   const dot = base.lastIndexOf('.');
   const ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
+  if (
+    (LEAKED_NAMES.test(base) || LEAKED_EXT.has(ext)) &&
+    base !== 'debug.keystore' && // Android's shared debug key, public by design
+    !dirs.some((d) => EXCLUDED_DIRS.has(d) || TEST_DIRS.has(d) || SAMPLE_DIRS.has(d))
+  )
+    return 'secret_file';
   if (
     dirs.some((d) => EXCLUDED_DIRS.has(d)) ||
     SECRET_NAMES.test(base) ||
@@ -137,8 +161,9 @@ export function classifyPath(path: string): Classification | null {
   return null;
 }
 
-const wantsContent = (c: Classification) => c !== 'lockfile' && c !== 'test';
+const wantsContent = (c: Classification) => c !== 'lockfile' && c !== 'test' && c !== 'secret_file';
 const PRIORITY: Classification[] = [
+  'secret_file',
   'license',
   'readme',
   'security',
@@ -149,18 +174,19 @@ const PRIORITY: Classification[] = [
   'manifest',
   'container',
   'ci',
+  'lockfile',
   'deployment_doc',
   'docs',
-  'lockfile',
   'test',
 ];
 
 /** Pure: picks the inventory under the caps, decisive files first so they survive truncation. */
 export function selectInventory(entries: GitHubTreeEntry[], limits = INVENTORY_LIMITS) {
   const ranked = entries
-    .filter((e) => e.size <= limits.maxFileBytes)
     .map((e) => ({ ...e, classification: classifyPath(e.path) }))
     .filter((e): e is GitHubTreeEntry & { classification: Classification } => e.classification !== null)
+    // Lockfiles are often large; only their presence matters, so the size cap is for files we read.
+    .filter((e) => e.size <= limits.maxFileBytes || !wantsContent(e.classification))
     .sort(
       (a, b) =>
         PRIORITY.indexOf(a.classification) - PRIORITY.indexOf(b.classification) ||

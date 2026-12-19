@@ -10,6 +10,7 @@ const repoSelect = {
   private: true,
   isPrimary: true,
   lastSyncedCommitSha: true,
+  inventoryVersion: true,
   lastSyncedAt: true,
   connectionHealth: true,
   healthReason: true,
@@ -127,10 +128,10 @@ export function createGitHubRepository(db: DbClient) {
       db.repository.update({ where: { id }, data, select: { id: true } }),
     setActivity: (id: string, activity: Prisma.InputJsonValue, at: Date) =>
       db.repository.update({ where: { id }, data: { activity, activityAt: at }, select: { id: true } }),
-    markSynced: (id: string, commitSha: string, at: Date) =>
+    markSynced: (id: string, commitSha: string, at: Date, inventoryVersion: number) =>
       db.repository.update({
         where: { id },
-        data: { lastSyncedCommitSha: commitSha, lastSyncedAt: at },
+        data: { lastSyncedCommitSha: commitSha, lastSyncedAt: at, inventoryVersion },
         select: { id: true },
       }),
     upsertInventory: (

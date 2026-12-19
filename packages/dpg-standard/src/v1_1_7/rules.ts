@@ -203,6 +203,46 @@ export const rules: Rule[] = [
       'For example the Principles for Digital Development, OpenSSF Scorecard, or a published security policy.',
   },
 
+  // Raydr's own security basics, for any product with code. File names only; not a security audit.
+  {
+    id: 'I8.no_secret_files',
+    indicator: '8',
+    type: 'deterministic',
+    mandatory: true,
+    raydr: true,
+    evidence: ['No password or key files in the code'],
+    guidance:
+      'Remove files like .env or private keys from the repository, list them in .gitignore, and replace every password or key they held: the old ones stay in the history.',
+  },
+  {
+    id: 'I8.locked_versions',
+    indicator: '8',
+    type: 'deterministic',
+    mandatory: true,
+    raydr: true,
+    evidence: ['A lockfile that fixes the version of every package'],
+    guidance: 'Commit the lockfile your package manager writes, so every build uses the same versions.',
+  },
+  {
+    id: 'I8.tests_on_change',
+    indicator: '8',
+    type: 'deterministic',
+    mandatory: true,
+    raydr: true,
+    evidence: ['Automated tests that run on every change'],
+    guidance: 'Run your tests automatically on every push or pull request, for example with GitHub Actions.',
+  },
+  {
+    id: 'I8.security_contact',
+    indicator: '8',
+    type: 'deterministic',
+    mandatory: true,
+    raydr: true,
+    evidence: ['A SECURITY file that says how to report a security problem'],
+    guidance:
+      'Add a SECURITY.md with an email or link where people can report a security problem in private.',
+  },
+
   // 9 · Do no harm (the parent is satisfied by its sub-indicators plus the authority attestation)
   {
     id: 'I9.authorized_attestation',

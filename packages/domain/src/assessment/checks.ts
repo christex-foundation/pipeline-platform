@@ -36,6 +36,39 @@ const outcome = (
   actions,
 });
 
+const CONTACT = /@[\w-]+\.\w|https?:\/\/\S/;
+const notForThisRepo = (rationale: string): RuleOutcome => ({
+  status: 'NOT_ASSESSED',
+  gaps: [],
+  actions: [],
+  evidence: [],
+  applicable: false,
+  rationale,
+});
+const NO_REPO = 'Checked once a repository is connected.';
+const NO_CODE = 'No code packages found in the repository.';
+const baseOf = (f: RepoFile) => f.path.split('/').at(-1)!;
+/**
+ * Package managers that write a lockfile: the manifest, what in it means there are packages to lock, the lockfiles.
+ * shortcut: one lockfile anywhere covers every manifest of its kind (workspaces); match by folder if a repository
+ * with several unrelated projects gets a pass it shouldn't.
+ */
+const LOCKABLE: [manifest: RegExp, uses: RegExp, locks: RegExp][] = [
+  [
+    /^package\.json$/,
+    /"(dev|peer|optional)?dependencies"\s*:\s*\{\s*"/i,
+    /^(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$/,
+  ],
+  [/^pyproject\.toml$/, /dependencies/, /^(poetry|uv|pdm)\.lock$/],
+  [/^Pipfile$/, /packages/, /^Pipfile\.lock$/],
+  [/^go\.mod$/, /\brequire\b/, /^go\.sum$/],
+  [/^Cargo\.toml$/, /dependencies/, /^Cargo\.lock$/],
+  [/^composer\.json$/, /"require/, /^composer\.lock$/],
+  [/^Gemfile$/, /^\s*gem\b/m, /^Gemfile\.lock$/],
+  [/^mix\.exs$/, /deps/, /^mix\.lock$/],
+  [/^pubspec\.yaml$/, /dependencies/, /^pubspec\.lock$/],
+];
+
 export const CHECKS: Record<string, Check> = {
   'I1.sdg_selected': (i) =>
     i.project.sdgs.length > 0
@@ -171,7 +204,7 @@ export const CHECKS: Record<string, Check> = {
         ['Adopt a code of conduct (e.g. Contributor Covenant) with a reporting contact.'],
       );
     const text = coc.content ?? '';
-    const contact = /@[\w-]+\.\w/.test(text) || /https?:\/\/\S/.test(text);
+    const contact = CONTACT.test(text);
     return contact
       ? outcome('MET', 'Code of conduct with a reporting contact.', [fileRef(i, coc)])
       : outcome(
@@ -180,6 +213,104 @@ export const CHECKS: Record<string, Check> = {
           [fileRef(i, coc)],
           ['No reporting contact'],
           ['Add a working reporting email or form to the code of conduct.'],
+        );
+  },
+
+  'I8.no_secret_files': (i) => {
+    if (!i.repo) return notForThisRepo(NO_REPO);
+    const found = i.repo.secretFiles ?? [];
+    // Names stay in private evidence only: gaps and actions are copied into tasks.
+    return found.length
+      ? outcome(
+          'NOT_MET',
+          `${found.length} file(s) that usually hold passwords or keys are in the repository. Raydr has not opened them.`,
+          found.slice(0, 20).map((f) => ({ ...fileRef(i, f), visibility: 'PRIVATE' as const })),
+          ['Password or key files are in the code'],
+          ['Remove them, add them to .gitignore, and replace every password or key they held.'],
+        )
+      : outcome('MET', 'No password or key files found by name.', []);
+  },
+
+  'I8.locked_versions': (i) => {
+    if (!i.repo) return notForThisRepo(NO_REPO);
+    const locks = files(i, 'lockfile');
+    const used = LOCKABLE.map(([manifest, uses, lock]) => ({
+      manifests: files(i, 'manifest').filter((f) => manifest.test(baseOf(f)) && uses.test(f.content ?? '')),
+      locks: locks.filter((f) => lock.test(baseOf(f))),
+    })).filter((x) => x.manifests.length);
+    if (!used.length) return notForThisRepo('No packages found that need a lockfile.');
+    const open = used.filter((x) => !x.locks.length).flatMap((x) => x.manifests);
+    return open.length
+      ? outcome(
+          open.length === used.flatMap((x) => x.manifests).length ? 'NOT_MET' : 'PARTIAL',
+          `No lockfile for ${open
+            .slice(0, 5)
+            .map((f) => f.path)
+            .join(', ')}.`,
+          open.slice(0, 10).map((f) => fileRef(i, f)),
+          ['Package versions are not locked'],
+          ['Commit the lockfile your package manager writes.'],
+        )
+      : outcome(
+          'MET',
+          'Package versions are locked.',
+          used.flatMap((x) => x.locks.slice(0, 3).map((f) => fileRef(i, f))),
+        );
+  },
+
+  'I8.tests_on_change': (i) => {
+    if (!i.repo) return notForThisRepo(NO_REPO);
+    if (!files(i, 'manifest').length) return notForThisRepo(NO_CODE);
+    const ci = files(i, 'ci');
+    const testing = ci.filter(
+      (f) =>
+        /\b(tests?|pytest|vitest|jest|tox|rspec|phpunit|ctest)\b/i.test(f.content ?? '') &&
+        // A GitHub workflow may run only on a schedule or by hand; other systems run on every push by default.
+        (!f.path.startsWith('.github/') || /\b(push|pull_request)\b/.test(f.content ?? '')),
+    );
+    if (testing.length)
+      return outcome(
+        'MET',
+        'Automated tests are set up to run on changes.',
+        testing.slice(0, 5).map((f) => fileRef(i, f)),
+      );
+    return ci.length
+      ? outcome(
+          'PARTIAL',
+          'Automation is set up, but no test step that runs on every change was found.',
+          ci.slice(0, 5).map((f) => fileRef(i, f)),
+          ['No tests found in the automation'],
+          ['Add a step that runs your tests on every push or pull request.'],
+        )
+      : outcome(
+          'NOT_MET',
+          'No automation found that runs on changes.',
+          [],
+          ['Tests do not run automatically'],
+          ['Run your tests on every push or pull request, for example with GitHub Actions.'],
+        );
+  },
+
+  'I8.security_contact': (i) => {
+    if (!i.repo) return notForThisRepo(NO_REPO);
+    if (!files(i, 'manifest').length) return notForThisRepo(NO_CODE);
+    const doc = files(i, 'security').find((f) => /^security(\.(md|txt|rst|adoc))?$/i.test(baseOf(f)));
+    if (!doc)
+      return outcome(
+        'NOT_MET',
+        'No SECURITY file found.',
+        [],
+        ['No way to report a security problem'],
+        ['Add a SECURITY.md that says where to report a security problem in private.'],
+      );
+    return CONTACT.test(doc.content ?? '')
+      ? outcome('MET', 'There is a way to report a security problem.', [fileRef(i, doc)])
+      : outcome(
+          'PARTIAL',
+          'The SECURITY file has no contact.',
+          [fileRef(i, doc)],
+          ['No contact in the SECURITY file'],
+          ['Add an email or link for reporting a security problem in private.'],
         );
   },
 };

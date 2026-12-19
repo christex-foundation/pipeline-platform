@@ -46,6 +46,8 @@ export const Rule = z.object({
    * to apply to the DPG Registry.
    */
   scope: z.enum(['open', 'dpg']).optional(),
+  /** Raydr's own check, not part of the DPG Standard: it never counts toward the nine indicators. */
+  raydr: z.boolean().optional(),
   /** What evidence satisfies the rule. */
   evidence: z.array(z.string()).min(1),
   guidance: z.string(),
