@@ -44,7 +44,10 @@ export function TaskActions({
   taskTitle,
   state,
   publishing = false,
+  show,
 }: {
+  /** The row shows the one action that moves the task on; the others sit behind "Details". */
+  show?: 'first' | 'rest';
   taskId: string;
   taskTitle: string;
   state: string;
@@ -53,10 +56,13 @@ export function TaskActions({
 }) {
   const t = useTranslations('Roadmap');
   const { run, busy, error } = useAction();
+  const all = ACTIONS[state] ?? [];
+  const list = show === 'first' ? all.slice(0, 1) : show === 'rest' ? all.slice(1) : all;
+  if (!list.length) return null;
   return (
-    <div className="flex flex-col items-start gap-1 sm:items-end">
-      <div className="flex flex-wrap gap-1 sm:justify-end">
-        {(ACTIONS[state] ?? []).map((a) => {
+    <div className="flex flex-col items-start gap-1">
+      <div className="flex flex-wrap gap-1">
+        {list.map((a) => {
           const key = a.key === 'accept' && publishing ? 'acceptPublish' : a.key;
           return (
             <Button
