@@ -14,7 +14,7 @@ import {
   ValidationError,
 } from '../shared/errors';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
-import { selectInventory } from './inventory';
+import { INVENTORY_VERSION, selectInventory } from './inventory';
 
 export const GITHUB_WEBHOOK = 'github.webhook';
 export const REPOSITORY_SYNC = 'repository.sync';
@@ -454,7 +454,8 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
         if (activity) await uow.run((r) => r.github.setActivity(repo.id, activity, clock.now()));
       }
       if (!live.headSha) return 'unchanged'; // empty repository
-      if (live.headSha === repo.lastSyncedCommitSha) return 'unchanged';
+      if (live.headSha === repo.lastSyncedCommitSha && repo.inventoryVersion === INVENTORY_VERSION)
+        return 'unchanged';
       const { entries } = await github.getTree(instId, live.fullName, live.headSha);
       const picked = selectInventory(entries);
       const known = await uow.read.github.inventoryShas(repo.id);
@@ -491,7 +492,7 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
           repo.id,
           picked.map((f) => f.path),
         );
-        await r.github.markSynced(repo.id, live.headSha!, clock.now());
+        await r.github.markSynced(repo.id, live.headSha!, clock.now(), INVENTORY_VERSION);
       });
       // Changed = new or different blob sha, plus files that disappeared. Truncation can't hide changes: this is the tree diff.
       const pickedPaths = new Set(picked.map((f) => f.path));

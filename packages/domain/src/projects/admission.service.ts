@@ -59,7 +59,9 @@ export function createAdmissionService({ uow, clock, screener }: Deps) {
       (r) => r.connectionHealth === 'HEALTHY' && r.lastSyncedAt,
     );
     if (!repo) return undefined;
-    const files = await uow.read.github.listInventory(repo.id);
+    const files = (await uow.read.github.listInventory(repo.id)).filter(
+      (f) => f.classification !== 'secret_file',
+    );
     const readme =
       files.find((f) => f.classification === 'readme' && !f.path.includes('/'))?.content ?? undefined;
     return {

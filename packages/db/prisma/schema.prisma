@@ -497,6 +497,8 @@ model Repository {
   private             Boolean               @default(false)
   isPrimary           Boolean               @default(false)
   lastSyncedCommitSha String?
+  /// INVENTORY_VERSION at the last sync: a newer scanner reads an unchanged commit again.
+  inventoryVersion    Int                   @default(0)
   lastSyncedAt        DateTime?
   /// Snapshot of recent commits, pull requests and open issues, refreshed on sync. Shown in public only for public repos.
   activity            Json?
