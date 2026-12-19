@@ -1275,6 +1275,7 @@
     "reassessHelp": "Check again after you push changes or update your answers.",
     "runFirst": "Run assessment",
     "qualityTitle": "Product quality",
+    "raydrCheck": "Raydr’s own check, not part of the DPG Standard",
     "qualityHelp": "The basics any good product needs. Open one to see what was checked and to give the answers only you can give.",
     "qualityLabel": "Basic checks, not a security audit",
     "inPlace": "checks in place",
@@ -1287,7 +1288,7 @@
       "5": "Documentation",
       "6": "Getting data out",
       "7": "Privacy and the law",
-      "8": "Good practice",
+      "8": "Good practice and security",
       "9": "Personal data and user safety"
     }
   },

@@ -13,6 +13,7 @@ import { Reassess } from './reassess';
 type Data = Awaited<ReturnType<AssessmentService['dashboard']>>;
 const TOP = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const DONE = new Set(['MET', 'NOT_APPLICABLE']);
+const RAYDR_RULES = new Set(CURRENT_STANDARD.rules.filter((r) => r.raydr).map((r) => r.id));
 const ruleLabel = new Map(CURRENT_STANDARD.rules.map((r) => [r.id, r.evidence.join('; ')]));
 
 /**
@@ -309,6 +310,9 @@ export async function Dashboard({
                                 <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                                   <span className="max-w-[60ch]" title={r.ruleId}>
                                     {ruleLabel.get(r.ruleId) ?? r.ruleId}
+                                    {dpg && RAYDR_RULES.has(r.ruleId) && (
+                                      <span className="text-muted-foreground"> · {t('raydrCheck')}</span>
+                                    )}
                                     {!r.mandatory && (
                                       <span className="text-muted-foreground"> · {t('optional')}</span>
                                     )}
