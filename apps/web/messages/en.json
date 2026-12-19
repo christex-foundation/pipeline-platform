@@ -384,7 +384,6 @@
     "share": "Share",
     "shareCopied": "Link copied",
     "commentsCount": "{count, plural, one {# comment} other {# comments}}",
-    "notOnOpenPath": "This project isn’t open source, so it isn’t scored against the Digital Public Goods Standard.",
     "reached": "Milestones reached",
     "reachedVerified": "Verified {date}",
     "reachedSelf": "Self-reported",
@@ -1167,7 +1166,12 @@
     "whatNext": "Raydr screens the project automatically, then a reviewer reads it. You will get an email with the decision. You cannot edit the project while it is in review.",
     "submitting": "Submitting…",
     "nextTo": "Next: {step}",
-    "licenseHelp": "Leave blank if it isn’t open source."
+    "licenseHelp": "Leave blank if it isn’t open source.",
+    "dpgIntent": "Do you plan to apply to be a digital public good?",
+    "dpgIntentHelp": "Digital public goods are open-source projects listed in an international registry. This is optional, and you can change it later in settings.",
+    "dpgUnsure": "Not sure yet",
+    "dpgYes": "Yes",
+    "dpgNo": "No"
   },
   "Dashboard": {
     "overview": "Overview",
@@ -1233,7 +1237,8 @@
       "baseline": "First check after approval",
       "push": "New commits",
       "repository_changed": "Repository changed",
-      "override": "Reviewer override"
+      "override": "Reviewer override",
+      "dpg_intent": "Your DPG choice changed"
     },
     "next": {
       "label": "Next step",
@@ -1244,13 +1249,16 @@
       "answerHelp": "Only you know these answers. Reviewers check them before they count.",
       "answerCta": "Answer now",
       "tasks": "Close the gaps in {name}",
-      "tasksHelp": "The roadmap lists the work that would meet this indicator.",
+      "tasksHelp": "The roadmap lists the work that would close them.",
       "tasksCta": "Open roadmap",
       "apply": "Prepare your DPG application",
       "applyHelp": "Every indicator is met or waiting on a reviewer. Draft the answers for the registry form.",
       "applyCta": "Open application",
       "first": "Run the first assessment",
-      "firstHelp": "Raydr reads your connected repository and checks it against the nine indicators."
+      "firstHelp": "Raydr reads your connected repository and checks it against the nine indicators.",
+      "quality": "Everything we check is in place",
+      "qualityHelp": "Or it is waiting on a reviewer. Keep going with your milestones.",
+      "firstHelpQuality": "Raydr reads your connected repository and checks the basics any product needs."
     },
     "lastFailedKept": "The last check failed. The results below are from the check before it.",
     "indicatorsHelp": "Open an indicator to see what was checked and to give the answers only you can give.",
@@ -1266,9 +1274,22 @@
     "required": "required",
     "reassessHelp": "Check again after you push changes or update your answers.",
     "runFirst": "Run assessment",
-    "optionalTitle": "Open-source checks (optional)",
-    "optionalBody": "These nine checks are for projects working toward the Digital Public Goods Standard. Yours isn’t open source, so nothing here counts against you. They are here if you decide to open it up later.",
-    "optionalShow": "Show the checks"
+    "qualityTitle": "Product quality",
+    "qualityHelp": "The basics any good product needs. Open one to see what was checked and to give the answers only you can give.",
+    "qualityLabel": "Basic checks, not a security audit",
+    "inPlace": "checks in place",
+    "checkedOn": "Checked {date}",
+    "qualityRun": "Product quality check",
+    "askIntent": "Planning to apply to be a digital public good? <link>Turn on the DPG checks</link>",
+    "areas": {
+      "2": "Licences",
+      "4": "Building blocks",
+      "5": "Documentation",
+      "6": "Getting data out",
+      "7": "Privacy and the law",
+      "8": "Good practice",
+      "9": "Personal data and user safety"
+    }
   },
   "GitHubSetup": {
     "title": "Connect GitHub",
@@ -3346,5 +3367,16 @@
     "reason": "Reason (the founder sees it; needed to ask for more)",
     "verify": "Verify",
     "askMore": "Ask for more"
+  },
+  "DpgIntent": {
+    "title": "Digital public good",
+    "question": "Do you plan to apply to be a digital public good (DPG)?",
+    "on": "Yes, we plan to apply",
+    "off": "Not applying",
+    "unanswered": "Not answered yet",
+    "onHelp": "Raydr checks your project against all nine DPG indicators, shows your score and helps you draft the application.",
+    "offHelp": "Raydr only checks the basics any product needs, like documentation, privacy and good practice. If you turn this on, it also checks the DPG Standard, shows a score on your project page and helps you draft the application.",
+    "turnOn": "Yes, we plan to apply",
+    "turnOff": "We’re not applying"
   }
 }

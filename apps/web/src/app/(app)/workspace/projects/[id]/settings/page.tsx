@@ -4,6 +4,7 @@ import { getFormatter, getMessages, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { CompanyProfileForm } from '../company-profile';
+import { DpgIntent } from '../dpg-intent';
 import { Lifecycle } from '../lifecycle';
 import { Members } from '../members';
 import { Repositories } from '../repositories';
@@ -17,6 +18,7 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
   const s = getContainer().services;
   const t = await getTranslations('Project');
   const tc = await getTranslations('Company');
+  const tg = await getTranslations('DpgIntent');
   const format = await getFormatter();
   // The layout already 404s for non-members, so this cannot fail on access.
   const project = await s.projects.getForOwner(actor, id);
@@ -68,6 +70,17 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
           }}
         />
       </SettingsRow>
+
+      {!editable && (
+        <SettingsRow id="dpg-h" title={tg('title')} help={tg('question')}>
+          <DpgIntent
+            projectId={project.id}
+            intent={project.dpgIntent}
+            canEdit={canEdit}
+            messages={(await getMessages()).DpgIntent as Record<string, unknown>}
+          />
+        </SettingsRow>
+      )}
 
       <div data-project-tour="settings-team">
         <Members projectId={project.id} team={team} myRole={me ?? null} />

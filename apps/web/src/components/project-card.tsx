@@ -1,4 +1,3 @@
-import { isOpenCategory } from '@pipeline/contracts';
 import { Activity, ArrowUpRight, Images, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -20,6 +19,8 @@ type Card = {
   name: string;
   summary: string | null;
   category: string | null;
+  /** Plans to apply to the DPG Registry: only then does the card talk about a score. */
+  dpg: boolean;
   sdgs: { id: number; code: string; title: string }[];
   assessment: { readiness: number; metCount: number } | null;
   showcase?: { count: number; cover: { id: string; kind: string } | null };
@@ -147,7 +148,7 @@ export function ProjectCard({
         )}
         {p.summary && <p className="mt-3 line-clamp-2 text-sm text-ink-2">{p.summary}</p>}
         <div className="mt-auto pt-5">
-          {!isOpenCategory(p.category) ? null : p.assessment ? (
+          {!p.dpg ? null : p.assessment ? (
             <Readiness compact {...p.assessment} />
           ) : (
             <p className="text-sm text-muted-foreground">{t('notAssessed')}</p>

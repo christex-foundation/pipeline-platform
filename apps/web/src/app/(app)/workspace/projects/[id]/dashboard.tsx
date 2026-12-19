@@ -31,30 +31,41 @@ export async function Dashboard({
   const t = await getTranslations('Dashboard');
   const tr = await getTranslations('Readiness');
   const format = await getFormatter();
-  const { current, previous } = data;
+  const { current, previous, dpg } = data;
+  const top = dpg ? TOP : data.areas;
   const base = `/workspace/projects/${data.project.id}`;
   const primary = data.repositories.find((r) => r.isPrimary) ?? data.repositories[0];
   const unhealthy = data.repositories.some((r) => r.connectionHealth !== 'HEALTHY');
   const lastRun = data.runs[0];
   const pending = lastRun?.status === 'QUEUED' || lastRun?.status === 'RUNNING';
-  const indicatorName = (id: string) => data.standard.indicators.find((i) => i.id === id)?.name ?? id;
+  const indicatorName = (id: string) =>
+    !dpg ? t(`areas.${id}`) : (data.standard.indicators.find((i) => i.id === id)?.name ?? id);
   const overrideById = new Map(data.overrides.map((o) => [o.id, o]));
   const evidenceHref = (e: { path: string | null; commitSha: string | null }) =>
     primary && e.path && e.commitSha
       ? `https://github.com/${primary.fullName}/blob/${e.commitSha}/${e.path}`
       : null;
+  // Indicator 9 holds 9a to 9c.
+  const under = (indicator: string | null, id: string) =>
+    indicator === id || (id === '9' && !!indicator?.startsWith('9'));
   const ownerQuestions = data.standard.questions.filter(
     (q) => q.section === 'indicator' && q.sources.includes('owner_input'),
   );
   const answered = new Set(data.answers.map((a) => a.questionId));
+  // A follow-up is only a question once the answer it depends on calls for it.
+  const asked = (q: (typeof ownerQuestions)[number]) =>
+    !q.askedWhen ||
+    q.askedWhen.in.includes(
+      String(data.answers.find((a) => a.questionId === q.askedWhen!.question)?.value ?? ''),
+    );
   const openQuestions = (id: string) =>
-    ownerQuestions.filter((q) => q.indicator === id && !answered.has(q.id));
+    ownerQuestions.filter((q) => under(q.indicator, id) && !answered.has(q.id) && asked(q));
   const statusOf = (id: string) =>
     current?.indicators.find((i) => i.indicator === id)?.status ?? 'NOT_ASSESSED';
 
   // The one next step, in the order that unblocks the most: a broken repository, no check yet, the first
   // unfinished indicator (its own questions first, then its tasks), and finally the application.
-  const gap = TOP.find((id) => !DONE.has(statusOf(id)) && statusOf(id) !== 'HUMAN_VERIFICATION_REQUIRED');
+  const gap = top.find((id) => !DONE.has(statusOf(id)) && statusOf(id) !== 'HUMAN_VERIFICATION_REQUIRED');
   const next = unhealthy
     ? {
         title: t('next.reconnect'),
@@ -78,15 +89,24 @@ export async function Dashboard({
               href: `${base}/roadmap`,
               cta: t('next.tasksCta'),
             }
-          : {
-              title: t('next.apply'),
-              body: t('next.applyHelp'),
-              href: `${base}/application`,
-              cta: t('next.applyCta'),
-            };
+          : !dpg
+            ? {
+                title: t('next.quality'),
+                body: t('next.qualityHelp'),
+                href: `${base}/roadmap`,
+                cta: t('next.tasksCta'),
+              }
+            : {
+                title: t('next.apply'),
+                body: t('next.applyHelp'),
+                href: `${base}/application`,
+                cta: t('next.applyCta'),
+              };
 
   const met = current?.metCount ?? 0;
   const assessed = current?.readiness != null;
+  const checked = (current?.rules ?? []).filter((r) => r.applicability === 'APPLICABLE');
+  const inPlace = checked.filter((r) => r.status === 'MET').length;
 
   return (
     <div className="space-y-12">
@@ -119,7 +139,9 @@ export async function Dashboard({
                 <p className="font-heading text-lg font-medium text-balance">
                   {pending ? t('firstRunning') : t('next.first')}
                 </p>
-                <p className="max-w-[48ch] text-sm text-muted-foreground">{t('next.firstHelp')}</p>
+                <p className="max-w-[48ch] text-sm text-muted-foreground">
+                  {t(dpg ? 'next.firstHelp' : 'next.firstHelpQuality')}
+                </p>
               </div>
             )}
             {canEdit && (
@@ -136,7 +158,15 @@ export async function Dashboard({
         )}
 
         <div data-project-tour="overview-summary" className="flex flex-col gap-5 p-5 sm:p-7 md:order-1">
-          {assessed ? (
+          {!dpg && current ? (
+            <div className="space-y-1">
+              <p className="font-heading text-5xl font-medium tracking-tight text-signal-text" data-num>
+                {inPlace}
+                <span className="text-2xl text-muted-foreground"> / {checked.length}</span>
+              </p>
+              <p className="text-sm">{t('inPlace')}</p>
+            </div>
+          ) : assessed ? (
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <p className="font-heading text-5xl font-medium tracking-tight text-signal-text" data-num>
                 <CountUp value={current!.readiness!} suffix="%" />
@@ -148,12 +178,12 @@ export async function Dashboard({
               {pending ? t('firstRunning') : t('notAssessed')}
             </p>
           )}
-          <ReadinessSignal met={met} className="h-2.5 gap-2" />
+          {dpg && <ReadinessSignal met={met} className="h-2.5 gap-2" />}
           <div className="mt-auto space-y-1 pt-2 text-xs text-muted-foreground">
-            <p>{tr('label')}</p>
+            <p>{dpg ? tr('label') : t('qualityLabel')}</p>
             {current?.completedAt && (
               <p>
-                {t('assessedOn', {
+                {t(dpg ? 'assessedOn' : 'checkedOn', {
                   date: format.dateTime(current.completedAt, { dateStyle: 'medium', timeStyle: 'short' }),
                   version: current.standardVersion,
                 })}
@@ -163,6 +193,20 @@ export async function Dashboard({
               <p>{t('compare', { before: previous.readiness ?? 0, after: current.readiness ?? 0 })}</p>
             )}
           </div>
+          {data.dpgIntent === null && canEdit && (
+            <p className="text-xs text-muted-foreground">
+              {t.rich('askIntent', {
+                link: (chunks) => (
+                  <Link
+                    href={`${base}/settings#dpg-h`}
+                    className="text-foreground underline underline-offset-4"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          )}
           {unhealthy && <p className="text-sm font-medium text-warn">{t('stale')}</p>}
           {current?.aiAvailable === false && <p className="text-xs">{t('aiUnavailable')}</p>}
           {lastRun?.status === 'FAILED' && (
@@ -176,21 +220,21 @@ export async function Dashboard({
       <section aria-labelledby="ind-h" className="space-y-4">
         <div data-project-tour="overview-indicators" className="space-y-1">
           <h2 id="ind-h" className="text-lg font-medium">
-            {t('indicators')}
+            {t(dpg ? 'indicators' : 'qualityTitle')}
           </h2>
           <p className="max-w-[70ch] text-sm text-muted-foreground">
-            {current ? t('indicatorsHelp') : t('noIndicators')}
+            {!current ? t('noIndicators') : t(dpg ? 'indicatorsHelp' : 'qualityHelp')}
           </p>
         </div>
         {!current ? (
           // Before the first check the nine indicators still show, so the owner sees what will be assessed.
           <ol className="divide-y divide-border rounded-card border border-border bg-card">
-            {TOP.map((id) => (
+            {top.map((id) => (
               <li
                 key={id}
                 className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-3 sm:grid-cols-[1rem_minmax(0,1fr)_auto]"
               >
-                <span className="text-right text-sm text-muted-foreground tabular-nums">{id}</span>
+                <span className="text-right text-sm text-muted-foreground tabular-nums">{dpg && id}</span>
                 <span>{indicatorName(id)}</span>
                 <span className="col-start-2 sm:col-start-auto">
                   <StatusBadge status="NOT_ASSESSED" />
@@ -200,13 +244,13 @@ export async function Dashboard({
           </ol>
         ) : (
           <div className="divide-y divide-border rounded-card border border-border bg-card">
-            {TOP.map((id) => {
+            {top.map((id) => {
               const status = statusOf(id);
               const before = previous?.indicators.find((i) => i.indicator === id)?.status;
               const rules = current.rules.filter(
                 (r) => r.indicator === id || (id === '9' && r.indicator.startsWith('9')),
               );
-              const questions = ownerQuestions.filter((q) => q.indicator === id);
+              const questions = ownerQuestions.filter((q) => under(q.indicator, id));
               const toAnswer = openQuestions(id).length;
               return (
                 <details
@@ -221,9 +265,11 @@ export async function Dashboard({
                         aria-hidden
                         className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-90"
                       />
-                      <span className="w-4 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
-                        {id}
-                      </span>
+                      {dpg && (
+                        <span className="w-4 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
+                          {id}
+                        </span>
+                      )}
                       {indicatorName(id)}
                     </span>
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-11 sm:pl-0">

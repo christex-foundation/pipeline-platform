@@ -1,4 +1,3 @@
-import { isOpenCategory } from '@pipeline/contracts';
 import { ImageResponse } from 'next/og';
 import { getTranslations } from 'next-intl/server';
 import { COTTON, OG_SIZE, OgFrame, RULE, SIGNAL, ogMuted } from '@/lib/og';
@@ -28,10 +27,10 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       )}
       <div style={{ display: 'flex', flexDirection: 'column', marginTop: 44 }}>
         <div style={{ display: 'flex', fontSize: 28, color: p.assessment ? COTTON : ogMuted }}>
-          {p.assessment ? t('readiness', { met }) : isOpenCategory(p.category) ? t('notAssessed') : ''}
+          {p.assessment ? t('readiness', { met }) : p.dpg ? t('notAssessed') : ''}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', marginTop: 18 }}>
-          {Array.from({ length: 9 }, (_, i) => (
+          {Array.from({ length: p.dpg ? 9 : 0 }, (_, i) => (
             <div
               key={i}
               style={{
