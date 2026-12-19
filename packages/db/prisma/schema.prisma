@@ -348,6 +348,8 @@ model Project {
   category               ProjectCategory?
   maturity               ProjectMaturity?
   license                String?
+  /// Does the owner plan to apply to the DPG Registry? Null = not answered, treated as no.
+  dpgIntent              Boolean?
   /// { website?, docs?, demo?, source? }
   links                  Json                       @default("{}")
   /// { email?: boolean, githubIssues?: boolean }

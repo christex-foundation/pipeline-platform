@@ -92,8 +92,9 @@ export function createAssessmentRepository(db: DbClient) {
       id: string,
       d: {
         commitSha: string | null;
-        metCount: number;
-        readiness: number;
+        /** Null when the project isn't scored against the DPG Standard. */
+        metCount: number | null;
+        readiness: number | null;
         aiAvailable: boolean;
         completedAt: Date;
       },

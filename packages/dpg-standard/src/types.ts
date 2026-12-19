@@ -41,6 +41,11 @@ export const Rule = z.object({
   type: RuleType,
   mandatory: z.boolean(),
   applicableWhen: Applicability.optional(),
+  /**
+   * Who the rule is for. Omitted = any product. `open`: any open project. `dpg`: only projects whose owner plans
+   * to apply to the DPG Registry.
+   */
+  scope: z.enum(['open', 'dpg']).optional(),
   /** What evidence satisfies the rule. */
   evidence: z.array(z.string()).min(1),
   guidance: z.string(),

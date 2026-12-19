@@ -22,6 +22,7 @@ const publicCard = {
   name: true,
   summary: true,
   category: true,
+  dpgIntent: true,
   maturity: true,
   approvedAt: true,
   sdgs: { select: { sdgId: true, sdg: { select: { code: true, title: true } } }, orderBy: { sdgId: 'asc' } },
@@ -101,6 +102,7 @@ export function createPublicProjectRepository(db: DbClient) {
         ...(f.sdgId ? { sdgs: { some: { sdgId: f.sdgId } } } : {}),
         ...(readiness
           ? {
+              dpgIntent: true,
               assessmentRuns: {
                 some: { isCurrent: true, readiness: { gte: f.readinessMin, lte: f.readinessMax } },
               },
@@ -132,6 +134,7 @@ export function createPublicProjectRepository(db: DbClient) {
         select: {
           id: true,
           approvedAt: true,
+          dpgIntent: true,
           assessmentRuns: { where: { isCurrent: true }, take: 1, select: { readiness: true } },
           _count: { select: { contributions: recentWork(f.activeSince) } },
         },
@@ -139,7 +142,8 @@ export function createPublicProjectRepository(db: DbClient) {
       });
       const newest = (a: (typeof keys)[number], b: (typeof keys)[number]) =>
         (b.approvedAt?.getTime() ?? 0) - (a.approvedAt?.getTime() ?? 0) || a.id.localeCompare(b.id);
-      const scoreOf = (k: (typeof keys)[number]) => k.assessmentRuns[0]?.readiness ?? -1; // unassessed last
+      const scoreOf = (k: (typeof keys)[number]) =>
+        (k.dpgIntent ? k.assessmentRuns[0]?.readiness : null) ?? -1; // unassessed last
       const by = {
         recent: newest,
         readiness: (a: (typeof keys)[number], b: (typeof keys)[number]) =>

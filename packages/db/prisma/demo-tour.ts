@@ -86,6 +86,7 @@ async function project(
       intendedUsers: data.users,
       category: 'OPEN_SOFTWARE',
       license: 'MIT',
+      dpgIntent: true,
       state: data.state,
       approvedAt: data.state === 'APPROVED' ? ago(40) : null,
       submittedAt: ago(data.state === 'APPROVED' ? 45 : 2),
@@ -93,7 +94,7 @@ async function project(
       sdgs: { create: data.sdgs.map(([sdgId, rationale]) => ({ sdgId, rationale })) },
       members: { create: { userId: owner.id, role: 'OWNER' } },
     },
-    update: { state: data.state },
+    update: { state: data.state, dpgIntent: true },
   });
 }
 

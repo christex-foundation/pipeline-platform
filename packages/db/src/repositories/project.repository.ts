@@ -11,6 +11,7 @@ const full = {
   category: true,
   maturity: true,
   license: true,
+  dpgIntent: true,
   links: true,
   contactPreferences: true,
   state: true,
@@ -41,6 +42,7 @@ export type ProjectDraftFields = Partial<
     | 'category'
     | 'maturity'
     | 'license'
+    | 'dpgIntent'
     | 'links'
     | 'contactPreferences'
     | 'visibility'
@@ -67,6 +69,8 @@ export function createProjectRepository(db: DbClient) {
           data: { ...data, revision: { increment: 1 } },
         })
       ).count === 1,
+    setDpgIntent: (id: string, dpgIntent: boolean) =>
+      db.project.update({ where: { id }, data: { dpgIntent }, select: { id: true } }),
     replaceSdgs: async (projectId: string, sdgs: { sdgId: number; rationale?: string | null }[]) => {
       await db.projectSdg.deleteMany({ where: { projectId } });
       if (sdgs.length) await db.projectSdg.createMany({ data: sdgs.map((s) => ({ projectId, ...s })) });
@@ -103,6 +107,7 @@ export function createProjectRepository(db: DbClient) {
           state: true,
           visibility: true,
           category: true,
+          dpgIntent: true,
           updatedAt: true,
           members: { where: { userId }, select: { role: true } },
         },
