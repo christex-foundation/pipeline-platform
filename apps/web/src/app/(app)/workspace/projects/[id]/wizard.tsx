@@ -19,6 +19,7 @@ type Draft = {
   category: string | null;
   maturity: string | null;
   license: string | null;
+  dpgIntent: boolean | null;
   links: Record<string, string>;
   sdgs: { sdgId: number; rationale: string | null }[];
 };
@@ -394,6 +395,19 @@ export function Wizard(props: {
                 </label>
               ))}
             </fieldset>
+            <label className="block space-y-1.5 text-sm">
+              {label(t('dpgIntent'))}
+              {hint(t('dpgIntentHelp'))}
+              <select
+                className="field w-full sm:max-w-xs"
+                value={form.dpgIntent === null ? '' : form.dpgIntent ? 'yes' : 'no'}
+                onChange={(e) => set('dpgIntent', e.target.value ? e.target.value === 'yes' : null)}
+              >
+                <option value="">{t('dpgUnsure')}</option>
+                <option value="yes">{t('dpgYes')}</option>
+                <option value="no">{t('dpgNo')}</option>
+              </select>
+            </label>
           </div>
         )}
 

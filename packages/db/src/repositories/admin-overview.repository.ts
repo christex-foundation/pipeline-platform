@@ -49,7 +49,11 @@ export function createAdminOverviewRepository(db: DbClient) {
         }),
         db.fundingProposal.count({ where: { state: { in: ['INTEREST', 'PROPOSED', 'NEGOTIATING'] } } }),
         db.assessmentRun.findMany({
-          where: { isCurrent: true, project: { state: { in: LIVE } } },
+          where: {
+            isCurrent: true,
+            readiness: { not: null },
+            project: { state: { in: LIVE }, dpgIntent: true },
+          },
           select: { metCount: true, readiness: true },
         }),
         db.project.count({

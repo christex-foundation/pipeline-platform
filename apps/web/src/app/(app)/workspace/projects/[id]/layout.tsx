@@ -42,7 +42,9 @@ export default async function ProjectLayout({
     ...(live
       ? [
           { href: `${base}/roadmap`, label: t('roadmap') },
-          ...(approved ? [{ href: `${base}/application`, label: t('application') }] : []),
+          ...(approved && project.dpgIntent
+            ? [{ href: `${base}/application`, label: t('application') }]
+            : []),
           ...(approved
             ? [
                 { href: `${base}/showcase`, label: t('showcase') },

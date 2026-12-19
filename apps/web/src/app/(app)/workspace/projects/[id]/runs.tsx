@@ -46,7 +46,9 @@ export async function Runs({ runs }: { runs: Run[] }) {
                   {r.readiness != null ? (
                     t('runResult', { met: r.metCount ?? 0, readiness: r.readiness })
                   ) : (
-                    <span className="text-muted-foreground">{t('noResult')}</span>
+                    <span className="text-muted-foreground">
+                      {t(r.status === 'COMPLETED' ? 'qualityRun' : 'noResult')}
+                    </span>
                   )}
                 </td>
               </tr>

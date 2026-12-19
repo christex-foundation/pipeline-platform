@@ -1,4 +1,3 @@
-import { isOpenCategory } from '@pipeline/contracts';
 import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -31,7 +30,6 @@ export default async function ProjectLayout({
       .catch(() => null),
   ]);
   const t = await getTranslations('Public');
-  const open = isOpenCategory(p.category);
   const links = Object.entries((p.links ?? {}) as Record<string, string>).filter(([, v]) =>
     /^https?:\/\//.test(v),
   );
@@ -104,31 +102,30 @@ export default async function ProjectLayout({
                 <AvatarStack people={contributors.people} others={contributors.others} />
               </div>
             </div>
-            {/* The centrepiece: where the project stands against the nine checks. */}
-            <div className="min-w-0 animate-rise [animation-delay:120ms] lg:col-span-5">
-              <div className="rounded-card border border-border bg-card p-6 sm:p-7">
-                <h2 className="text-sm font-normal text-muted-foreground">{t('readinessTitle')}</h2>
-                <div className="mt-5">
-                  {!open ? (
-                    // A closed product or an idea isn't scored against the DPG Standard in public (#180).
-                    <p className="text-sm text-muted-foreground">{t('notOnOpenPath')}</p>
-                  ) : p.assessment ? (
-                    <Readiness metCount={p.assessment.metCount} readiness={p.assessment.readiness} />
-                  ) : (
-                    <p className="text-sm text-muted-foreground">{t('notAssessed')}</p>
+            {/* The centrepiece: where the project stands against the nine checks, if it is applying to be a DPG. */}
+            {p.dpg && (
+              <div className="min-w-0 animate-rise [animation-delay:120ms] lg:col-span-5">
+                <div className="rounded-card border border-border bg-card p-6 sm:p-7">
+                  <h2 className="text-sm font-normal text-muted-foreground">{t('readinessTitle')}</h2>
+                  <div className="mt-5">
+                    {p.assessment ? (
+                      <Readiness metCount={p.assessment.metCount} readiness={p.assessment.readiness} />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">{t('notAssessed')}</p>
+                    )}
+                  </div>
+                  {p.assessment && (
+                    <Link
+                      href={`/projects/${slug}#checks`}
+                      className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
+                    >
+                      {t('seeChecks')}
+                      <ArrowRight aria-hidden className="size-4" />
+                    </Link>
                   )}
                 </div>
-                {open && p.assessment && (
-                  <Link
-                    href={`/projects/${slug}#checks`}
-                    className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:decoration-current"
-                  >
-                    {t('seeChecks')}
-                    <ArrowRight aria-hidden className="size-4" />
-                  </Link>
-                )}
               </div>
-            </div>
+            )}
           </div>
         </div>
       </header>

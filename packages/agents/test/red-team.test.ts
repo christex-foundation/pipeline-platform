@@ -82,6 +82,7 @@ describe('assessment prompt', () => {
         problem: null,
         intendedUsers: null,
         license: null,
+        dpgIntent: null,
         sdgs: [],
       },
       repo: {

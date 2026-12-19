@@ -110,6 +110,7 @@ const project = await prisma.project.upsert({
     summary: 'Maps community wells',
     problem: 'Wells are not mapped',
     category: 'OPEN_SOFTWARE',
+    dpgIntent: true,
     state: 'APPROVED',
     approvedAt: new Date(),
     ownerUserId: owner.id,
@@ -117,7 +118,7 @@ const project = await prisma.project.upsert({
     members: { create: { userId: owner.id, role: 'OWNER' } },
   },
   // e2e-cleanup.ts hides it after each run; the tests need it public.
-  update: { visibility: 'PUBLIC' },
+  update: { visibility: 'PUBLIC', dpgIntent: true },
 });
 // Keep first visits independent of the owner used by accessibility and journey tests.
 const tabTester = await user('project-tabs@e2e.test', 'project-tabs');

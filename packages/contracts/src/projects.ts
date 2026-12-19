@@ -9,7 +9,7 @@ export const PROJECT_CATEGORIES = [
   'NOT_BUILT',
 ] as const;
 export const ProjectCategoryEnum = z.enum(PROJECT_CATEGORIES);
-/** Closed products and ideas aren't working toward the DPG Standard, so its checks are optional for them (#180). */
+/** Closed products and ideas have no open license to check (#180). Whether the DPG Standard applies is `dpgIntent`. */
 export const isOpenCategory = (category: string | null | undefined) =>
   category !== 'CLOSED_PRODUCT' && category !== 'NOT_BUILT';
 export const ProjectMaturityEnum = z.enum(['IDEA', 'PROTOTYPE', 'PILOT', 'PRODUCTION', 'SCALING']);
@@ -41,6 +41,7 @@ export const ProjectUpdateBody = z
     category: ProjectCategoryEnum.nullable(),
     maturity: ProjectMaturityEnum.nullable(),
     license: z.string().trim().max(100).nullable(),
+    dpgIntent: z.boolean().nullable(),
     links: z.object({ website: url, docs: url, demo: url, source: url }).partial().strict(),
     contactPreferences: z.object({ email: z.boolean(), githubIssues: z.boolean() }).partial().strict(),
     visibility: z.enum(['PUBLIC', 'UNLISTED']),
@@ -56,6 +57,7 @@ export const ProjectUpdateBody = z
   .partial()
   .required({ revision: true })
   .strict();
+export const DpgIntentBody = z.object({ intent: z.boolean() }).strict();
 export const AttestationBody = z.object({ textVersion: z.string().min(1).max(40) });
 export const ProjectInviteBody = z.object({
   email: z.email().max(254),

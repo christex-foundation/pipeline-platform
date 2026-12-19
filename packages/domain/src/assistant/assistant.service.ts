@@ -137,14 +137,16 @@ export function createAssistantService({
             sourceUrl: e.sourceUrl,
           })),
         projectName: project?.name ?? '',
-        readiness: run?.readiness ?? null,
-        rules: (run?.rules ?? []).map((x) => ({
-          ruleId: x.ruleId,
-          indicator: x.indicator,
-          status: x.status,
-          findings: x.findings,
-          gaps: x.gaps,
-        })),
+        readiness: project?.dpgIntent ? (run?.readiness ?? null) : null,
+        rules: (run?.rules ?? [])
+          .filter((x) => x.applicability === 'APPLICABLE' || project?.dpgIntent)
+          .map((x) => ({
+            ruleId: x.ruleId,
+            indicator: x.indicator,
+            status: x.status,
+            findings: x.findings,
+            gaps: x.gaps,
+          })),
         tasks: tasks.map((t) => ({
           id: t.id,
           title: t.title,

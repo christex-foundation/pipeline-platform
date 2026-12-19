@@ -1,8 +1,9 @@
 import { DomainError } from '@pipeline/domain';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
+import { DpgIntent } from '../dpg-intent';
 import { QuestionCard, Refresh } from './question';
 import { ExternalStatus } from './status';
 import { buttonVariants } from '@/components/ui/button';
@@ -25,6 +26,20 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   }
   const isOwner =
     actor.kind === 'user' && project.members.some((m) => m.userId === actor.userId && m.role === 'OWNER');
+  if (!project.dpgIntent) {
+    const me = actor.kind === 'user' && project.members.find((m) => m.userId === actor.userId)?.role;
+    return (
+      <div className="space-y-4">
+        <h2 className="text-xl font-medium">{t('title')}</h2>
+        <DpgIntent
+          projectId={id}
+          intent={project.dpgIntent}
+          canEdit={me === 'OWNER' || me === 'MAINTAINER'}
+          messages={(await getMessages()).DpgIntent as Record<string, unknown>}
+        />
+      </div>
+    );
+  }
   const { check } = data;
   const asked = data.questions.filter((q) => q.asked);
   const textOf = new Map(data.questions.map((q) => [q.id, q.text]));

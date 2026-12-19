@@ -1,4 +1,3 @@
-import { isOpenCategory } from '@pipeline/contracts';
 import type { PublicSort, UnitOfWork } from '@pipeline/db';
 import { systemClock, type Clock } from '../ports/clock';
 import type { GitHubActivity } from '../ports/github';
@@ -20,14 +19,14 @@ export function createPublicDiscoveryService({
   clock?: Clock;
 }) {
   // Readiness is Pipeline's internal assessment; official DPG Registry status is separate (P3.8) and never inferred.
-  // A closed product or an idea isn't measured against the standard in public (#180, #178): no score on its page,
+  // Only a project whose owner plans to apply is measured against the standard in public: no score on its page,
   // in Explore, in the public API or in the open datasets.
   const assessmentOf = (
     runs: { readiness: number | null; metCount: number | null; completedAt: Date | null }[],
-    category: string | null,
+    dpgIntent: boolean | null,
   ) => {
     const r = runs[0];
-    return isOpenCategory(category) && r && r.readiness !== null
+    return dpgIntent && r && r.readiness !== null
       ? {
           readiness: r.readiness,
           metCount: r.metCount ?? 0,
@@ -67,12 +66,13 @@ export function createPublicDiscoveryService({
         page,
         pageSize: PUBLIC_PAGE_SIZE,
         total,
-        items: items.map(({ assessmentRuns, sdgs, media, _count, ...p }) => ({
+        items: items.map(({ assessmentRuns, sdgs, media, _count, dpgIntent, ...p }) => ({
           ...p,
+          dpg: dpgIntent === true,
           comments: _count.comments,
           recentContributions: _count.contributions,
           sdgs: sdgs.map((s) => ({ id: s.sdgId, code: s.sdg.code, title: s.sdg.title })),
-          assessment: assessmentOf(assessmentRuns, p.category),
+          assessment: assessmentOf(assessmentRuns, dpgIntent),
           showcase: showcaseOf(media),
         })),
       };
@@ -94,14 +94,16 @@ export function createPublicDiscoveryService({
     async getBySlug(slug: string) {
       const p = await uow.read.publicProjects.findBySlug(slug);
       if (!p) throw new NotFoundError('project.not_found');
-      const { assessmentRuns, sdgs, media, _count, ...rest } = p;
+      const { assessmentRuns, sdgs, media, _count, dpgIntent, ...rest } = p;
       void _count;
       const run = assessmentRuns[0];
       return {
         ...rest,
+        /** Plans to apply to the DPG Registry; only then is there a readiness score. */
+        dpg: dpgIntent === true,
         sdgs: sdgs.map((s) => ({ id: s.sdgId, code: s.sdg.code, title: s.sdg.title })),
-        assessment: assessmentOf(assessmentRuns, rest.category) && {
-          ...assessmentOf(assessmentRuns, rest.category)!,
+        assessment: assessmentOf(assessmentRuns, dpgIntent) && {
+          ...assessmentOf(assessmentRuns, dpgIntent)!,
           standardVersion: run!.standardVersion,
           indicators: run!.indicators,
         },

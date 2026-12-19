@@ -1,4 +1,3 @@
-import { isOpenCategory } from '@pipeline/contracts';
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -100,8 +99,8 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
             </section>
           )}
 
-          {/* A closed product or an idea isn't measured against the DPG Standard in public (#180). */}
-          {isOpenCategory(p.category) && (
+          {/* Only a project applying to be a DPG is measured against the standard in public. */}
+          {p.dpg && (
             <section
               id="checks"
               aria-labelledby="readiness-h"

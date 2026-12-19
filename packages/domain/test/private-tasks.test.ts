@@ -48,6 +48,7 @@ beforeAll(async () => {
   dev = (await h.user('dev@example.org')) as typeof dev;
   const p = await h.prisma.project.create({
     data: {
+      dpgIntent: true,
       slug: 'shop',
       name: 'Shop',
       summary: 'A corner shop app',

@@ -45,6 +45,8 @@ export function createEngineeringService({
       );
       if (!gaps.length) return { proposed: 0 };
 
+      const project = await uow.read.projects.findById(run.projectId);
+      const dpg = project?.dpgIntent === true;
       const drafts = gaps.flatMap((x): (GapDraft & { indicator: string; mandatory: boolean })[] => {
         const rule = standard.rules.find((r) => r.id === x.ruleId);
         const ind = standard.indicators.find((i) => i.id === rule?.indicator);
@@ -54,7 +56,7 @@ export function createEngineeringService({
                 ruleId: rule.id,
                 indicator: rule.indicator,
                 mandatory: rule.mandatory,
-                requirement: `${ind.name}: ${ind.requirement}`,
+                requirement: dpg ? `${ind.name}: ${ind.requirement}` : rule.guidance,
                 guidance: rule.guidance,
                 evidenceNeeded: rule.evidence,
                 gaps: x.gaps,
@@ -65,10 +67,7 @@ export function createEngineeringService({
 
       let advice: EngineeringAdvice[] = [];
       if (advisor) {
-        const [project, repos] = await Promise.all([
-          uow.read.projects.findById(run.projectId),
-          uow.read.github.listForProject(run.projectId),
-        ]);
+        const repos = await uow.read.github.listForProject(run.projectId);
         const primary = repos.find((r) => r.isPrimary) ?? repos[0];
         const files = primary ? (await uow.read.github.listInventory(primary.id)).map((f) => f.path) : [];
         // AI failure (or the kill switch) falls back to the standard's wording.
@@ -91,7 +90,7 @@ export function createEngineeringService({
               : [d.guidance, ...d.gaps.map((g) => `- ${g}`)].join('\n'),
             guidance: {
               why: d.requirement,
-              requirementRef: ind.requirementRef,
+              ...(dpg ? { requirementRef: ind.requirementRef } : {}),
               proposedChange: a ? clip(a.proposedChange, 4000) : d.guidance,
               affectedFiles: a?.affectedFiles.slice(0, 20).map((f) => clip(f, 300)) ?? [],
               acceptanceCriteria:
@@ -103,7 +102,7 @@ export function createEngineeringService({
             priority: d.mandatory ? 'HIGH' : 'MEDIUM',
             skills: a?.skills.slice(0, 8).map((s) => clip(s.toLowerCase(), 40)) ?? [],
             complexity: a ? Math.min(5, Math.max(1, Math.round(a.complexity))) : null,
-            labels: ['dpg-readiness', `indicator-${d.indicator}`],
+            labels: dpg ? ['dpg-readiness', `indicator-${d.indicator}`] : ['product-quality'],
             source: 'AI',
             dedupeHash: taskDedupeHash(d.ruleId, baseTitle),
             rules: [{ ruleId: d.ruleId, indicator: d.indicator }],

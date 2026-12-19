@@ -40,6 +40,7 @@ beforeAll(async () => {
   const uid = (owner as { userId: string }).userId;
   const p = await h.prisma.project.create({
     data: {
+      dpgIntent: true,
       slug: 'school',
       name: 'School',
       summary: 'Open school records',

@@ -36,7 +36,7 @@ refs. Never claim the project is compliant, certified or a recognized DPG. ${UNT
 export function buildAssistantPrompt(input: Parameters<ProjectAssistant['answer']>[0]): string {
   const c = input.context;
   return [
-    `Project readiness: ${c.readiness ?? 'not assessed'}%`,
+    `Project readiness: ${c.readiness === null ? 'no DPG score' : `${c.readiness}%`}`,
     wrapUntrusted(
       'assessment',
       c.rules
