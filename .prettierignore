@@ -1,6 +1,7 @@
 pnpm-lock.yaml
 packages/db/src/generated
 docs/architecture/stack-diagram
+docs/architecture/*.html
 *.md
 packages/dpg-standard/upstream/
 next-env.d.ts

@@ -6,7 +6,7 @@ contributors, funding and application preparation. Plan: [`IMPLEMENTATION_PLAN.m
 ## Stack
 
 Next.js 16 · React 19 · Tailwind 4 · TypeScript 6 · Prisma 7 / PostgreSQL · BullMQ / Redis · Mastra · pnpm + Turborepo.
-Architecture: [`docs/architecture/layers.md`](docs/architecture/layers.md) and the diagrams in `docs/architecture/stack-diagram/`.
+Architecture: [`docs/architecture/layers.md`](docs/architecture/layers.md) and the diagrams in `docs/architecture/stack-diagram/`. How it works, in pictures: [project assessment](docs/architecture/dpg-assessment.png) and [funding milestones](docs/architecture/milestones.png).
 Taking over the project: [`docs/operations/handover.md`](docs/operations/handover.md).
 
 ## Getting started
