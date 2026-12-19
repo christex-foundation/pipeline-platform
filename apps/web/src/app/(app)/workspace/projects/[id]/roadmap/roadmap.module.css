@@ -1,0 +1,110 @@
+/* Roadmap motion. Everything sits behind no-preference, so reduced motion gets the finished page at once. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The jump button glides to the suggestions; only while this page is on screen. */
+  html:has(.page) {
+    scroll-behavior: smooth;
+  }
+
+  /* The path draws itself on arrival: each line grows out of its stage, then the next mark lands. */
+  .line {
+    transform-origin: top left;
+    animation: grow-y 260ms var(--ease-out) calc(var(--i) * 70ms + 80ms) both;
+  }
+  .stop {
+    animation: land 360ms var(--ease-out) calc(var(--i) * 70ms) both;
+  }
+  /* One ring leaves the stage the company is in, twice, then rests. */
+  .here::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid var(--color-signal);
+    opacity: 0;
+    animation: ring 1.4s var(--ease-out) 600ms 2;
+  }
+  @media (width >= 64rem) {
+    .line {
+      animation-name: grow-x;
+    }
+  }
+
+  /* A dropdown opens to its own height. Browsers without ::details-content simply snap open. */
+  .fold {
+    interpolate-size: allow-keywords;
+  }
+  .fold::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 320ms var(--ease-out),
+      opacity 220ms var(--ease-out),
+      content-visibility 320ms allow-discrete;
+  }
+  .fold[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+  .fold[open] .steps > li {
+    animation: step 360ms var(--ease-out) both;
+  }
+  .fold[open] .steps > li:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .fold[open] .steps > li:nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .fold[open] .steps > li:nth-child(n + 4) {
+    animation-delay: 150ms;
+  }
+
+  .fill {
+    transform-origin: left;
+    animation: grow-x 600ms var(--ease-out) calc(var(--i, 0) * 60ms + 200ms) both;
+  }
+
+  /* Where the jump button lands. */
+  .suggestions:has(:target) {
+    animation: arrive 1.6s var(--ease-out) 350ms;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes step {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes arrive {
+  0%,
+  40% {
+    border-color: var(--color-signal);
+  }
+}

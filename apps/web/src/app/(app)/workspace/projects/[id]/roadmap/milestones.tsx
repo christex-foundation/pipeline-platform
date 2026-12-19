@@ -486,7 +486,7 @@ export function MilestoneActions({
     );
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {state === 'PROPOSED' && (
           // The one filled button in a suggestion: adding it is the decision the row asks for.
           <Button disabled={busy} {...named('accept')} onClick={() => go('PLANNED')}>
