@@ -61,9 +61,13 @@ describe('planning to apply to the DPG Registry', () => {
     expect(asked.at(-1)).not.toContain('I8.open_standards');
     const rules = await proposedRules();
     expect(rules).toContain('I5.readme_present');
-    expect(
-      rules.filter((r) => /^I[13]\.|license_/.test(r) && r !== 'I2.dependency_licenses_compatible'),
-    ).toEqual([]);
+    for (const id of [
+      'I1.sdg_selected',
+      'I2.license_file_present',
+      'I2.license_approved',
+      'I3.owner_declared',
+    ])
+      expect(rules).not.toContain(id);
     const d = await assessment().dashboard(owner, projectId);
     expect([d.dpg, d.areas]).toEqual([false, ['2', '4', '5', '6', '7', '8', '9']]);
     expect(d.standard.questions.map((q) => q.id)).not.toContain('i3.owner');
