@@ -474,7 +474,11 @@ export function createFundingService({
         total: format(money(d.totalMinor, d.currency)),
         gaps: (run?.rules ?? [])
           .filter(
-            (x) => x.applicability === 'APPLICABLE' && (x.status === 'NOT_MET' || x.status === 'PARTIAL'),
+            (x) =>
+              x.applicability === 'APPLICABLE' &&
+              (x.status === 'NOT_MET' || x.status === 'PARTIAL') &&
+              // The funder reads the draft: a leaked key is the owner's to fix first, like its private task.
+              x.ruleId !== 'I8.no_secret_files',
           )
           .map((x) => {
             const ind = standard.indicators.find((i) => i.id === x.indicator);
