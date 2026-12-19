@@ -47,29 +47,36 @@ export function createEngineeringService({
 
       const project = await uow.read.projects.findById(run.projectId);
       const dpg = project?.dpgIntent === true;
-      const drafts = gaps.flatMap((x): (GapDraft & { indicator: string; mandatory: boolean })[] => {
-        const rule = standard.rules.find((r) => r.id === x.ruleId);
-        const ind = standard.indicators.find((i) => i.id === rule?.indicator);
-        return rule && ind
-          ? [
-              {
-                ruleId: rule.id,
-                indicator: rule.indicator,
-                mandatory: rule.mandatory,
-                requirement: dpg ? `${ind.name}: ${ind.requirement}` : rule.guidance,
-                guidance: rule.guidance,
-                evidenceNeeded: rule.evidence,
-                gaps: x.gaps,
-              },
-            ]
-          : [];
-      });
+      const drafts = gaps.flatMap(
+        (x): (GapDraft & { indicator: string; mandatory: boolean; raydr?: boolean })[] => {
+          const rule = standard.rules.find((r) => r.id === x.ruleId);
+          const ind = standard.indicators.find((i) => i.id === rule?.indicator);
+          return rule && ind
+            ? [
+                {
+                  ruleId: rule.id,
+                  indicator: rule.indicator,
+                  mandatory: rule.mandatory,
+                  raydr: rule.raydr,
+                  requirement: dpg && !rule.raydr ? `${ind.name}: ${ind.requirement}` : rule.guidance,
+                  guidance: rule.guidance,
+                  evidenceNeeded: rule.evidence,
+                  gaps: x.gaps,
+                },
+              ]
+            : [];
+        },
+      );
 
       let advice: EngineeringAdvice[] = [];
       if (advisor) {
         const repos = await uow.read.github.listForProject(run.projectId);
         const primary = repos.find((r) => r.isPrimary) ?? repos[0];
-        const files = primary ? (await uow.read.github.listInventory(primary.id)).map((f) => f.path) : [];
+        const files = primary
+          ? (await uow.read.github.listInventory(primary.id))
+              .filter((f) => f.classification !== 'secret_file')
+              .map((f) => f.path)
+          : [];
         // AI failure (or the kill switch) falls back to the standard's wording.
         advice = await advisor
           .advise({ projectId: run.projectId, summary: project?.summary ?? '', files, gaps: drafts }, ctx)
@@ -90,7 +97,7 @@ export function createEngineeringService({
               : [d.guidance, ...d.gaps.map((g) => `- ${g}`)].join('\n'),
             guidance: {
               why: d.requirement,
-              ...(dpg ? { requirementRef: ind.requirementRef } : {}),
+              ...(dpg && !d.raydr ? { requirementRef: ind.requirementRef } : {}),
               proposedChange: a ? clip(a.proposedChange, 4000) : d.guidance,
               affectedFiles: a?.affectedFiles.slice(0, 20).map((f) => clip(f, 300)) ?? [],
               acceptanceCriteria:
@@ -99,10 +106,12 @@ export function createEngineeringService({
               aiWritten: !!a,
             },
             state: 'PROPOSED',
+            // A public task would tell strangers where to look for a leaked key.
+            isPrivate: d.ruleId === 'I8.no_secret_files',
             priority: d.mandatory ? 'HIGH' : 'MEDIUM',
             skills: a?.skills.slice(0, 8).map((s) => clip(s.toLowerCase(), 40)) ?? [],
             complexity: a ? Math.min(5, Math.max(1, Math.round(a.complexity))) : null,
-            labels: dpg ? ['dpg-readiness', `indicator-${d.indicator}`] : ['product-quality'],
+            labels: dpg && !d.raydr ? ['dpg-readiness', `indicator-${d.indicator}`] : ['product-quality'],
             source: 'AI',
             dedupeHash: taskDedupeHash(d.ruleId, baseTitle),
             rules: [{ ruleId: d.ruleId, indicator: d.indicator }],

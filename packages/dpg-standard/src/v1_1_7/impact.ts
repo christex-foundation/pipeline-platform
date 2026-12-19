@@ -31,7 +31,34 @@ export const impact: ImpactEntry[] = [
     paths: ['LICENSE*', 'LICENCE*', 'COPYING*', 'NOTICE*', '.github/LICENSE*', 'docs/LICENSE*'],
     rules: ['I2.license_file_present', 'I2.license_approved', 'I2.dependency_licenses_compatible'],
   },
-  { paths: MANIFESTS, rules: DEPENDENCY_RULES },
+  { paths: MANIFESTS, rules: [...DEPENDENCY_RULES, 'I8.locked_versions', 'I8.tests_on_change'] },
+  {
+    paths: [
+      '**/*.lock',
+      '**/*-lock.*',
+      '**/*.lockb',
+      '**/go.sum',
+      '**/npm-shrinkwrap.json',
+      '**/Package.resolved',
+    ],
+    rules: ['I8.locked_versions'],
+  },
+  {
+    paths: [
+      '**/.env*',
+      '**/id_*',
+      '**/.pypirc',
+      '**/credentials.json',
+      '**/secrets.json',
+      '**/*.pem',
+      '**/*.key',
+      '**/*.p12',
+      '**/*.pfx',
+      '**/*.jks',
+      '**/*.keystore',
+    ],
+    rules: ['I8.no_secret_files'],
+  },
   {
     paths: ['README*', '.github/README*', 'docs/README*'],
     rules: [
@@ -60,7 +87,10 @@ export const impact: ImpactEntry[] = [
     rules: ['I7.privacy_policy', 'I9a.pii_protection'],
   },
   { paths: ['**/CODE_OF_CONDUCT*', '**/CODE-OF-CONDUCT*'], rules: ['I9c.code_of_conduct'] },
-  { paths: ['**/SECURITY*'], rules: ['I8.best_practices', 'I9a.pii_protection'] },
+  {
+    paths: ['**/SECURITY*'],
+    rules: ['I8.best_practices', 'I8.security_contact', 'I9a.pii_protection'],
+  },
   { paths: ['**/CONTRIBUTING*', '**/GOVERNANCE*'], rules: ['I3.ownership_evidence', 'I8.best_practices'] },
   {
     paths: ['**/*moderation*', '**/*content-policy*', '**/*content_policy*'],
@@ -84,10 +114,11 @@ export const impact: ImpactEntry[] = [
       '.gitlab-ci.yml',
       '.circleci/**',
       'Jenkinsfile',
+      'azure-pipelines.yml',
       '**/test/**',
       '**/tests/**',
     ],
-    rules: ['I8.best_practices'],
+    rules: ['I8.best_practices', 'I8.tests_on_change'],
   },
   {
     paths: ['**/*model-card*', '**/*model_card*', '**/*system-card*', '**/*system_card*'],

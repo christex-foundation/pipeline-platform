@@ -27,6 +27,9 @@ export type RuleOutcome = {
   gaps: string[];
   actions: string[];
   evidence: EvidenceRef[];
+  /** A check can find that its rule doesn't fit this repository. */
+  applicable?: boolean;
+  rationale?: string;
 };
 
 export type RepoFile = { path: string; sha: string; classification: string; content: string | null };
@@ -41,6 +44,12 @@ export type AssessmentInput = {
     dpgIntent: boolean | null;
     sdgs: { sdgId: number; rationale: string | null }[];
   };
-  repo: { fullName: string; commitSha: string; files: RepoFile[] } | null;
+  repo: {
+    fullName: string;
+    commitSha: string;
+    files: RepoFile[];
+    /** Kept apart from `files`, which the AI reads and may cite. */
+    secretFiles?: RepoFile[];
+  } | null;
   answers: { questionId: string; value: unknown; verified: boolean }[];
 };

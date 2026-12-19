@@ -58,7 +58,7 @@ describe.each(Object.values(STANDARD_VERSIONS))('DPG standard $version', (s) => 
 
   it('lets every indicator rule be drafted from some question', () => {
     const referenced = new Set(s.questions.flatMap((q) => q.rules));
-    for (const r of s.rules) expect(referenced.has(r.id), r.id).toBe(true);
+    for (const r of s.rules.filter((x) => !x.raydr)) expect(referenced.has(r.id), r.id).toBe(true);
   });
 });
 

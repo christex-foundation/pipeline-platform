@@ -105,10 +105,10 @@ export type ScoredRule = { rule: Rule; applicable: boolean; status: AssessmentSt
 
 /**
  * Pure aggregation. An indicator is MET only if every applicable mandatory rule is MET. Indicator 9 includes 9a–9c,
- * so any open applicable mandatory sub-check blocks it.
+ * so any open applicable mandatory sub-check blocks it. Raydr's own checks never count.
  */
 export function aggregateIndicator(rules: ScoredRule[]): AssessmentStatus {
-  const relevant = rules.filter((r) => r.applicable && r.rule.mandatory);
+  const relevant = rules.filter((r) => r.applicable && r.rule.mandatory && !r.rule.raydr);
   if (relevant.length === 0) return 'NOT_ASSESSED';
   const s = relevant.map((r) => r.status);
   if (s.every((x) => x === 'MET')) return 'MET';
