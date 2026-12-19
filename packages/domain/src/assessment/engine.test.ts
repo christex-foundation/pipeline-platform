@@ -1,7 +1,14 @@
 import { CURRENT_STANDARD, type Rule } from '@pipeline/dpg-standard';
 import { describe, expect, it } from 'vitest';
 import { CHECKS } from './checks';
-import { aggregate, aggregateIndicator, readiness, sanitizeAiOutcome, type ScoredRule } from './engine';
+import {
+  aggregate,
+  aggregateIndicator,
+  inScope,
+  readiness,
+  sanitizeAiOutcome,
+  type ScoredRule,
+} from './engine';
 import { detectSpdx } from './spdx';
 import type { AssessmentInput } from './types';
 
@@ -37,6 +44,14 @@ describe('assessment engine', () => {
     expect(agg.readiness).toBe(89);
   });
 
+  it('checks only the rules that help any product until the owner plans to apply', () => {
+    const count = (dpgIntent: boolean | null, category: string) =>
+      CURRENT_STANDARD.rules.filter((r) => inScope(r, { dpgIntent, category })).length;
+    expect(count(true, 'CLOSED_PRODUCT')).toBe(27);
+    expect(count(null, 'CLOSED_PRODUCT')).toBe(15);
+    expect(count(false, 'OPEN_SOFTWARE')).toBe(17); // plus the two license rules
+  });
+
   it('an AI claim without valid evidence is not met', () => {
     const catalog = new Map([
       [
@@ -67,6 +82,7 @@ describe('assessment engine', () => {
         problem: null,
         intendedUsers: null,
         license: null,
+        dpgIntent: null,
         sdgs: [],
       },
       repo: files,

@@ -1,5 +1,6 @@
 import type { Repositories, TaskEditable, TaskFilter, UnitOfWork } from '@pipeline/db';
 import { CURRENT_STANDARD, type StandardVersion } from '@pipeline/dpg-standard';
+import { inScope } from '../assessment/engine';
 import { authorize } from '../authz/guard';
 import type { Clock } from '../ports/clock';
 import { loadProjectForAuthz } from '../projects/project.service';
@@ -100,7 +101,7 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
   return {
     /** Roadmap: the project's tasks (private to the project team for now; public discovery comes in P2.6). */
     async list(actor: Actor, projectId: string, filter: TaskFilter = {}) {
-      const { ctx } = await loadProjectForAuthz(uow.read, actor, projectId, clock.now());
+      const { project, ctx } = await loadProjectForAuthz(uow.read, actor, projectId, clock.now());
       authorize(actor, 'project.viewPrivate', ctx, {
         hideAs: 'not_found',
         notFoundCode: 'project.not_found',
@@ -111,7 +112,15 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
       } catch {
         canManage = false;
       }
-      return { tasks: await uow.read.tasks.list(projectId, filter), canManage };
+      // Proposals from DPG-only checks wait out of sight until the owner plans to apply. Accepted work always shows.
+      const outOfScope = new Set(CURRENT_STANDARD.rules.filter((x) => !inScope(x, project)).map((x) => x.id));
+      const tasks = (await uow.read.tasks.list(projectId, filter)).filter(
+        (x) =>
+          x.state !== 'PROPOSED' ||
+          !x.indicators.length ||
+          x.indicators.some((i) => !outOfScope.has(i.ruleId)),
+      );
+      return { tasks, canManage };
     },
 
     async get(actor: Actor, taskId: string) {

@@ -25,6 +25,7 @@ beforeAll(async () => {
   stranger = await h.user('stranger@example.org');
   const p = await h.prisma.project.create({
     data: {
+      dpgIntent: true,
       slug: 'school',
       name: 'School',
       summary: 'Open school records',

@@ -349,7 +349,8 @@ export function createNotificationService({
       switch (event) {
         case 'assessment.updated': {
           const { readiness, previousReadiness, targetRules, runId } = p as {
-            readiness: number;
+            /** Null: the project isn't scored against the DPG Standard. */
+            readiness: number | null;
             previousReadiness: number | null;
             targetRules: string[];
             runId: string;
@@ -358,7 +359,11 @@ export function createNotificationService({
           const owners = await maintainers(aggregateId);
           const pname = owners.project?.name ?? 'Your project';
           let created = 0;
-          if (previousReadiness !== null && Math.abs(readiness - previousReadiness) >= readinessThreshold)
+          if (
+            readiness !== null &&
+            previousReadiness !== null &&
+            Math.abs(readiness - previousReadiness) >= readinessThreshold
+          )
             created += (
               await notify({
                 type: 'assessment.readiness_changed',
@@ -373,7 +378,10 @@ export function createNotificationService({
               await notify({
                 type: 'assessment.completed',
                 userIds: owners.ids,
-                title: `New assessment for ${pname}: ${readiness}% ready`,
+                title:
+                  readiness === null
+                    ? `New product check for ${pname}`
+                    : `New assessment for ${pname}: ${readiness}% ready`,
                 link,
                 key: `assessed:${runId}`,
               })

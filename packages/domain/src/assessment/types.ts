@@ -38,6 +38,7 @@ export type AssessmentInput = {
     problem: string | null;
     intendedUsers: string | null;
     license: string | null;
+    dpgIntent: boolean | null;
     sdgs: { sdgId: number; rationale: string | null }[];
   };
   repo: { fullName: string; commitSha: string; files: RepoFile[] } | null;

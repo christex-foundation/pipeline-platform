@@ -13,6 +13,7 @@ const make = async (slug: string, state: string, visibility = 'PUBLIC') => {
   const owner = await h.user(`${slug}@example.org`);
   return h.prisma.project.create({
     data: {
+      dpgIntent: true,
       slug,
       name: `Water ${slug}`,
       summary: 'Clean water mapping',
@@ -77,6 +78,7 @@ describe('public discovery (leak tests)', () => {
       'approvedAt',
       'assessment',
       'category',
+      'dpg',
       'dpgRegistryStatus',
       'intendedUsers',
       'license',
@@ -96,6 +98,7 @@ describe('public discovery (leak tests)', () => {
       'assessment',
       'category',
       'comments',
+      'dpg',
       'maturity',
       'name',
       'recentContributions',

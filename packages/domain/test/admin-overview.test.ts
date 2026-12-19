@@ -20,7 +20,7 @@ describe('admin overview', () => {
     await h.prisma.screeningReport.create({
       data: { projectId: waiting.id, projectRevision: 0, status: 'COMPLETED', harmConcern: true },
     });
-    const live = await mk('live', 'APPROVED', { approvedAt: h.clock.now() });
+    const live = await mk('live', 'APPROVED', { approvedAt: h.clock.now(), dpgIntent: true });
     await mk('draft', 'DRAFT');
     await h.prisma.assessmentRun.create({
       data: {

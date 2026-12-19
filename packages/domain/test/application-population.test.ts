@@ -48,6 +48,7 @@ beforeAll(async () => {
   projectId = (
     await h.prisma.project.create({
       data: {
+        dpgIntent: true,
         slug: 'water',
         name: 'Water',
         summary: 'Maps wells',
@@ -150,8 +151,8 @@ describe('Application Agent progressive population (P3.7)', () => {
     expect(await answer('i8.open_standards')).toMatchObject({ state: 'MISSING' }); // no real citation → dropped
   });
 
-  it('the AI drafter is not asked for a closed product (#177)', async () => {
-    await h.prisma.project.update({ where: { id: projectId }, data: { category: 'CLOSED_PRODUCT' } });
+  it('nothing is drafted for an owner not applying to be a DPG', async () => {
+    await h.prisma.project.update({ where: { id: projectId }, data: { dpgIntent: false } });
     let asked = 0;
     await createApplicationPopulationService({
       uow: h.uow,

@@ -1,4 +1,3 @@
-import { isOpenCategory } from '@pipeline/contracts';
 import { PRIVATE_PR_TITLE } from '../contributors/contributor.service';
 import { publicAvatar } from '../identity/avatar.service';
 import type { UnitOfWork } from '@pipeline/db';
@@ -164,8 +163,8 @@ export function createActivityService({ uow, clock }: { uow: UnitOfWork; clock: 
           text: e.task.title,
           detail: 'ACCEPTED',
         })),
-        // A closed product or an idea isn't scored in public (#178).
-        ...(isOpenCategory(project?.category) ? runs : []).map((r) => ({
+        // Only a project applying to be a DPG is scored in public.
+        ...(project?.dpgIntent ? runs.filter((r) => r.readiness !== null) : []).map((r) => ({
           id: r.id,
           at: r.completedAt!,
           kind: 'assessment' as const,

@@ -1,4 +1,3 @@
-import { isOpenCategory } from '@pipeline/contracts';
 import type { UnitOfWork } from '@pipeline/db';
 import { CURRENT_STANDARD, type StandardVersion } from '@pipeline/dpg-standard';
 import { authorize } from '../authz/guard';
@@ -71,7 +70,8 @@ export function createApplicationPopulationService({
         uow.read.assessment.listAnswers(projectId),
         uow.read.sdgs.list(),
       ]);
-      if (!project || project.state !== 'APPROVED') return { drafted: 0, suggested: 0, skipped: 0 };
+      if (!project || project.state !== 'APPROVED' || !project.dpgIntent)
+        return { drafted: 0, suggested: 0, skipped: 0 };
       const primary = repos.find((r) => r.isPrimary) ?? repos[0];
       const profile = (field: string, label: string): SourceRef[] => [
         { kind: 'project_profile', ref: `project:${field}`, label },
@@ -176,9 +176,7 @@ export function createApplicationPopulationService({
 
       const out = await application.propose(projectId, items, 'system');
 
-      // shortcut: "chose to apply to the DPG Registry" is read from the category (open = may apply); add a
-      // founder switch when closed products can opt in (#178).
-      if (drafter && run && isOpenCategory(project.category)) {
+      if (drafter && run) {
         const evidence: Evidence[] = [
           {
             ref: 'project:summary',

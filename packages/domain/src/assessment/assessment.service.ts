@@ -21,6 +21,7 @@ import {
   attestationOutcome,
   evidenceCatalog,
   evidenceFingerprint,
+  inScope,
   sanitizeAiOutcome,
   type ScoredRule,
 } from './engine';
@@ -28,10 +29,11 @@ import type { AssessmentInput, AssessmentStatus, EvidenceRef, RuleOutcome } from
 
 export const ASSESSMENT_REQUESTED = 'assessment.requested';
 /** Bump when checks or aggregation change, so results are reproducible per (commit, standard, assessor). */
-export const ASSESSOR_VERSION = '1.0.0';
+export const ASSESSOR_VERSION = '1.1.0';
 export const REASSESS_COOLDOWN_MS = 10 * 60 * 1000;
 export const REASSESS_DAILY_QUOTA = 5;
 export const ASSESSMENT_UPDATED = 'assessment.updated';
+export const DPG_INTENT_CHANGED = 'dpg_intent';
 export const REPOSITORY_CHANGED = 'repository.changed';
 /** A check run while a project is in review, for the admin deciding on it. Nothing owner-facing follows from it. */
 export const PRELIMINARY = 'preliminary';
@@ -199,6 +201,32 @@ export function createAssessmentService({
       });
     },
 
+    /** The owner's answer to "do you plan to apply to be a digital public good?". A change needs a full new run. */
+    async setDpgIntent(actor: Actor, projectId: string, intent: boolean, meta?: RequestMeta) {
+      const changed = await uow.run(async (r) => {
+        const { project, ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());
+        authorize(actor, 'project.edit', ctx, { hideAs: 'not_found', notFoundCode: 'project.not_found' });
+        if (project.dpgIntent === intent) return false;
+        // Each change can cost a full AI run.
+        const since = new Date(clock.now().getTime() - 864e5);
+        if (
+          (await r.assessment.countRunsSince(projectId, since, [DPG_INTENT_CHANGED])) >= REASSESS_DAILY_QUOTA
+        )
+          throw new RateLimitedError('assessment.daily_quota');
+        await r.projects.setDpgIntent(projectId, intent);
+        await record(r, actor, 'project.dpg_intent', projectId, meta, { intent });
+        return true;
+      });
+      if (changed)
+        await this.requestSystemRun(
+          projectId,
+          DPG_INTENT_CHANGED,
+          String(clock.now().getTime()),
+          meta?.correlationId,
+        );
+      return { intent };
+    },
+
     /**
      * System triggers: preliminary during review, baseline on approval, repository changes, overrides. Skips if a
      * run is already pending.
@@ -317,7 +345,7 @@ export function createAssessmentService({
         const outcomes = new Map<string, RuleOutcome & { applicable: boolean; rationale?: string }>();
         const aiRules: typeof standard.rules = [];
         for (const rule of standard.rules) {
-          const kept = carry.get(rule.id);
+          const kept = inScope(rule, input.project) ? carry.get(rule.id) : undefined;
           if (kept) {
             outcomes.set(rule.id, fromResult(kept));
             continue;
@@ -406,7 +434,9 @@ export function createAssessmentService({
           applicable: x.o.applicable,
           status: x.status,
         }));
-        const agg = aggregate(standard, scored);
+        const full = aggregate(standard, scored);
+        // The score is against the DPG Standard, so a project that isn't applying has none.
+        const agg = input.project.dpgIntent ? full : { ...full, metCount: null, readiness: null };
 
         await uow.run(async (r) => {
           // Evidence: reuse unchanged refs, supersede changed ones, invalidate files that disappeared.
@@ -522,6 +552,22 @@ export function createAssessmentService({
       const previous = current
         ? await uow.read.assessment.previousCompleted(projectId, current.createdAt)
         : null;
+      const dpg = project.dpgIntent === true;
+      const scoped = standard.rules.filter((x) => inScope(x, project));
+      const byId = new Map(scoped.map((x) => [x.id, x]));
+      // Judged on the rules in scope now, even if the last run was made before the owner's answer changed.
+      const narrow = (run: NonNullable<typeof current>) => {
+        const rules = run.rules.filter((x) => byId.has(x.ruleId));
+        const { indicators } = aggregate(
+          standard,
+          rules.map((x) => ({
+            rule: byId.get(x.ruleId)!,
+            applicable: x.applicability === 'APPLICABLE',
+            status: x.status,
+          })),
+        );
+        return { ...run, rules, readiness: null, metCount: null, indicators };
+      };
       const last = runs[0];
       const cooldownUntil = last ? new Date(last.createdAt.getTime() + REASSESS_COOLDOWN_MS) : null;
       return {
@@ -529,16 +575,28 @@ export function createAssessmentService({
         standard: {
           version: standard.version,
           indicators: standard.indicators,
-          questions: standard.questions,
+          questions: standard.questions.filter(
+            (q) =>
+              q.rules.some((id) => byId.has(id)) ||
+              scoped.some((x) => x.applicableWhen?.answer?.question === q.id),
+          ),
         },
-        current,
-        previous: previous && {
-          id: previous.id,
-          readiness: previous.readiness,
-          metCount: previous.metCount,
-          completedAt: previous.completedAt,
-          indicators: previous.indicators,
-        },
+        /** False: only the rules that help any product are shown, without a DPG score. */
+        dpg,
+        dpgIntent: project.dpgIntent,
+        /** Top-level indicators with at least one rule in scope. */
+        areas: [...new Set(scoped.map((x) => x.indicator[0]!))],
+        current: current && !dpg ? narrow(current) : current,
+        previous:
+          !dpg || !previous
+            ? null
+            : {
+                id: previous.id,
+                readiness: previous.readiness,
+                metCount: previous.metCount,
+                completedAt: previous.completedAt,
+                indicators: previous.indicators,
+              },
         runs,
         answers: answers.map((a) => ({
           questionId: a.questionId,

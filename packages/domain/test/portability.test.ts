@@ -17,6 +17,7 @@ beforeAll(async () => {
   const mk = (slug: string, state: 'APPROVED' | 'DRAFT', visibility: 'PUBLIC' | 'UNLISTED' = 'PUBLIC') =>
     h.prisma.project.create({
       data: {
+        dpgIntent: true,
         slug,
         name: slug,
         summary: 's',

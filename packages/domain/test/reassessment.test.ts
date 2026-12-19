@@ -68,6 +68,7 @@ beforeAll(async () => {
   const owner = await h.user('owner@example.org');
   const p = await h.prisma.project.create({
     data: {
+      dpgIntent: true,
       slug: 'water',
       name: 'Water',
       summary: 'Maps wells',
@@ -180,6 +181,7 @@ describe('preliminary readiness check during review', () => {
     const owner = await h.user('prelim-owner@example.org');
     const p = await h.prisma.project.create({
       data: {
+        dpgIntent: true,
         slug: 'prelim',
         name: 'Prelim',
         summary: 's',
@@ -208,6 +210,7 @@ describe('preliminary readiness check during review', () => {
     const owner = await h.user('prelim-owner2@example.org');
     const p = await h.prisma.project.create({
       data: {
+        dpgIntent: true,
         slug: 'prelim2',
         name: 'Prelim 2',
         summary: 's',

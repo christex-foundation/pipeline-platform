@@ -1,3 +1,4 @@
+import { isOpenCategory } from '@pipeline/contracts';
 import type { ApplicationQuestion, Rule, StandardVersion } from '@pipeline/dpg-standard';
 import type { AssessmentInput, AssessmentStatus, EvidenceRef, RuleOutcome } from './types';
 
@@ -19,11 +20,19 @@ const filled = (v: unknown) =>
   !(typeof v === 'string' && v.trim() === '') &&
   !(Array.isArray(v) && v.length === 0);
 
+/** Pure: whether this project is checked on the rule at all. The DPG-only rules need the owner's yes. */
+export const inScope = (
+  rule: Pick<Rule, 'scope'>,
+  project: { dpgIntent: boolean | null; category: string | null },
+) => project.dpgIntent === true || !rule.scope || (rule.scope === 'open' && isOpenCategory(project.category));
+
 /**
  * Pure. Unanswered applicability questions count as applicable (conservative). Only sub-requirements can be
  * not-applicable; top-level indicators never are.
  */
 export function applicability(rule: Rule, i: AssessmentInput): { applicable: boolean; rationale?: string } {
+  if (!inScope(rule, i.project))
+    return { applicable: false, rationale: 'Only for projects applying to be a digital public good.' };
   const w = rule.applicableWhen;
   if (!w) return { applicable: true };
   if (w.categories && i.project.category && !w.categories.includes(CATEGORY[i.project.category] as never)) {

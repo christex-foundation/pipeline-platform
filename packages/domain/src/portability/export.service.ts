@@ -1,4 +1,3 @@
-import { isOpenCategory } from '@pipeline/contracts';
 import type { UnitOfWork } from '@pipeline/db';
 import { authorize } from '../authz/guard';
 import type { Clock } from '../ports/clock';
@@ -53,8 +52,8 @@ export function createExportService({
       const projects = await uow.read.publicProjects.dataset();
       if (kind === 'assessments')
         return projects.flatMap((p) => {
-          // Closed products and ideas aren't scored in public (#178).
-          const run = isOpenCategory(p.category) ? p.assessmentRuns[0] : undefined;
+          // Only projects applying to be a DPG are scored in public.
+          const run = p.dpgIntent ? p.assessmentRuns[0] : undefined;
           return run
             ? run.indicators.map((i) => ({
                 project_slug: p.slug,
@@ -66,7 +65,7 @@ export function createExportService({
             : [];
         });
       return projects.map((p) => {
-        const run = isOpenCategory(p.category) ? p.assessmentRuns[0] : undefined;
+        const run = p.dpgIntent ? p.assessmentRuns[0] : undefined;
         const links = (p.links ?? {}) as { website?: string; source?: string };
         return {
           slug: p.slug,
