@@ -213,10 +213,32 @@ describe('Funding Agent milestone drafts (P3.3)', () => {
         },
       ],
     });
+    // Nor is it, or the draft, told that the code holds a secret file.
+    const failed = (ruleId: string) => ({
+      ruleId,
+      indicator: '8',
+      ruleType: 'deterministic',
+      mandatory: true,
+      status: 'NOT_MET' as const,
+      evidenceFingerprint: ruleId,
+    });
+    await h.prisma.assessmentRun.create({
+      data: {
+        projectId: project.id,
+        standardVersion: '1.1.7',
+        assessorVersion: 'test',
+        trigger: 'MANUAL',
+        status: 'COMPLETED',
+        isCurrent: true,
+        rules: { create: [failed('I8.no_secret_files'), failed('I8.locked_versions')] },
+      },
+    });
+    let seenGaps: string[] = [];
     let seen: string[] = [];
     const failing: FundingAdvisor = {
       draftMilestones: (input) => {
         seen = input.tasks.map((x) => x.title);
+        seenGaps = input.gaps.map((x) => x.ruleId);
         return Promise.reject(new Error('AI off'));
       },
     };
@@ -236,6 +258,9 @@ describe('Funding Agent milestone drafts (P3.3)', () => {
     expect(seen).not.toContain('Settle the tax bill');
     const d = (await withAgent.latestDraft(owner, id))!;
     expect(d.status).toBe('DONE');
+    expect(seenGaps).toEqual(['I8.locked_versions']);
+    expect(JSON.stringify(d.milestones)).toContain('I8.locked_versions');
+    expect(JSON.stringify(d.milestones)).not.toContain('secret');
     expect(d.milestones!.reduce((a, m) => a + BigInt(m.allocationMinor), 0n)).toBe(50000n);
     expect((await withAgent.get(owner, id)).agreements).toEqual([]);
   });
